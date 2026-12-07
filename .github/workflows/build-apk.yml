@@ -1,33 +1,24 @@
 
-name: YBH APK Builder - Android
+name: Build Android APK
 
 on:
   workflow_dispatch:
     inputs:
-      project_dir:
-        description: "Carpeta del proyecto Android"
+      app_name:
+        description: Application name
         required: true
-        default: "android-project"
+        default: "YBH APK Builder"
 
 permissions:
   contents: read
 
 jobs:
   build:
-    name: Compilar APK
     runs-on: ubuntu-latest
-    timeout-minutes: 30
 
     steps:
       - name: Descargar proyecto
         uses: actions/checkout@v4
-
-      - name: Verificar proyecto
-        run: |
-          DIR="${{ inputs.project_dir }}"
-          test -f "$DIR/settings.gradle" -o -f "$DIR/settings.gradle.kts"
-          test -f "$DIR/gradlew"
-          chmod +x "$DIR/gradlew"
 
       - name: Configurar Java
         uses: actions/setup-java@v4
@@ -40,16 +31,23 @@ jobs:
 
       - name: Configurar Gradle
         uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      - name: Verificar proyecto
+        run: |
+          DIR="android-project"
+          test -f "$DIR/settings.gradle" -o -f "$DIR/settings.gradle.kts"
+          test -f "$DIR/app/build.gradle" -o -f "$DIR/app/build.gradle.kts"
+          test -f "$DIR/app/src/main/AndroidManifest.xml"
 
       - name: Compilar APK
-        run: |
-          cd "${{ inputs.project_dir }}"
-          ./gradlew --no-daemon assembleDebug
+        run: gradle --no-daemon -p android-project assembleDebug
 
       - name: Guardar APK
         uses: actions/upload-artifact@v4
         with:
-          name: YBH-APK-${{ github.run_number }}
-          path: ${{ inputs.project_dir }}/app/build/outputs/apk/debug/*.apk
+          name: ybh-apk-debug
+          path: android-project/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 14
