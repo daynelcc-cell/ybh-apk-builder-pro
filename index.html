@@ -3,101 +3,218 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>YBH APK TEST 02</title>
-
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YBH APK BUILDER PRO</title>
 <style>
+:root{--gold:#e4bd68;--bg:#071321;--panel:#11243a;--muted:#a9b8c9}
 *{box-sizing:border-box}
-body{
- margin:0;
- font-family:Arial,sans-serif;
- background:linear-gradient(145deg,#071426,#102c48);
- color:white;
- min-height:100vh;
- display:flex;
- align-items:center;
- justify-content:center;
- padding:20px;
-}
-.card{
- width:100%;
- max-width:420px;
- background:#142943;
- border:1px solid #c9a34b;
- border-radius:22px;
- padding:28px 20px;
- text-align:center;
- box-shadow:0 12px 40px #0008;
-}
-.logo{
- font-size:42px;
- font-weight:bold;
- color:#e7bd60;
- letter-spacing:5px;
-}
-h1{font-size:23px}
-p{color:#c6d1df}
-button{
- width:100%;
- padding:15px;
- margin-top:12px;
- border:0;
- border-radius:12px;
- background:#d5ad55;
- color:#101c2c;
- font-size:16px;
- font-weight:bold;
-}
-.result{
- margin-top:20px;
- padding:15px;
- background:#0b1c30;
- border-radius:12px;
- color:#e7bd60;
-}
+body{margin:0;background:linear-gradient(145deg,#06101e,#102c48);color:white;font-family:Arial,sans-serif;min-height:100vh}
+header{padding:24px 18px;text-align:center;border-bottom:1px solid #bd984c}
+.logo{font-size:35px;font-weight:900;letter-spacing:7px;color:var(--gold)}
+header p{font-size:12px;color:var(--muted);letter-spacing:2px}
+main{max-width:760px;margin:auto;padding:16px}
+.card{background:#11243a;border:1px solid #31435a;border-radius:17px;padding:18px;margin:15px 0;box-shadow:0 10px 30px #0004}
+h2{font-size:18px;color:var(--gold);margin:0 0 14px}
+p,.hint{color:var(--muted);font-size:13px;line-height:1.55}
+label{display:block;font-size:13px;margin:13px 0 7px;color:#e8d6aa}
+textarea,input{width:100%;background:#071625;color:white;border:1px solid #43566d;border-radius:10px;padding:13px;font-size:14px;outline:none}
+textarea{min-height:230px;resize:vertical;font-family:monospace}
+input{height:46px}
+button,.link{display:block;width:100%;padding:14px;border:0;border-radius:10px;background:var(--gold);color:#152236;font-weight:bold;text-align:center;text-decoration:none;margin-top:11px;font-size:14px;cursor:pointer}
+button.secondary,.link.secondary{background:#203b58;color:white;border:1px solid #49617b}
+button.green{background:#178653;color:white}
+button:disabled{opacity:.5}
+.status{background:#071625;border-radius:10px;padding:13px;margin-top:12px;color:var(--gold);font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+.steps{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.step{background:#0b1c2e;border-radius:10px;padding:12px;font-size:12px;color:#dce5ef}
+.step b{display:block;color:var(--gold);margin-bottom:5px}
+footer{text-align:center;padding:25px;color:#8193a8;font-size:11px}
+small{color:#9eafc2}
 </style>
 </head>
-
 <body>
+
+<header>
+<div class="logo">YBH</div>
+<h1>APK BUILDER PRO</h1>
+<p>CENTRO PROFESIONAL DE CREACIÓN ANDROID</p>
+</header>
+
+<main>
+
 <div class="card">
- <div class="logo">YBH</div>
- <h1>PRUEBA DE APK Nº 02</h1>
- <p>Centro de pruebas Android</p>
+<h2>01 · ACTUALIZAR TU APLICACIÓN</h2>
+<p>Pega aquí el nuevo código HTML. El sistema sustituirá el archivo anterior de tu repositorio.</p>
 
- <div class="result">
-  <div>Estado de la aplicación</div>
-  <h2 id="estado">PREPARADA</h2>
-  <div id="hora">--:--:--</div>
- </div>
+<label>Nuevo código HTML</label>
+<textarea id="htmlCode" placeholder="<!DOCTYPE html>
+<html>
+...
+</html>"></textarea>
 
- <button onclick="probar()">PROBAR APLICACIÓN</button>
- <button onclick="contador()">AUMENTAR CONTADOR</button>
-
- <div class="result">
-  Pulsaciones: <strong id="numero">0</strong>
- </div>
+<button class="secondary" onclick="copiarCodigo()">COPIAR CÓDIGO HTML</button>
+<div class="hint" id="copyStatus"></div>
 </div>
 
+<div class="card">
+<h2>02 · AUTORIZACIÓN SEGURA DE GITHUB</h2>
+<p>Necesitas un token personal de acceso limitado a tu repositorio.</p>
+
+<a class="link secondary" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">CREAR TOKEN DE GITHUB</a>
+
+<label>Token de GitHub</label>
+<input id="githubToken" type="password" placeholder="Pega aquí tu token ghp_... o github_pat_..." autocomplete="off">
+
+<p><b>Permisos necesarios:</b></p>
+<div class="steps">
+<div class="step"><b>Repository access</b>Only select repositories</div>
+<div class="step"><b>Repositorio</b>daynelcc-cell/ybh-apk-builder-pro</div>
+<div class="step"><b>Contents</b>Read and write</div>
+<div class="step"><b>Expiration</b>Elige una duración limitada</div>
+</div>
+<p>El token no se guarda en el teléfono ni se incorpora al código. No lo compartas con nadie.</p>
+
+<button class="green" id="replaceBtn" onclick="reemplazarIndex()">REEMPLAZAR INDEX EN GITHUB</button>
+<div class="status" id="status">Esperando código y autorización.</div>
+</div>
+
+<div class="card">
+<h2>03 · COMPILACIÓN ANDROID</h2>
+<p>Después de guardar el nuevo HTML, GitHub iniciará la compilación automáticamente.</p>
+<a class="link" href="https://github.com/daynelcc-cell/ybh-apk-builder-pro/actions" target="_blank" rel="noopener">VER COMPILACIÓN Y RESULTADOS</a>
+<a class="link secondary" href="https://github.com/daynelcc-cell/ybh-apk-builder-pro/actions" target="_blank" rel="noopener">ABRIR GITHUB ACTIONS</a>
+</div>
+
+<div class="card">
+<h2>04 · DESCARGAR APK</h2>
+<p>Cuando la compilación termine correctamente, entra en Releases y descarga app-debug.apk.</p>
+<a class="link" href="https://github.com/daynelcc-cell/ybh-apk-builder-pro/releases" target="_blank" rel="noopener">DESCARGAR ÚLTIMA APK</a>
+</div>
+
+<div class="card">
+<h2>05 · ACCESOS AL PROYECTO</h2>
+<a class="link secondary" href="https://github.com/daynelcc-cell/ybh-apk-builder-pro" target="_blank" rel="noopener">ABRIR REPOSITORIO</a>
+<a class="link secondary" href="https://github.com/daynelcc-cell/ybh-apk-builder-pro/edit/main/app/index.html" target="_blank" rel="noopener">EDITOR MANUAL DEL INDEX</a>
+</div>
+
+</main>
+
+<footer>
+YBH APK BUILDER PRO · Tu centro de creación Android
+<br>Compilación mediante GitHub Actions
+</footer>
+
 <script>
-let total=0;
+const OWNER="daynelcc-cell";
+const REPO="ybh-apk-builder-pro";
+const PATH="app/index.html";
+const BRANCH="main";
 
-function probar(){
- document.getElementById("estado").textContent="FUNCIONANDO";
- alert("¡Correcto! JavaScript funciona dentro de esta APK.");
+function estado(mensaje){
+ document.getElementById("status").textContent=mensaje;
 }
 
-function contador(){
- total++;
- document.getElementById("numero").textContent=total;
+async function copiarCodigo(){
+ const codigo=document.getElementById("htmlCode").value;
+ if(!codigo.trim()){
+  document.getElementById("copyStatus").textContent="Primero pega tu código HTML.";
+  return;
+ }
+ try{
+  await navigator.clipboard.writeText(codigo);
+  document.getElementById("copyStatus").textContent="Código copiado correctamente.";
+ }catch(e){
+  const area=document.getElementById("htmlCode");
+  area.select();
+  document.execCommand("copy");
+  document.getElementById("copyStatus").textContent="Código copiado.";
+ }
 }
 
-function reloj(){
- document.getElementById("hora").textContent=
- new Date().toLocaleTimeString();
+function convertirBase64(texto){
+ const bytes=new TextEncoder().encode(texto);
+ let binario="";
+ for(let i=0;i<bytes.length;i+=0x8000){
+  binario+=String.fromCharCode(...bytes.subarray(i,i+0x8000));
+ }
+ return btoa(binario);
 }
 
-reloj();
-setInterval(reloj,1000);
+async function reemplazarIndex(){
+ const boton=document.getElementById("replaceBtn");
+ const codigo=document.getElementById("htmlCode").value;
+ const campo=document.getElementById("githubToken");
+ const token=campo.value.trim();
+
+ if(!codigo.trim()){
+  estado("ERROR: primero pega el nuevo código HTML.");
+  return;
+ }
+ if(!/<html[\s>]/i.test(codigo)||!/<\/html>/i.test(codigo)){
+  estado("ERROR: el contenido no parece un documento HTML completo.");
+  return;
+ }
+ if(!token){
+  estado("ERROR: introduce tu token de GitHub.");
+  campo.focus();
+  return;
+ }
+
+ if(!confirm("¿Quieres reemplazar app/index.html en GitHub? El cambio se guardará mediante un nuevo commit y activará la compilación.")){
+  return;
+ }
+
+ boton.disabled=true;
+ estado("Conectando con GitHub y comprobando el archivo actual...");
+
+ const base=`https://api.github.com/repos/${OWNER}/${REPO}/contents/${PATH}`;
+ const headers={
+  "Accept":"application/vnd.github+json",
+  "Authorization":"Bearer "+token,
+  "X-GitHub-Api-Version":"2022-11-28",
+  "Content-Type":"application/json"
+ };
+
+ try{
+  const lectura=await fetch(base+"?ref="+BRANCH,{headers});
+
+  if(!lectura.ok){
+   const error=await lectura.json().catch(()=>({}));
+   throw new Error(error.message||"No se pudo leer el archivo. Comprueba el token y sus permisos.");
+  }
+
+  const archivo=await lectura.json();
+
+  estado("Archivo encontrado. Enviando el nuevo código...");
+
+  const respuesta=await fetch(base,{
+   method:"PUT",
+   headers,
+   body:JSON.stringify({
+    message:"Actualizar app/index.html desde YBH APK BUILDER PRO",
+    content:convertirBase64(codigo),
+    sha:archivo.sha,
+    branch:BRANCH
+   })
+  });
+
+  const resultado=await respuesta.json().catch(()=>({}));
+
+  if(!respuesta.ok){
+   throw new Error(resultado.message||"GitHub rechazó la actualización.");
+  }
+
+  estado("¡ARCHIVO REEMPLAZADO CORRECTAMENTE! Commit: "+(resultado.commit?.sha||"guardado")+". GitHub debe iniciar la compilación automáticamente.");
+  campo.value="";
+  document.getElementById("copyStatus").textContent="Actualización enviada correctamente.";
+
+ }catch(error){
+  estado("NO SE PUDO ACTUALIZAR: "+error.message);
+ }finally{
+  campo.value="";
+  boton.disabled=false;
+ }
+}
 </script>
 </body>
 </html>
