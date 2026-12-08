@@ -1,13 +1,17 @@
 
-name: Build Android APK
+name: YBH APK BUILDER PRO
 
 on:
   workflow_dispatch:
     inputs:
       app_name:
-        description: Application name
+        description: Nombre de la aplicación
         required: true
-        default: "YBH APK Builder"
+        default: "Mi aplicación"
+      html_url:
+        description: URL temporal del HTML
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -17,34 +21,142 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Descargar proyecto
-        uses: actions/checkout@v4
-
-      - name: Configurar Java
+      - name: Preparar Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "17"
 
-      - name: Configurar Android SDK
+      - name: Preparar Android SDK
         uses: android-actions/setup-android@v3
         with:
           packages: "platform-tools platforms;android-35 build-tools;35.0.0"
 
-      - name: Aceptar licencias Android
+      - name: Aceptar licencias
         run: yes | sdkmanager --licenses
 
-      - name: Configurar Gradle
+      - name: Instalar Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
 
-      - name: Verificar proyecto
+      - name: Crear proyecto Android
+        shell: bash
         run: |
-          DIR="android-project"
-          test -f "$DIR/settings.gradle" -o -f "$DIR/settings.gradle.kts"
-          test -f "$DIR/app/build.gradle" -o -f "$DIR/app/build.gradle.kts"
-          test -f "$DIR/app/src/main/AndroidManifest.xml"
+          mkdir -p android-project/app/src/main/assets
+          mkdir -p android-project/app/src/main/java/com/ybh/apkbuilder
+
+          cat > android-project/settings.gradle <<'EOF'
+          pluginManagement {
+              repositories {
+                  google()
+                  mavenCentral()
+                  gradlePluginPortal()
+              }
+          }
+          dependencyResolutionManagement {
+              repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+              repositories {
+                  google()
+                  mavenCentral()
+              }
+          }
+          rootProject.name = "YBHGeneratedApp"
+          include(":app")
+          EOF
+
+          cat > android-project/build.gradle <<'EOF'
+          plugins {
+              id 'com.android.application' version '8.7.3' apply false
+          }
+          EOF
+
+          cat > android-project/gradle.properties <<'EOF'
+          android.useAndroidX=true
+          org.gradle.jvmargs=-Xmx2048m
+          EOF
+
+          cat > android-project/app/build.gradle <<'EOF'
+          plugins {
+              id 'com.android.application'
+          }
+          android {
+              namespace 'com.ybh.apkbuilder'
+              compileSdk 35
+              defaultConfig {
+                  applicationId 'com.ybh.generatedapp'
+                  minSdk 23
+                  targetSdk 35
+                  versionCode 1
+                  versionName '1.0'
+              }
+          }
+          EOF
+
+          cat > android-project/app/src/main/AndroidManifest.xml <<'EOF'
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+              <uses-permission android:name="android.permission.INTERNET"/>
+              <application
+                  android:label="YBH App"
+                  android:theme="@android:style/Theme.Material.Light.NoActionBar"
+                  android:usesCleartextTraffic="true">
+                  <activity
+                      android:name=".MainActivity"
+                      android:exported="true">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN"/>
+                          <category android:name="android.intent.category.LAUNCHER"/>
+                      </intent-filter>
+                  </activity>
+              </application>
+          </manifest>
+          EOF
+
+          cat > android-project/app/src/main/java/com/ybh/apkbuilder/MainActivity.java <<'EOF'
+          package com.ybh.apkbuilder;
+
+          import android.app.Activity;
+          import android.os.Bundle;
+          import android.webkit.WebView;
+          import android.webkit.WebViewClient;
+          import android.webkit.WebChromeClient;
+
+          public class MainActivity extends Activity {
+              @Override
+              protected void onCreate(Bundle savedInstanceState) {
+                  super.onCreate(savedInstanceState);
+                  WebView web = new WebView(this);
+                  web.getSettings().setJavaScriptEnabled(true);
+                  web.getSettings().setDomStorageEnabled(true);
+                  web.setWebViewClient(new WebViewClient());
+                  web.setWebChromeClient(new WebChromeClient());
+                  setContentView(web);
+                  web.loadUrl("file:///android_asset/index.html");
+              }
+          }
+          EOF
+
+      - name: Descargar HTML seleccionado
+        env:
+          HTML_URL: ${{ inputs.html_url }}
+        run: |
+          curl --fail --location "$HTML_URL" \
+            --max-time 60 \
+            --output android-project/app/src/main/assets/index.html
+          test -s android-project/app/src/main/assets/index.html
+
+      - name: Configurar nombre
+        env:
+          APP_NAME: ${{ inputs.app_name }}
+        run: |
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+          p = Path("android-project/app/src/main/AndroidManifest.xml")
+          s = p.read_text()
+          name = os.environ["APP_NAME"].replace("&", "&amp;").replace('"', "&quot;")
+          p.write_text(s.replace('android:label="YBH App"', f'android:label="{name}"'))
+          PY
 
       - name: Compilar APK
         run: gradle --no-daemon -p android-project assembleDebug
@@ -52,7 +164,7 @@ jobs:
       - name: Guardar APK
         uses: actions/upload-artifact@v4
         with:
-          name: ybh-apk-debug
+          name: ybh-apk
           path: android-project/app/build/outputs/apk/debug/*.apk
+          retention-days: 7
           if-no-files-found: error
-          retention-days: 14
