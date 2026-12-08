@@ -1,0 +1,150 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080d17">
+<title>YBH APK TEST PRO</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ min-height:100vh;
+ background:linear-gradient(145deg,#080d17,#18243a);
+ color:#fff;
+ font-family:Arial,sans-serif;
+ display:flex;
+ justify-content:center;
+ align-items:center;
+ padding:20px;
+}
+.app{
+ width:100%;
+ max-width:420px;
+ text-align:center;
+}
+.logo{
+ width:85px;height:85px;
+ margin:auto;
+ display:grid;
+ place-items:center;
+ border:2px solid #d8ad55;
+ border-radius:25px;
+ color:#f5d58b;
+ font-size:25px;
+ font-weight:bold;
+ box-shadow:0 0 30px #d8ad5540;
+}
+h1{color:#e4bd70;font-size:25px;margin-top:25px}
+p{color:#b4bfd0;line-height:1.6;font-size:14px}
+.card{
+ background:#111c2d;
+ border:1px solid #34445d;
+ border-radius:17px;
+ padding:20px;
+ margin-top:20px;
+}
+.clock{
+ font-size:27px;
+ color:#f5d58b;
+ font-weight:bold;
+ margin:10px;
+}
+.counter{
+ font-size:55px;
+ color:#e4bd70;
+ font-weight:bold;
+ margin:15px;
+}
+button{
+ width:100%;
+ padding:15px;
+ border:0;
+ border-radius:10px;
+ margin-top:10px;
+ background:linear-gradient(120deg,#b88635,#f0ce83);
+ color:#101827;
+ font-size:14px;
+ font-weight:bold;
+}
+.secondary{
+ background:#263750;
+ color:#fff;
+ border:1px solid #52647e;
+}
+#message{
+ color:#6ee6b2;
+ min-height:22px;
+ margin-top:15px;
+}
+footer{color:#77869c;font-size:11px;margin-top:25px}
+</style>
+</head>
+<body>
+<div class="app">
+
+ <div class="logo">YBH</div>
+
+ <h1>APK TEST PRO</h1>
+ <p>Aplicación de prueba para comprobar que la conversión de HTML a APK funciona correctamente.</p>
+
+ <div class="card">
+  <p>HORA DEL DISPOSITIVO</p>
+  <div class="clock" id="clock">--:--:--</div>
+ </div>
+
+ <div class="card">
+  <p>PRUEBA DEL CONTADOR</p>
+  <div class="counter" id="counter">0</div>
+
+  <button onclick="add()">AUMENTAR CONTADOR</button>
+  <button class="secondary" onclick="reset()">REINICIAR</button>
+
+  <div id="message"></div>
+ </div>
+
+ <div class="card">
+  <p>ESTADO DE LA APLICACIÓN</p>
+  <button onclick="testApp()">COMPROBAR FUNCIONAMIENTO</button>
+ </div>
+
+ <footer>
+  YBH APK TEST PRO · Versión 1.0<br>
+  Prueba de funcionamiento Android
+ </footer>
+
+</div>
+
+<script>
+let count=0;
+
+function updateClock(){
+ document.getElementById("clock").textContent=
+ new Date().toLocaleTimeString("es-ES");
+}
+
+function add(){
+ count++;
+ document.getElementById("counter").textContent=count;
+ document.getElementById("message").textContent=
+ "¡El contador funciona correctamente!";
+}
+
+function reset(){
+ count=0;
+ document.getElementById("counter").textContent=0;
+ document.getElementById("message").textContent=
+ "Contador reiniciado.";
+}
+
+function testApp(){
+ document.getElementById("message").textContent=
+ "¡Correcto! JavaScript está funcionando en esta aplicación.";
+}
+
+updateClock();
+setInterval(updateClock,1000);
+</script>
+</body>
+</html>
