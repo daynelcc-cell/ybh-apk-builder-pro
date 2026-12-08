@@ -2,32 +2,29 @@
 name: YBH APK BUILDER PRO
 
 on:
+  push:
+    paths:
+      - "app/index.html"
   workflow_dispatch:
-    inputs:
-      app_name:
-        description: Nombre de la aplicación
-        required: true
-        default: "Mi aplicación"
-      html_url:
-        description: URL temporal del HTML
-        required: true
-        type: string
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Preparar Java
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "17"
 
-      - name: Preparar Android SDK
+      - name: Configurar Android SDK
         uses: android-actions/setup-android@v3
         with:
           packages: "platform-tools platforms;android-35 build-tools;35.0.0"
@@ -35,15 +32,19 @@ jobs:
       - name: Aceptar licencias
         run: yes | sdkmanager --licenses
 
-      - name: Instalar Gradle
+      - name: Configurar Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
 
-      - name: Crear proyecto Android
-        shell: bash
+      - name: Preparar HTML
         run: |
+          test -s app/index.html
           mkdir -p android-project/app/src/main/assets
+          cp app/index.html android-project/app/src/main/assets/index.html
+
+      - name: Crear proyecto Android
+        run: |
           mkdir -p android-project/app/src/main/java/com/ybh/apkbuilder
 
           cat > android-project/settings.gradle <<'EOF'
@@ -97,7 +98,7 @@ jobs:
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
               <uses-permission android:name="android.permission.INTERNET"/>
               <application
-                  android:label="YBH App"
+                  android:label="Mi aplicación"
                   android:theme="@android:style/Theme.Material.Light.NoActionBar"
                   android:usesCleartextTraffic="true">
                   <activity
@@ -136,28 +137,6 @@ jobs:
           }
           EOF
 
-      - name: Descargar HTML seleccionado
-        env:
-          HTML_URL: ${{ inputs.html_url }}
-        run: |
-          curl --fail --location "$HTML_URL" \
-            --max-time 60 \
-            --output android-project/app/src/main/assets/index.html
-          test -s android-project/app/src/main/assets/index.html
-
-      - name: Configurar nombre
-        env:
-          APP_NAME: ${{ inputs.app_name }}
-        run: |
-          python3 - <<'PY'
-          import os
-          from pathlib import Path
-          p = Path("android-project/app/src/main/AndroidManifest.xml")
-          s = p.read_text()
-          name = os.environ["APP_NAME"].replace("&", "&amp;").replace('"', "&quot;")
-          p.write_text(s.replace('android:label="YBH App"', f'android:label="{name}"'))
-          PY
-
       - name: Compilar APK
         run: gradle --no-daemon -p android-project assembleDebug
 
@@ -168,3 +147,11 @@ jobs:
           path: android-project/app/build/outputs/apk/debug/*.apk
           retention-days: 7
           if-no-files-found: error
+
+      - name: Publicar APK en Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-${{ github.run_number }}
+          name: APK compilada ${{ github.run_number }}
+          files: android-project/app/build/outputs/apk/debug/*.apk
+          make_latest: true
