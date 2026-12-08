@@ -3,42 +3,361 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mi primera APK</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080d17">
+<title>YBH APK BUILDER PRO</title>
+
 <style>
-body {
-  margin: 0;
-  background: #080d17;
-  color: white;
-  font-family: Arial, sans-serif;
-  text-align: center;
-  padding: 40px 20px;
+:root {
+  --bg:#080d17;
+  --panel:#111a2a;
+  --gold:#e8bd62;
+  --text:#ffffff;
+  --muted:#9ba9bd;
+  --green:#35d49a;
+  --red:#ff6677;
 }
-h1 { color: #e8bd62; }
-button {
-  background: #e8bd62;
-  color: #080d17;
-  border: 0;
-  padding: 14px 25px;
-  border-radius: 10px;
-  font-weight: bold;
+*{box-sizing:border-box}
+body{
+  margin:0;
+  min-height:100vh;
+  background:linear-gradient(145deg,#080d17,#101b2c);
+  color:var(--text);
+  font-family:Arial,sans-serif;
+  padding:22px 15px;
 }
+.container{max-width:520px;margin:auto}
+header{text-align:center;padding:25px 10px}
+.logo{
+  width:70px;height:70px;margin:auto;
+  border:2px solid var(--gold);
+  border-radius:20px;
+  display:flex;align-items:center;justify-content:center;
+  color:var(--gold);font-size:30px;font-weight:bold;
+  box-shadow:0 0 25px #e8bd6233;
+}
+h1{font-size:25px;margin:17px 0 7px}
+h1 span{color:var(--gold)}
+.subtitle{color:var(--muted);font-size:13px}
+.panel{
+  background:var(--panel);
+  border:1px solid #26354b;
+  border-radius:18px;
+  padding:22px;
+  margin-top:15px;
+  box-shadow:0 12px 35px #0005;
+}
+label{
+  display:block;font-size:13px;
+  font-weight:bold;margin:15px 0 8px;
+}
+input[type=text]{
+  width:100%;padding:14px;
+  border-radius:10px;border:1px solid #35445a;
+  background:#080f1c;color:white;font-size:15px;
+  outline:none;
+}
+input:focus{border-color:var(--gold)}
+.upload{
+  border:2px dashed #53627a;
+  border-radius:14px;padding:27px 15px;
+  text-align:center;cursor:pointer;
+  background:#0b1422;
+}
+.upload:active{border-color:var(--gold)}
+.upload .symbol{font-size:35px;color:var(--gold)}
+.upload strong{display:block;margin:10px 0}
+.upload small{color:var(--muted)}
+#htmlFile{display:none}
+.file-name{
+  margin-top:12px;color:var(--green);
+  font-size:13px;overflow-wrap:anywhere;
+}
+button{
+  width:100%;padding:16px;border:0;
+  border-radius:12px;font-size:15px;
+  font-weight:bold;cursor:pointer;
+}
+.create{
+  margin-top:20px;background:var(--gold);
+  color:#111827;
+}
+.create:disabled{opacity:.45;cursor:not-allowed}
+.install{
+  margin-top:15px;background:var(--green);
+  color:#062519;display:none;
+}
+.status{
+  display:none;margin-top:18px;
+  padding:15px;border-radius:12px;
+  background:#080f1c;border:1px solid #34445a;
+}
+.status-title{font-weight:bold;margin-bottom:8px}
+.status-message{font-size:13px;color:var(--muted)}
+.progress{
+  height:8px;background:#26344a;
+  border-radius:10px;margin-top:13px;overflow:hidden;
+}
+.bar{
+  height:100%;width:0%;
+  background:var(--gold);
+  transition:width .4s;
+}
+.steps{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:8px;margin-top:20px;
+}
+.step{
+  text-align:center;padding:12px 5px;
+  border-radius:10px;background:#0b1422;
+  color:var(--muted);font-size:11px;
+}
+.step b{display:block;font-size:19px;margin-bottom:6px}
+.note{
+  color:var(--muted);font-size:11px;
+  line-height:1.6;margin-top:17px;
+}
+footer{text-align:center;color:#69788e;font-size:11px;padding:25px}
 </style>
 </head>
+
 <body>
+<div class="container">
 
-<h1>YBH APK BUILDER</h1>
-<p>¡Mi primera aplicación Android!</p>
+<header>
+  <div class="logo">Y</div>
+  <h1>YBH <span>APK BUILDER</span></h1>
+  <div class="subtitle">Tu HTML convertido en una aplicación Android</div>
+</header>
 
-<button onclick="saludar()">PULSAR AQUÍ</button>
+<section class="panel">
 
-<p id="resultado"></p>
+  <label for="appName">NOMBRE DE LA APLICACIÓN</label>
+  <input id="appName" type="text"
+         maxlength="30"
+         placeholder="Ejemplo: Mi aplicación"
+         value="Mi aplicación">
+
+  <label>SELECCIONA TU ARCHIVO HTML</label>
+
+  <label class="upload" for="htmlFile">
+    <div class="symbol">＋</div>
+    <strong>SELECCIONAR INDEX.HTML</strong>
+    <small>Pulsa aquí para buscar tu archivo</small>
+    <div class="file-name" id="fileName">
+      Ningún archivo seleccionado
+    </div>
+  </label>
+
+  <input id="htmlFile" type="file"
+         accept=".html,text/html">
+
+  <button class="create" id="createBtn">
+    CREAR MI APLICACIÓN APK
+  </button>
+
+  <div class="status" id="statusBox">
+    <div class="status-title" id="statusTitle">
+      Preparando...
+    </div>
+    <div class="status-message" id="statusMessage">
+      Esperando...
+    </div>
+    <div class="progress">
+      <div class="bar" id="progressBar"></div>
+    </div>
+  </div>
+
+  <button class="install" id="installBtn">
+    INSTALAR APLICACIÓN
+  </button>
+
+  <div class="steps">
+    <div class="step"><b>①</b>Seleccionar HTML</div>
+    <div class="step"><b>②</b>Compilar APK</div>
+    <div class="step"><b>③</b>Instalar</div>
+  </div>
+
+  <div class="note">
+    El archivo HTML será enviado al sistema de compilación.
+    Cuando termine, podrás descargar la APK e iniciar su
+    instalación en Android. La instalación requiere tu
+    confirmación en el teléfono.
+  </div>
+
+</section>
+
+<footer>
+  YBH APK BUILDER PRO · Tu proyecto, tu aplicación
+</footer>
+
+</div>
 
 <script>
-function saludar() {
-  document.getElementById("resultado").textContent =
-    "¡La APK funciona correctamente!";
+/*
+  IMPORTANTE:
+  Aquí irá la dirección del Cloudflare Worker.
+  No coloques aquí contraseñas ni tokens privados.
+*/
+const API_URL = "PEGA_AQUI_LA_URL_DE_TU_WORKER";
+
+const fileInput = document.getElementById("htmlFile");
+const fileName = document.getElementById("fileName");
+const createBtn = document.getElementById("createBtn");
+const statusBox = document.getElementById("statusBox");
+const statusTitle = document.getElementById("statusTitle");
+const statusMessage = document.getElementById("statusMessage");
+const progressBar = document.getElementById("progressBar");
+const installBtn = document.getElementById("installBtn");
+
+let selectedFile = null;
+let downloadUrl = "";
+let polling = null;
+
+fileInput.addEventListener("change", () => {
+  selectedFile = fileInput.files[0] || null;
+  downloadUrl = "";
+  installBtn.style.display = "none";
+
+  if (!selectedFile) {
+    fileName.textContent = "Ningún archivo seleccionado";
+    return;
+  }
+
+  if (!selectedFile.name.toLowerCase().endsWith(".html")) {
+    selectedFile = null;
+    fileInput.value = "";
+    fileName.textContent = "Selecciona un archivo .html válido";
+    return;
+  }
+
+  if (selectedFile.size > 2 * 1024 * 1024) {
+    selectedFile = null;
+    fileInput.value = "";
+    fileName.textContent = "El archivo supera el límite de 2 MB";
+    return;
+  }
+
+  fileName.textContent = "✓ " + selectedFile.name;
+});
+
+function showStatus(title, message, progress) {
+  statusBox.style.display = "block";
+  statusTitle.textContent = title;
+  statusMessage.textContent = message;
+  progressBar.style.width = progress + "%";
 }
+
+function stopPolling() {
+  if (polling) clearTimeout(polling);
+  polling = null;
+}
+
+async function checkStatus(jobId) {
+  try {
+    const response = await fetch(
+      API_URL + "/status?id=" + encodeURIComponent(jobId)
+    );
+
+    if (!response.ok) throw new Error("No se pudo consultar el estado");
+
+    const data = await response.json();
+
+    if (data.status === "completed" && data.download_url) {
+      stopPolling();
+      downloadUrl = data.download_url;
+      showStatus("¡APK TERMINADA!", "Tu aplicación está lista.", 100);
+      installBtn.style.display = "block";
+      createBtn.disabled = false;
+      createBtn.textContent = "CREAR OTRA APLICACIÓN";
+      return;
+    }
+
+    if (data.status === "failed") {
+      stopPolling();
+      showStatus("ERROR DE COMPILACIÓN",
+        data.message || "No se pudo crear la APK.", 100);
+      createBtn.disabled = false;
+      createBtn.textContent = "INTENTAR DE NUEVO";
+      return;
+    }
+
+    const progress = Math.min(Number(data.progress) || 25, 95);
+    showStatus("COMPILANDO APK",
+      data.message || "El servidor está creando tu aplicación...",
+      progress);
+
+    polling = setTimeout(() => checkStatus(jobId), 5000);
+
+  } catch (error) {
+    showStatus("ESPERANDO AL SERVIDOR",
+      "No se pudo consultar el estado. Volveremos a intentarlo.",
+      30);
+    polling = setTimeout(() => checkStatus(jobId), 8000);
+  }
+}
+
+createBtn.addEventListener("click", async () => {
+  if (!selectedFile) {
+    alert("Primero selecciona tu archivo index.html.");
+    return;
+  }
+
+  const appName = document.getElementById("appName").value.trim();
+
+  if (!appName) {
+    alert("Escribe el nombre de tu aplicación.");
+    return;
+  }
+
+  if (API_URL.includes("PEGA_AQUI")) {
+    alert("El sistema de compilación todavía no está conectado. Primero debemos configurar el servidor.");
+    return;
+  }
+
+  stopPolling();
+  downloadUrl = "";
+  installBtn.style.display = "none";
+  createBtn.disabled = true;
+  createBtn.textContent = "ENVIANDO ARCHIVO...";
+
+  showStatus("ENVIANDO TU HTML",
+    "Preparando el archivo para compilar...", 10);
+
+  try {
+    const formData = new FormData();
+    formData.append("html", selectedFile);
+    formData.append("app_name", appName);
+
+    const response = await fetch(API_URL + "/build", {
+      method: "POST",
+      body: formData
+    });
+
+    const data = await response.json();
+
+    if (!response.ok || !data.job_id) {
+      throw new Error(data.message || "No se pudo iniciar la compilación");
+    }
+
+    createBtn.textContent = "COMPILANDO...";
+    showStatus("COMPILACIÓN INICIADA",
+      "Tu aplicación se está construyendo en la nube.", 20);
+
+    checkStatus(data.job_id);
+
+  } catch (error) {
+    showStatus("NO SE PUDO INICIAR",
+      error.message || "Comprueba tu conexión e inténtalo otra vez.", 0);
+    createBtn.disabled = false;
+    createBtn.textContent = "INTENTAR DE NUEVO";
+  }
+});
+
+installBtn.addEventListener("click", () => {
+  if (!downloadUrl) return;
+  window.location.href = downloadUrl;
+});
 </script>
 
 </body>
