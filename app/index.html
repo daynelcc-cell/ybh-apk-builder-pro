@@ -3,101 +3,741 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>YBH APK TEST 02</title>
-
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090d19">
+<title>BRIDGE CONTROL CENTER OFFLINE</title>
 <style>
+:root{
+ --bg:#080c17;--panel:#111a2b;--panel2:#18243a;--gold:#e7bd69;
+ --text:#edf2fc;--muted:#91a0b8;--line:#293751;
+ --green:#42d6a0;--red:#ff667d;--blue:#70b9ff;
+}
 *{box-sizing:border-box}
-body{
- margin:0;
- font-family:Arial,sans-serif;
- background:linear-gradient(145deg,#071426,#102c48);
- color:white;
- min-height:100vh;
- display:flex;
- align-items:center;
- justify-content:center;
- padding:20px;
-}
-.card{
- width:100%;
- max-width:420px;
- background:#142943;
- border:1px solid #c9a34b;
- border-radius:22px;
- padding:28px 20px;
- text-align:center;
- box-shadow:0 12px 40px #0008;
-}
-.logo{
- font-size:42px;
- font-weight:bold;
- color:#e7bd60;
- letter-spacing:5px;
-}
-h1{font-size:23px}
-p{color:#c6d1df}
-button{
- width:100%;
- padding:15px;
- margin-top:12px;
- border:0;
- border-radius:12px;
- background:#d5ad55;
- color:#101c2c;
- font-size:16px;
- font-weight:bold;
-}
-.result{
- margin-top:20px;
- padding:15px;
- background:#0b1c30;
- border-radius:12px;
- color:#e7bd60;
+body{margin:0;background:radial-gradient(circle at top right,#19233e,#080c17 48%);
+ color:var(--text);font-family:Arial,Helvetica,sans-serif}
+header{height:auto;min-height:65px;position:sticky;top:0;z-index:20;
+ background:#090e1bea;backdrop-filter:blur(14px);border-bottom:1px solid var(--line);
+ padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font-weight:900;letter-spacing:1px;color:var(--gold)}
+.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:2px;margin-top:4px}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer;background:var(--panel2);color:var(--text);
+ border:1px solid var(--line);border-radius:9px;padding:10px 12px}
+button:hover{border-color:var(--gold);color:var(--gold)}
+.primary{background:linear-gradient(135deg,#d9aa52,#f5d58e);color:#17120a;border:0;font-weight:bold}
+.danger{color:#ff9aaa;border-color:#713344}
+.layout{display:grid;grid-template-columns:245px minmax(0,1fr);min-height:calc(100vh - 65px)}
+aside{padding:15px 11px;background:#0b1120;border-right:1px solid var(--line)}
+.navtitle{padding:12px;color:var(--muted);font-size:10px;letter-spacing:2px}
+nav button{display:block;width:100%;text-align:left;background:transparent;border-color:transparent;margin:3px 0}
+nav button.active{background:#202b43;border-color:#665434;color:var(--gold)}
+main{padding:22px;max-width:1550px;width:100%;margin:auto;min-width:0}
+.page{display:none}.page.active{display:block}
+h1{font-size:25px;margin:0 0 8px}h2{font-size:18px;margin:0 0 12px}
+.sub{color:var(--muted);line-height:1.5;margin:0 0 20px}
+.card{background:linear-gradient(145deg,#151f33,#101827);border:1px solid var(--line);
+ border-radius:14px;padding:16px;margin:12px 0;min-width:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.stat{font-size:27px;font-weight:bold;color:var(--gold);margin-top:8px}
+label{display:block;color:var(--muted);font-size:12px;margin:9px 0 6px}
+input,textarea,select{width:100%;padding:11px;background:#090f1d;color:var(--text);
+ border:1px solid var(--line);border-radius:9px;outline:none}
+textarea{min-height:150px;resize:vertical;line-height:1.5}
+textarea.code{font-family:Consolas,monospace;min-height:360px;font-size:13px;white-space:pre}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.row>*{flex:0 0 auto}
+.muted{color:var(--muted);font-size:12px;line-height:1.5}
+.notice{padding:12px;border-left:3px solid var(--gold);background:#1b2232;
+ border-radius:5px;color:#cbd4e4;font-size:13px;line-height:1.5;margin:12px 0}
+.good{color:var(--green)}.bad{color:var(--red)}.warn{color:var(--gold)}
+.list{display:grid;gap:8px}
+.item{display:flex;justify-content:space-between;align-items:center;gap:10px;
+ background:#0b1322;border:1px solid var(--line);padding:11px;border-radius:9px}
+.item span{overflow-wrap:anywhere}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#080e1a;
+ padding:13px;border:1px solid var(--line);border-radius:9px;max-height:500px;overflow:auto}
+iframe{width:100%;height:430px;background:white;border:1px solid var(--line);border-radius:9px}
+canvas{max-width:100%;background:#fff;border-radius:8px}
+hr{border:0;border-top:1px solid var(--line);margin:15px 0}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
+.mobile{display:none}
+@media(max-width:850px){
+ .layout{grid-template-columns:1fr}
+ aside{display:none;position:fixed;top:62px;bottom:0;left:0;width:270px;z-index:30;overflow:auto}
+ aside.open{display:block}
+ .mobile{display:inline-block}
+ main{padding:13px}
+ header{padding:11px}
+ h1{font-size:22px}
 }
 </style>
 </head>
-
 <body>
-<div class="card">
- <div class="logo">YBH</div>
- <h1>PRUEBA DE APK Nº 02</h1>
- <p>Centro de pruebas Android</p>
-
- <div class="result">
-  <div>Estado de la aplicación</div>
-  <h2 id="estado">PREPARADA</h2>
-  <div id="hora">--:--:--</div>
+<header>
+ <div class="brand">BRIDGE CONTROL CENTER
+  <small>OFFLINE · ALL IN ONE</small>
  </div>
-
- <button onclick="probar()">PROBAR APLICACIÓN</button>
- <button onclick="contador()">AUMENTAR CONTADOR</button>
-
- <div class="result">
-  Pulsaciones: <strong id="numero">0</strong>
+ <div class="row">
+  <button class="mobile" onclick="toggleMenu()">☰</button>
+  <button onclick="newProject()">＋ Nuevo</button>
+  <button class="primary" onclick="backupAll()">Respaldo</button>
  </div>
+</header>
+
+<div class="layout">
+<aside id="sidebar">
+ <div class="navtitle">CENTRO DE CONTROL</div>
+ <nav id="nav">
+  <button class="active" data-page="home">⌂ Inicio</button>
+  <button data-page="projects">▣ Proyectos</button>
+  <button data-page="editor">⌨ Editor HTML</button>
+  <button data-page="versions">◷ Versiones y respaldos</button>
+  <button data-page="repair">⚒ Reparador de errores</button>
+  <button data-page="ai">✦ Asistente de programación</button>
+  <button data-page="security">♢ Auditor de seguridad</button>
+  <button data-page="compare">⇄ Comparador</button>
+  <button data-page="parts">▤ Dividir y reconstruir</button>
+  <button data-page="pdf">▧ PDF Master</button>
+  <button data-page="ocr">▧ OCR inteligente</button>
+  <button data-page="images">▧ Image Studio</button>
+  <button data-page="icons">✧ Generador de iconos</button>
+  <button data-page="media">♫ Multimedia</button>
+  <button data-page="sql">▦ Editor SQL</button>
+  <button data-page="database">◫ Database Visualizer</button>
+  <button data-page="apk">▣ APK Builder</button>
+  <button data-page="settings">⚙ Ajustes</button>
+ </nav>
+ <div class="notice">Modo local: tus archivos permanecen en este dispositivo mientras trabajas con esta aplicación.</div>
+</aside>
+
+<main>
+<section class="page active" id="home">
+ <h1>Tu laboratorio digital</h1>
+ <p class="sub">Un centro de trabajo para desarrollar, revisar y organizar tus proyectos desde el móvil o el ordenador.</p>
+ <div class="grid">
+  <div class="card"><div class="muted">Proyectos</div><div class="stat" id="statProjects">0</div></div>
+  <div class="card"><div class="muted">Versiones guardadas</div><div class="stat" id="statVersions">0</div></div>
+  <div class="card"><div class="muted">Modo de funcionamiento</div><div class="stat">OFFLINE</div></div>
+ </div>
+ <div class="card">
+  <h2>Acceso rápido</h2>
+  <div class="grid">
+   <button onclick="go('editor')">Editor HTML</button>
+   <button onclick="go('repair')">Reparar código</button>
+   <button onclick="go('security')">Auditar seguridad</button>
+   <button onclick="go('database')">Ver base de datos</button>
+   <button onclick="go('apk')">Preparar APK</button>
+   <button onclick="go('pdf')">Crear PDF</button>
+  </div>
+ </div>
+ <div class="card">
+  <h2>Capacidades y límites</h2>
+  <div class="notice">La aplicación no necesita conexión para editar, guardar proyectos, comparar código, analizar errores comunes, generar iconos, procesar imágenes y preparar documentos imprimibles.</div>
+  <p class="muted">El tamaño máximo práctico depende de la memoria disponible en el dispositivo. Aunque el editor permite hasta un millón de caracteres, no se garantiza ese rendimiento en todos los móviles.</p>
+ </div>
+</section>
+
+<section class="page" id="projects">
+ <h1>Proyectos</h1><p class="sub">Administra tus archivos de trabajo.</p>
+ <div class="row">
+  <button class="primary" onclick="newProject()">Nuevo proyecto</button>
+  <button onclick="document.getElementById('importProject').click()">Importar JSON</button>
+  <input hidden type="file" id="importProject" accept=".json" onchange="importProjectFile(event)">
+ </div>
+ <div id="projectList" class="list"></div>
+</section>
+
+<section class="page" id="editor">
+ <h1>Editor HTML</h1><p class="sub">Editor de un solo archivo con vista previa y guardado local.</p>
+ <label>Nombre del proyecto</label><input id="projectName" value="Mi proyecto">
+ <div class="row">
+  <button class="primary" onclick="saveProject()">Guardar</button>
+  <button onclick="saveVersion()">Guardar versión</button>
+  <button onclick="downloadHTML()">Descargar HTML</button>
+  <button onclick="document.getElementById('openHTML').click()">Abrir HTML</button>
+  <input hidden id="openHTML" type="file" accept=".html,.htm,.txt" onchange="loadHTML(event)">
+  <button onclick="preview()">Vista previa</button>
+  <button onclick="shareCode()">Compartir</button>
+ </div>
+ <textarea id="code" class="code" maxlength="1000000" spellcheck="false" placeholder="Escribe o pega tu HTML aquí..."></textarea>
+ <div class="muted" id="charCount">0 caracteres</div>
+ <div class="row">
+  <button onclick="insertAtCursor('<!-- comentario -->')">Comentario</button>
+  <button onclick="insertAtCursor('<div></div>')">DIV</button>
+  <button onclick="insertAtCursor('<section></section>')">SECTION</button>
+  <button onclick="insertAtCursor('<script>\\n\\n<\\/script>')">SCRIPT</button>
+ </div>
+ <div class="card"><h2>Vista previa aislada</h2><iframe id="previewFrame" sandbox="allow-scripts allow-forms allow-modals"></iframe></div>
+</section>
+
+<section class="page" id="versions">
+ <h1>Versiones y respaldos</h1><p class="sub">Crea puntos de restauración antes de realizar cambios importantes.</p>
+ <div class="row">
+  <button class="primary" onclick="saveVersion()">Guardar versión actual</button>
+  <button onclick="backupAll()">Exportar respaldo completo</button>
+  <button onclick="document.getElementById('restoreFile').click()">Importar respaldo</button>
+  <input hidden type="file" id="restoreFile" accept=".json" onchange="restoreBackup(event)">
+ </div>
+ <div id="versionList" class="list"></div>
+</section>
+
+<section class="page" id="repair">
+ <h1>Reparador de errores</h1><p class="sub">Analiza problemas frecuentes y ofrece correcciones básicas.</p>
+ <div class="notice">El análisis es estático y heurístico. No ejecuta ni valida completamente tu aplicación.</div>
+ <textarea id="repairCode" class="code" placeholder="Pega HTML, CSS o JavaScript..."></textarea>
+ <div class="row">
+  <button class="primary" onclick="analyzeCode()">Analizar código</button>
+  <button onclick="applyRepairs()">Aplicar correcciones seguras</button>
+ </div>
+ <div id="repairResults" class="card">Los resultados aparecerán aquí.</div>
+</section>
+
+<section class="page" id="ai">
+ <h1>Asistente de programación offline</h1><p class="sub">Ayudante local basado en reglas, sin modelo generativo externo.</p>
+ <div class="notice">Este módulo no es un LLM. Para generar código avanzado mediante IA real necesitarás instalar un modelo local compatible o conectar un servidor externo.</div>
+ <label>¿Qué necesitas hacer?</label>
+ <textarea id="aiQuestion" placeholder="Ejemplo: quiero crear un formulario de contacto..."></textarea>
+ <label>Código que deseas analizar (opcional)</label>
+ <textarea id="aiCode" class="code" placeholder="Pega aquí el código..."></textarea>
+ <div class="row"><button class="primary" onclick="localAssistant()">Analizar solicitud</button></div>
+ <pre id="aiAnswer">Esperando tu solicitud...</pre>
+</section>
+
+<section class="page" id="security">
+ <h1>Auditor de seguridad</h1><p class="sub">Inspección estática de código HTML y JavaScript.</p>
+ <textarea id="securityCode" class="code" placeholder="Pega el código que deseas auditar..."></textarea>
+ <div class="row"><button class="primary" onclick="securityAudit()">Ejecutar auditoría</button></div>
+ <div id="securityResults" class="card">Sin auditoría todavía.</div>
+</section>
+
+<section class="page" id="compare">
+ <h1>Comparador de versiones</h1><p class="sub">Compara dos textos y encuentra líneas diferentes.</p>
+ <div class="grid">
+  <div class="card"><label>Versión A</label><textarea id="compareA" class="code"></textarea></div>
+  <div class="card"><label>Versión B</label><textarea id="compareB" class="code"></textarea></div>
+ </div>
+ <button class="primary" onclick="compareText()">Comparar</button>
+ <pre id="compareResult"></pre>
+</section>
+
+<section class="page" id="parts">
+ <h1>Dividir y reconstruir</h1><p class="sub">Trabaja con textos extensos en partes ordenadas.</p>
+ <label>Texto original</label><textarea id="partsInput"></textarea>
+ <label>Caracteres por parte</label><input type="number" id="partSize" value="50000" min="1000" max="1000000">
+ <button class="primary" onclick="splitText()">Dividir</button>
+ <div id="partsResult" class="list"></div>
+ <hr>
+ <h2>Reconstruir</h2>
+ <p class="muted">Pega las partes en orden. Se unirán exactamente, sin añadir separadores.</p>
+ <textarea id="rebuildInput" placeholder="Pega parte 1, parte 2, parte 3..."></textarea>
+ <div class="row"><button class="primary" onclick="rebuildText()">Reconstruir</button><button onclick="downloadRebuilt()">Descargar TXT</button></div>
+ <textarea id="rebuildOutput" placeholder="Resultado..."></textarea>
+</section>
+
+<section class="page" id="pdf">
+ <h1>PDF Master</h1><p class="sub">Crea documentos imprimibles y guárdalos como PDF desde el navegador.</p>
+ <label>Título del documento</label><input id="pdfTitle" value="Documento Bridge">
+ <label>Contenido</label><textarea id="pdfText" placeholder="Escribe el contenido de tu documento..."></textarea>
+ <div class="row">
+  <button class="primary" onclick="printPDF()">Crear / imprimir PDF</button>
+  <button onclick="downloadTextFile('documento.txt',document.getElementById('pdfText').value)">Descargar TXT</button>
+ </div>
+ <div class="notice">Al elegir «Guardar como PDF» en el diálogo de impresión, el navegador crea el archivo PDF. La edición, unión y división de PDF existentes requieren un motor PDF adicional.</div>
+ <h2>Vista previa</h2><div id="pdfPreview" class="card" style="background:white;color:#111;min-height:120px"></div>
+</section>
+
+<section class="page" id="ocr">
+ <h1>OCR inteligente</h1><p class="sub">Intenta extraer texto de imágenes utilizando las capacidades del navegador.</p>
+ <label>Seleccionar imagen</label><input id="ocrFile" type="file" accept="image/*">
+ <div class="row"><button class="primary" onclick="runOCR()">Reconocer texto</button></div>
+ <div id="ocrStatus" class="notice">Se comprobará si el navegador dispone de TextDetector.</div>
+ <label>Texto reconocido</label><textarea id="ocrResult"></textarea>
+ <div class="notice">Si TextDetector no está disponible, se necesita un motor OCR como Tesseract instalado localmente. Este HTML no descarga motores ni datos lingüísticos.</div>
+</section>
+
+<section class="page" id="images">
+ <h1>Image Studio</h1><p class="sub">Redimensiona y convierte imágenes localmente.</p>
+ <label>Imagen</label><input id="imageFile" type="file" accept="image/*">
+ <label>Ancho máximo</label><input id="imageWidth" type="number" value="1920">
+ <label>Formato</label><select id="imageFormat"><option value="image/webp">WebP</option><option value="image/png">PNG</option><option value="image/jpeg">JPEG</option></select>
+ <label>Calidad</label><input id="imageQuality" type="range" min="10" max="100" value="90">
+ <div class="row"><button class="primary" onclick="processImage()">Procesar imagen</button><button onclick="downloadImage()">Descargar</button></div>
+ <canvas id="imageCanvas"></canvas><p class="muted" id="imageInfo"></p>
+</section>
+
+<section class="page" id="icons">
+ <h1>Generador de iconos</h1><p class="sub">Genera iconos SVG y PNG sin conexión.</p>
+ <label>Texto o inicial</label><input id="iconText" maxlength="5" value="B">
+ <label>Fondo</label><input id="iconBg" type="color" value="#111a2b">
+ <label>Color del texto</label><input id="iconFg" type="color" value="#e7bd69">
+ <label>Forma</label><select id="iconShape"><option value="rounded">Cuadrado redondeado</option><option value="circle">Círculo</option></select>
+ <div class="row"><button class="primary" onclick="makeIcon()">Generar</button><button onclick="downloadSVG()">SVG</button><button onclick="downloadPNG()">PNG</button></div>
+ <div id="iconPreview"></div>
+</section>
+
+<section class="page" id="media">
+ <h1>Centro multimedia</h1><p class="sub">Reproduce archivos locales de audio y vídeo.</p>
+ <label>Seleccionar archivo</label><input id="mediaFile" type="file" accept="audio/*,video/*">
+ <div id="mediaPlayer" class="card"></div>
+ <button onclick="clearMedia()">Cerrar archivo</button>
+</section>
+
+<section class="page" id="sql">
+ <h1>Editor SQL</h1><p class="sub">Prepara consultas SQL sin conectarte a una base de datos.</p>
+ <label>Nombre de archivo</label><input id="sqlName" value="consulta.sql">
+ <label>SQL</label><textarea id="sqlEditor" class="code" placeholder="CREATE TABLE ejemplo (...);"></textarea>
+ <div class="row">
+  <button class="primary" onclick="downloadSQL()">Descargar SQL</button>
+  <button onclick="copyText(document.getElementById('sqlEditor').value)">Copiar</button>
+  <button onclick="go('database')">Visualizar esquema</button>
+ </div>
+ <div class="notice">Este editor no ejecuta SQL ni modifica Supabase.</div>
+</section>
+
+<section class="page" id="database">
+ <h1>Database Visualizer</h1><p class="sub">Interpreta sentencias CREATE TABLE y dibuja un esquema básico.</p>
+ <label>Pega el esquema SQL</label><textarea id="dbSQL" class="code" placeholder="CREATE TABLE public.usuarios (id uuid primary key, nombre text);"></textarea>
+ <div class="row"><button class="primary" onclick="visualizeDB()">Analizar esquema</button><button onclick="loadSQLFromEditor()">Usar SQL del editor</button></div>
+ <div id="dbResult" class="grid"></div>
+ <div class="notice">El visualizador interpreta estructuras CREATE TABLE sencillas. No consulta Supabase, no descubre relaciones remotas y no modifica tablas.</div>
+</section>
+
+<section class="page" id="apk">
+ <h1>APK Builder — Preparador</h1><p class="sub">Organiza una aplicación web para su posterior compilación Android.</p>
+ <label>Nombre de la aplicación</label><input id="apkName" value="Bridge App">
+ <label>Identificador Android</label><input id="apkId" value="com.bridge.app">
+ <label>Versión</label><input id="apkVersion" value="1.0.0">
+ <label>HTML de la aplicación</label><textarea id="apkHTML" class="code" placeholder="Pega el HTML de tu aplicación o carga el código del editor..."></textarea>
+ <div class="row">
+  <button onclick="loadAPKFromEditor()">Cargar editor</button>
+  <button class="primary" onclick="prepareAPK()">Preparar paquete</button>
+  <button onclick="downloadAPKManifest()">Descargar configuración</button>
+ </div>
+ <div id="apkResult" class="card">Preparación pendiente.</div>
+ <div class="notice">Este módulo no compila un APK. Para obtener un APK instalable se necesita Android SDK, Gradle y un proyecto Android WebView o Capacitor, ejecutados localmente en un entorno compatible o en un servicio de compilación.</div>
+</section>
+
+<section class="page" id="settings">
+ <h1>Ajustes</h1><p class="sub">Estado y almacenamiento de la aplicación.</p>
+ <div class="card">
+  <h2>Almacenamiento</h2><p class="muted">IndexedDB guarda proyectos y versiones en este navegador.</p>
+  <button onclick="backupAll()">Exportar todos los datos</button>
+  <button class="danger" onclick="clearEverything()">Eliminar todos los datos</button>
+ </div>
+ <div class="card">
+  <h2>Privacidad</h2>
+  <p class="muted">No hay analítica, publicidad, cuentas ni envío automático de datos. Los archivos seleccionados se procesan en el navegador.</p>
+ </div>
+ <div class="card">
+  <h2>Integraciones externas necesarias</h2>
+  <ul class="muted">
+   <li>IA generativa: modelo local o servidor de IA.</li>
+   <li>OCR avanzado: motor y datos de idioma instalados localmente.</li>
+   <li>Edición/unión avanzada de PDF: biblioteca PDF local.</li>
+   <li>APK: Android SDK y Gradle.</li>
+   <li>Supabase: conexión y credenciales configuradas si se desea consultar una base de datos real.</li>
+  </ul>
+ </div>
+</section>
+
+<footer>BRIDGE CONTROL CENTER OFFLINE · ALL IN ONE</footer>
+</main>
 </div>
 
 <script>
-let total=0;
+"use strict";
 
-function probar(){
- document.getElementById("estado").textContent="FUNCIONANDO";
- alert("¡Correcto! JavaScript funciona dentro de esta APK.");
+/* NAVEGACIÓN */
+const $=id=>document.getElementById(id);
+function go(id){
+ document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===id));
+ document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===id));
+ $("sidebar").classList.remove("open");
+}
+document.querySelectorAll("#nav button").forEach(b=>b.onclick=()=>go(b.dataset.page));
+function toggleMenu(){$("sidebar").classList.toggle("open")}
+
+/* BASE LOCAL INDEXEDDB */
+const DB_NAME="BRIDGE_CONTROL_OFFLINE_V1";
+let db,currentId=null,currentImageBlob=null,currentIcon="";
+function openDB(){
+ return new Promise((resolve,reject)=>{
+  const req=indexedDB.open(DB_NAME,1);
+  req.onupgradeneeded=()=>{
+   const d=req.result;
+   if(!d.objectStoreNames.contains("projects"))d.createObjectStore("projects",{keyPath:"id"});
+   if(!d.objectStoreNames.contains("versions"))d.createObjectStore("versions",{keyPath:"id"});
+  };
+  req.onsuccess=()=>{db=req.result;resolve()};
+  req.onerror=()=>reject(req.error);
+ });
+}
+function allRecords(table){
+ return new Promise((resolve,reject)=>{
+  const r=db.transaction(table).objectStore(table).getAll();
+  r.onsuccess=()=>resolve(r.result||[]);r.onerror=()=>reject(r.error);
+ });
+}
+function putRecord(table,data){
+ return new Promise((resolve,reject)=>{
+  const r=db.transaction(table,"readwrite").objectStore(table).put(data);
+  r.onsuccess=()=>resolve();r.onerror=()=>reject(r.error);
+ });
+}
+function deleteRecord(table,id){
+ return new Promise((resolve,reject)=>{
+  const r=db.transaction(table,"readwrite").objectStore(table).delete(id);
+  r.onsuccess=()=>resolve();r.onerror=()=>reject(r.error);
+ });
+}
+function id(){return crypto.randomUUID?crypto.randomUUID():Date.now()+"-"+Math.random()}
+function currentCode(){return $("code").value}
+function safeName(s){return (s||"bridge-file").replace(/[^\w.-]+/g,"_")}
+function downloadBlob(blob,name){
+ const url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download=name;document.body.append(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),2000);
+}
+function downloadTextFile(name,text,type="text/plain;charset=utf-8"){
+ downloadBlob(new Blob([text],{type}),name);
+}
+async function copyText(text){
+ try{await navigator.clipboard.writeText(text);alert("Copiado al portapapeles.")}
+ catch(e){alert("El navegador no permitió copiar. Selecciona y copia el texto manualmente.")}
+}
+function escapeHTML(s){
+ return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+async function refresh(){
+ const projects=await allRecords("projects"),versions=await allRecords("versions");
+ $("statProjects").textContent=projects.length;$("statVersions").textContent=versions.length;
+ $("projectList").innerHTML="";
+ projects.sort((a,b)=>b.updated-a.updated).forEach(p=>{
+  const box=document.createElement("div");box.className="item";
+  const info=document.createElement("span");
+  info.innerHTML="<strong>"+escapeHTML(p.name)+"</strong><br><small>"+new Date(p.updated).toLocaleString()+"</small>";
+  const actions=document.createElement("div");actions.className="row";
+  const open=document.createElement("button");open.textContent="Abrir";open.onclick=()=>loadProject(p.id);
+  const del=document.createElement("button");del.textContent="Eliminar";del.className="danger";
+  del.onclick=async()=>{if(confirm("¿Eliminar este proyecto?")){await deleteRecord("projects",p.id);refresh()}};
+  actions.append(open,del);box.append(info,actions);$("projectList").append(box);
+ });
+ $("versionList").innerHTML="";
+ versions.sort((a,b)=>b.created-a.created).forEach(v=>{
+  const box=document.createElement("div");box.className="item";
+  const info=document.createElement("span");
+  info.textContent=v.name+" · "+new Date(v.created).toLocaleString();
+  const actions=document.createElement("div");actions.className="row";
+  const restore=document.createElement("button");restore.textContent="Restaurar";
+  restore.onclick=()=>{if(confirm("¿Restaurar esta versión en el editor?")){$("code").value=v.code;$("projectName").value=v.name;updateCount();go("editor")}};
+  const del=document.createElement("button");del.textContent="Eliminar";del.className="danger";
+  del.onclick=async()=>{await deleteRecord("versions",v.id);refresh()};
+  actions.append(restore,del);box.append(info,actions);$("versionList").append(box);
+ });
+}
+async function saveProject(){
+ const p={id:currentId||id(),name:$("projectName").value.trim()||"Proyecto sin nombre",
+ code:currentCode(),updated:Date.now()};
+ currentId=p.id;await putRecord("projects",p);await refresh();alert("Proyecto guardado localmente.");
+}
+async function newProject(){
+ const name=prompt("Nombre del proyecto:","Nuevo proyecto");if(name===null)return;
+ currentId=id();$("projectName").value=name;
+ $("code").value='<!DOCTYPE html>\n<html lang="es">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n<title>'+escapeHTML(name)+'</title>\n</head>\n<body>\n<h1>Mi nuevo proyecto</h1>\n</body>\n</html>';
+ updateCount();go("editor");await saveProject();
+}
+async function loadProject(pid){
+ const p=(await allRecords("projects")).find(x=>x.id===pid);if(!p)return;
+ currentId=p.id;$("projectName").value=p.name;$("code").value=p.code;
+ updateCount();go("editor");
+}
+async function saveVersion(){
+ const v={id:id(),name:$("projectName").value||"Versión sin nombre",
+ code:currentCode(),created:Date.now()};
+ await putRecord("versions",v);await refresh();alert("Punto de restauración guardado.");
+}
+async function backupAll(){
+ const data={format:"BRIDGE_CONTROL_BACKUP",version:1,created:new Date().toISOString(),
+ projects:await allRecords("projects"),versions:await allRecords("versions")};
+ downloadTextFile("BRIDGE_CONTROL_BACKUP.json",JSON.stringify(data,null,2),"application/json");
+}
+async function restoreBackup(ev){
+ const file=ev.target.files[0];if(!file)return;
+ try{
+  const data=JSON.parse(await file.text());
+  if(data.format!=="BRIDGE_CONTROL_BACKUP")throw Error("Formato de respaldo no reconocido.");
+  for(const p of data.projects||[])await putRecord("projects",p);
+  for(const v of data.versions||[])await putRecord("versions",v);
+  await refresh();alert("Respaldo importado.");
+ }catch(e){alert("No se pudo importar: "+e.message)}
+ ev.target.value="";
+}
+async function importProjectFile(ev){
+ const f=ev.target.files[0];if(!f)return;
+ try{
+  const d=JSON.parse(await f.text());
+  if(typeof d.code!=="string")throw Error("El archivo no contiene código.");
+  currentId=id();$("projectName").value=d.name||f.name;$("code").value=d.code;
+  updateCount();await saveProject();go("editor");
+ }catch(e){alert(e.message)}
+ ev.target.value="";
+}
+async function clearEverything(){
+ if(!confirm("Se eliminarán todos los proyectos y versiones de este navegador. ¿Continuar?"))return;
+ for(const p of await allRecords("projects"))await deleteRecord("projects",p.id);
+ for(const v of await allRecords("versions"))await deleteRecord("versions",v.id);
+ await refresh();
 }
 
-function contador(){
- total++;
- document.getElementById("numero").textContent=total;
+/* EDITOR */
+$("code").addEventListener("input",updateCount);
+function updateCount(){$("charCount").textContent=$("code").value.length.toLocaleString()+" caracteres"}
+function preview(){$("previewFrame").srcdoc=currentCode()}
+function downloadHTML(){downloadTextFile(safeName($("projectName").value)+".html",currentCode(),"text/html;charset=utf-8")}
+function insertAtCursor(s){
+ const t=$("code"),a=t.selectionStart,b=t.selectionEnd;
+ t.setRangeText(s,a,b,"end");t.focus();updateCount();
+}
+function loadHTML(ev){
+ const f=ev.target.files[0];if(!f)return;
+ const r=new FileReader();r.onload=()=>{$("code").value=r.result;$("projectName").value=f.name;updateCount();preview()};
+ r.readAsText(f);ev.target.value="";
+}
+async function shareCode(){
+ if(navigator.share){try{await navigator.share({title:$("projectName").value,text:currentCode()})}catch(e){}}
+ else copyText(currentCode());
 }
 
-function reloj(){
- document.getElementById("hora").textContent=
- new Date().toLocaleTimeString();
+/* ANALIZADOR Y REPARADOR */
+let repairFindings=[];
+function analyzeCode(){
+ const s=$("repairCode").value;repairFindings=[];
+ function add(level,msg,fix){repairFindings.push({level,msg,fix})}
+ if(!s.trim())add("warn","No se ha pegado código.","");
+ if(/<script[^>]+src=["']http/i.test(s))add("warn","Hay scripts externos. No funcionarán necesariamente offline.","");
+ if(/console\.log\s*\(/.test(s))add("info","Se encontraron llamadas console.log.","");
+ if(/document\.write\s*\(/.test(s))add("warn","document.write puede sobrescribir el documento.","");
+ if(/\.innerHTML\s*=/.test(s))add("warn","Se usa innerHTML. Comprueba que el contenido esté sanitizado.","");
+ if(/eval\s*\(/.test(s))add("bad","Se encontró eval(). Evítalo con contenido no confiable.","");
+ if(/localStorage|sessionStorage/.test(s))add("info","El código utiliza almacenamiento web.","");
+ if(!/<!doctype html/i.test(s)&&/<html[\s>]/i.test(s))add("warn","No se detectó declaración DOCTYPE.","doctype");
+ if(/<img\b(?![^>]*\balt=)/i.test(s))add("warn","Hay imágenes sin atributo alt.","alt");
+ const opens=(s.match(/<([a-z][\w-]*)\b[^>]*>/gi)||[]).filter(x=>!/^<(area|base|br|col|embed|hr|img|input|link|meta|param|source|track|wbr)\b/i.test(x)&&!/^<\//.test(x));
+ const closes=(s.match(/<\/[a-z][\w-]*\s*>/gi)||[]);
+ if(opens.length!==closes.length)add("info","El número de etiquetas de apertura y cierre no coincide. Revisa manualmente.","");
+ if(!repairFindings.length)add("good","No se encontraron problemas en las comprobaciones básicas.","");
+ $("repairResults").innerHTML=repairFindings.map(x=>'<p class="'+(x.level==="bad"?"bad":x.level==="good"?"good":"warn")+'"><strong>'+x.level.toUpperCase()+"</strong> · "+escapeHTML(x.msg)+"</p>").join("");
+}
+function applyRepairs(){
+ let s=$("repairCode").value;
+ if(!repairFindings.length)analyzeCode();
+ if(repairFindings.some(x=>x.fix==="doctype")&&!/<!doctype html/i.test(s))s="<!DOCTYPE html>\n"+s;
+ if(repairFindings.some(x=>x.fix==="alt"))s=s.replace(/<img\b(?![^>]*\balt=)([^>]*)>/gi,'<img alt="" $1>');
+ $("repairCode").value=s;
+ alert("Se aplicaron únicamente correcciones automáticas básicas. Revisa el resultado.");
 }
 
-reloj();
-setInterval(reloj,1000);
+/* ASISTENTE LOCAL */
+function localAssistant(){
+ const q=$("aiQuestion").value.trim(),code=$("aiCode").value;
+ let out="ANÁLISIS LOCAL\n\n";
+ if(!q&&!code){$("aiAnswer").textContent="Escribe una solicitud o pega código.";return}
+ if(q)out+="Solicitud: "+q+"\n\n";
+ if(code){
+  out+="Código recibido: "+code.length+" caracteres.\n";
+  out+="Etiquetas script: "+(code.match(/<script\b/gi)||[]).length+"\n";
+  out+="Funciones: "+(code.match(/\bfunction\s+\w+/g)||[]).length+"\n";
+  out+="Uso de fetch: "+(/fetch\s*\(/.test(code)?"Sí":"No")+"\n";
+  out+="Uso de eval: "+(/eval\s*\(/.test(code)?"Advertencia: sí":"No detectado")+"\n";
+  out+="Uso de innerHTML: "+(/innerHTML/.test(code)?"Sí, revisar sanitización":"No detectado")+"\n";
+ }
+ out+="\nEste asistente offline no genera código mediante un modelo neuronal. Puede realizar comprobaciones y sugerir pasos, pero no reemplaza un modelo de IA.";
+ $("aiAnswer").textContent=out;
+}
+
+/* AUDITORÍA */
+function securityAudit(){
+ const s=$("securityCode").value,issues=[];
+ const check=(test,severity,msg)=>{if(test)issues.push({severity,msg})};
+ check(/eval\s*\(/.test(s),"ALTO","Uso de eval(): puede ejecutar código arbitrario.");
+ check(/new Function\s*\(/.test(s),"ALTO","Constructor Function detectado.");
+ check(/document\.write\s*\(/.test(s),"MEDIO","document.write puede introducir contenido inseguro.");
+ check(/innerHTML\s*=/.test(s),"MEDIO","innerHTML puede permitir XSS si recibe contenido no confiable.");
+ check(/https?:\/\/[^"' ]+/i.test(s),"INFO","Se encontraron URLs externas; revisar dependencias y privacidad.");
+ check(/api[_-]?key|secret[_-]?key|service_role/i.test(s),"ALTO","Posible clave o secreto incrustado. Revisa manualmente el valor.");
+ check(/<iframe\b/i.test(s),"INFO","Se encontraron iframes. Revisar origen y atributos sandbox.");
+ check(/target=["']_blank["']/i.test(s)&&!/rel=["'][^"']*noopener/i.test(s),"MEDIO","Enlaces target=_blank sin noopener aparente.");
+ check(/http:\/\//i.test(s),"MEDIO","Se encontraron URLs HTTP sin cifrado.");
+ let html=issues.map(x=>'<p class="'+(x.severity==="ALTO"?"bad":x.severity==="MEDIO"?"warn":"muted")+'"><strong>'+x.severity+"</strong> · "+escapeHTML(x.msg)+"</p>").join("");
+ $("securityResults").innerHTML="<h2>"+issues.length+" observaciones</h2>"+(html||'<p class="good">No se detectaron patrones de riesgo conocidos.</p>')+
+ "<hr><p class='muted'>Análisis estático local. No prueba vulnerabilidades en ejecución, servidor, dependencias ni configuración real.</p>";
+}
+
+/* COMPARADOR */
+function compareText(){
+ const a=$("compareA").value.split("\n"),b=$("compareB").value.split("\n");
+ if(a.length*b.length>1000000){$("compareResult").textContent="Demasiadas líneas para comparar en el móvil. Divide el código en secciones.";return}
+ let out=[],i=0,j=0;
+ while(i<a.length||j<b.length){
+  if(i<a.length&&j<b.length&&a[i]===b[j]){out.push("  "+a[i]);i++;j++}
+  else if(j<b.length&&(i>=a.length||b.slice(j,j+3).includes(a[i]))){out.push("+ "+b[j]);j++}
+  else if(i<a.length){out.push("- "+a[i]);i++}
+  else{out.push("+ "+b[j]);j++}
+ }
+ $("compareResult").textContent=out.join("\n");
+}
+
+/* DIVIDIR Y RECONSTRUIR */
+let parts=[];
+function splitText(){
+ const s=$("partsInput").value,n=Math.max(1000,Math.min(1000000,Number($("partSize").value)||50000));
+ parts=[];for(let i=0;i<s.length;i+=n)parts.push(s.slice(i,i+n));
+ $("partsResult").innerHTML="";
+ parts.forEach((p,i)=>{
+  const row=document.createElement("div");row.className="item";
+  const label=document.createElement("span");label.textContent="Parte "+(i+1)+" · "+p.length+" caracteres";
+  const btn=document.createElement("button");btn.textContent="Copiar";btn.onclick=()=>copyText(p);
+  row.append(label,btn);$("partsResult").append(row);
+ });
+ if(!parts.length)$("partsResult").textContent="No hay texto.";
+}
+function rebuildText(){$("rebuildOutput").value=$("rebuildInput").value}
+function downloadRebuilt(){downloadTextFile("texto-reconstruido.txt",$("rebuildOutput").value)}
+
+/* PDF: DOCUMENTO IMPRIMIBLE */
+function updatePDFPreview(){
+ $("pdfPreview").innerHTML="<h2>"+escapeHTML($("pdfTitle").value)+"</h2><div style='white-space:pre-wrap'>"+escapeHTML($("pdfText").value)+"</div>";
+}
+$("pdfTitle").addEventListener("input",updatePDFPreview);
+$("pdfText").addEventListener("input",updatePDFPreview);
+function printPDF(){
+ const title=$("pdfTitle").value||"Documento";
+ const content=$("pdfText").value;
+ const w=window.open("","_blank");
+ if(!w){alert("El navegador bloqueó la ventana de impresión. Permite ventanas emergentes para este archivo.");return}
+ w.document.write("<!DOCTYPE html><html><head><meta charset='utf-8'><title>"+escapeHTML(title)+"</title><style>body{font-family:Arial;padding:35px;color:#222}pre{white-space:pre-wrap;font:14px Arial;line-height:1.6}</style></head><body><h1>"+escapeHTML(title)+"</h1><pre>"+escapeHTML(content)+"</pre><script>window.onload=()=>window.print();<\/script></body></html>");
+ w.document.close();
+}
+
+/* OCR: TEXTDETECTOR SI EL NAVEGADOR LO SOPORTA */
+async function runOCR(){
+ const file=$("ocrFile").files[0];if(!file){alert("Selecciona una imagen.");return}
+ if(!("TextDetector" in window)){
+  $("ocrStatus").textContent="Este navegador no dispone de TextDetector. Se necesita un motor OCR local adicional.";
+  return;
+ }
+ try{
+  $("ocrStatus").textContent="Reconociendo...";
+  const bitmap=await createImageBitmap(file);
+  const detector=new TextDetector();
+  const results=await detector.detect(bitmap);
+  $("ocrResult").value=results.map(x=>x.rawValue).join("\n");
+  $("ocrStatus").textContent="Reconocimiento terminado: "+results.length+" bloques de texto.";
+ }catch(e){$("ocrStatus").textContent="Error OCR: "+e.message}
+}
+
+/* IMÁGENES */
+function processImage(){
+ const f=$("imageFile").files[0];if(!f){alert("Selecciona una imagen.");return}
+ const img=new Image(),url=URL.createObjectURL(f);
+ img.onload=()=>{
+  const max=Math.max(1,Number($("imageWidth").value)||1920),scale=Math.min(1,max/img.width);
+  const c=$("imageCanvas");c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);
+  c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+  c.toBlob(b=>{currentImageBlob=b;$("imageInfo").textContent="Resultado: "+c.width+" × "+c.height+" · "+Math.round(b.size/1024)+" KB";URL.revokeObjectURL(url)},$("imageFormat").value,Number($("imageQuality").value)/100);
+ };
+ img.onerror=()=>{URL.revokeObjectURL(url);alert("No se pudo abrir la imagen.")};img.src=url;
+}
+function downloadImage(){
+ if(!currentImageBlob){alert("Primero procesa una imagen.");return}
+ downloadBlob(currentImageBlob,"bridge-image."+$("imageFormat").value.split("/")[1]);
+}
+
+/* ICONOS */
+function makeIcon(){
+ const t=escapeHTML($("iconText").value||"B"),bg=$("iconBg").value,fg=$("iconFg").value;
+ const shape=$("iconShape").value==="circle"?'<circle cx="256" cy="256" r="245" fill="'+bg+'"/>':'<rect x="10" y="10" width="492" height="492" rx="100" fill="'+bg+'"/>';
+ currentIcon='<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">'+shape+'<text x="256" y="285" font-family="Arial" font-size="210" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="'+fg+'">'+t+'</text></svg>';
+ $("iconPreview").innerHTML=currentIcon;
+}
+function downloadSVG(){if(!currentIcon)makeIcon();downloadTextFile("bridge-icon.svg",currentIcon,"image/svg+xml")}
+function downloadPNG(){
+ if(!currentIcon)makeIcon();
+ const url=URL.createObjectURL(new Blob([currentIcon],{type:"image/svg+xml"})),img=new Image();
+ img.onload=()=>{
+  const c=document.createElement("canvas");c.width=512;c.height=512;c.getContext("2d").drawImage(img,0,0);
+  c.toBlob(b=>{downloadBlob(b,"bridge-icon.png");URL.revokeObjectURL(url)});
+ };img.src=url;
+}
+
+/* MULTIMEDIA */
+let mediaURL=null;
+$("mediaFile").addEventListener("change",()=>{
+ const f=$("mediaFile").files[0];if(!f)return;clearMedia();
+ mediaURL=URL.createObjectURL(f);
+ const el=document.createElement(f.type.startsWith("video/")?"video":"audio");
+ el.src=mediaURL;el.controls=true;el.style.width="100%";el.style.maxHeight="500px";
+ $("mediaPlayer").append(el);
+});
+function clearMedia(){if(mediaURL)URL.revokeObjectURL(mediaURL);mediaURL=null;$("mediaPlayer").innerHTML=""}
+
+/* SQL */
+function downloadSQL(){downloadTextFile(safeName($("sqlName").value||"consulta.sql"),$("sqlEditor").value)}
+function loadSQLFromEditor(){$("dbSQL").value=$("sqlEditor").value;go("database")}
+
+/* VISUALIZADOR DE ESQUEMAS SQL */
+function visualizeDB(){
+ const sql=$("dbSQL").value;
+ const tables=[...sql.matchAll(/CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?(?:"?[\w]+"?\.)?"?([\w]+)"?\s*\(([\s\S]*?)\)\s*;/gi)];
+ const out=$("dbResult");out.innerHTML="";
+ if(!tables.length){out.textContent="No se detectaron sentencias CREATE TABLE compatibles.";return}
+ tables.forEach(match=>{
+  const name=match[1],body=match[2];
+  const card=document.createElement("div");card.className="card";
+  const title=document.createElement("h2");title.textContent="▦ "+name;card.append(title);
+  const lines=body.split(/,(?![^()]*\))/);
+  lines.forEach(line=>{
+   const clean=line.trim();if(!clean)return;
+   const p=document.createElement("p");p.className="muted";p.textContent=clean;card.append(p);
+  });
+  out.append(card);
+ });
+}
+
+/* PREPARADOR APK */
+function apkManifest(){
+ return {
+  format:"BRIDGE_APK_PREPARATION",
+  application:$("apkName").value,
+  packageId:$("apkId").value,
+  version:$("apkVersion").value,
+  entryFile:"index.html",
+  buildRequirement:"Android SDK + Gradle + Android WebView or Capacitor",
+  note:"This manifest does not compile an APK."
+ };
+}
+function prepareAPK(){
+ const pkg=$("apkId").value;
+ if(!/^[a-zA-Z][\w]*(\.[a-zA-Z][\w]*)+$/.test(pkg)){alert("El identificador debe tener formato com.ejemplo.app");return}
+ const html=$("apkHTML").value;
+ if(!html){alert("Pega el HTML o cárgalo desde el editor.");return}
+ const manifest=apkManifest();
+ $("apkResult").innerHTML="<p class='good'>Proyecto preparado en memoria.</p><p>Aplicación: "+escapeHTML(manifest.application)+"</p><p>Paquete: "+escapeHTML(pkg)+"</p><p>Versión: "+escapeHTML(manifest.version)+"</p><p>Archivo de entrada: index.html</p><p class='warn'>Falta compilar con Android SDK y Gradle.</p>";
+}
+function downloadAPKManifest(){
+ const html=$("apkHTML").value;
+ if(!html){alert("Introduce el HTML de la aplicación.");return}
+ const manifest=apkManifest();
+ const bundle={manifest,files:{"index.html":html}};
+ downloadTextFile("bridge-apk-project.json",JSON.stringify(bundle,null,2),"application/json");
+}
+function loadAPKFromEditor(){$("apkHTML").value=currentCode();go("apk")}
+
+/* ARRANQUE */
+(async()=>{
+ try{await openDB();await refresh()}catch(e){alert("No se pudo iniciar IndexedDB: "+e.message)}
+ updateCount();makeIcon();updatePDFPreview();
+})();
 </script>
 </body>
 </html>
