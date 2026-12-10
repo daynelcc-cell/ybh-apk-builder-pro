@@ -4,740 +4,841 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#090d19">
-<title>BRIDGE CONTROL CENTER OFFLINE</title>
+<meta name="theme-color" content="#081326">
+<title>BRIDGE CONTROL CENTER OFFLINE PRO</title>
 <style>
 :root{
- --bg:#080c17;--panel:#111a2b;--panel2:#18243a;--gold:#e7bd69;
- --text:#edf2fc;--muted:#91a0b8;--line:#293751;
- --green:#42d6a0;--red:#ff667d;--blue:#70b9ff;
+--bg:#080d1b;--panel:#111d32;--panel2:#172641;
+--gold:#e7bd63;--gold2:#fff0bd;--text:#eef3ff;
+--muted:#9eabc3;--line:#30415e;--green:#70d6a2;
+--red:#ff8585;
 }
 *{box-sizing:border-box}
-body{margin:0;background:radial-gradient(circle at top right,#19233e,#080c17 48%);
- color:var(--text);font-family:Arial,Helvetica,sans-serif}
-header{height:auto;min-height:65px;position:sticky;top:0;z-index:20;
- background:#090e1bea;backdrop-filter:blur(14px);border-bottom:1px solid var(--line);
- padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
-.brand{font-weight:900;letter-spacing:1px;color:var(--gold)}
-.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:2px;margin-top:4px}
-button,input,textarea,select{font:inherit}
-button{cursor:pointer;background:var(--panel2);color:var(--text);
- border:1px solid var(--line);border-radius:9px;padding:10px 12px}
-button:hover{border-color:var(--gold);color:var(--gold)}
-.primary{background:linear-gradient(135deg,#d9aa52,#f5d58e);color:#17120a;border:0;font-weight:bold}
-.danger{color:#ff9aaa;border-color:#713344}
-.layout{display:grid;grid-template-columns:245px minmax(0,1fr);min-height:calc(100vh - 65px)}
-aside{padding:15px 11px;background:#0b1120;border-right:1px solid var(--line)}
-.navtitle{padding:12px;color:var(--muted);font-size:10px;letter-spacing:2px}
-nav button{display:block;width:100%;text-align:left;background:transparent;border-color:transparent;margin:3px 0}
-nav button.active{background:#202b43;border-color:#665434;color:var(--gold)}
-main{padding:22px;max-width:1550px;width:100%;margin:auto;min-width:0}
+body{margin:0;background:radial-gradient(circle at 15% 0,#1b2b4a,transparent 35%),var(--bg);color:var(--text);font:14px/1.5 system-ui,Arial}
+header{position:sticky;top:0;z-index:10;background:#080d1bee;backdrop-filter:blur(15px);border-bottom:1px solid var(--line);padding:11px 16px;display:flex;align-items:center;gap:12px}
+.brand-icon{width:48px;height:48px;border:1px solid #b78d43;border-radius:13px;overflow:hidden;box-shadow:0 0 20px #d5a84c33}
+.brand-icon canvas{width:100%;height:100%}
+.brand{font-weight:900;letter-spacing:1px}
+.brand small{display:block;color:var(--gold);font-size:10px;letter-spacing:2px}
+.header-status{margin-left:auto;color:var(--muted);font-size:11px}
+.layout{display:grid;grid-template-columns:235px minmax(0,1fr);min-height:calc(100vh - 70px)}
+nav{padding:12px;border-right:1px solid var(--line);background:#091122aa}
+nav button{display:block;width:100%;text-align:left;background:transparent;color:var(--muted);border:1px solid transparent;padding:11px;border-radius:10px;margin:3px 0;cursor:pointer}
+nav button:hover,nav button.active{background:#d7ad5420;border-color:#a9823e66;color:var(--gold2)}
+main{padding:22px;max-width:1500px;width:100%;margin:auto}
 .page{display:none}.page.active{display:block}
-h1{font-size:25px;margin:0 0 8px}h2{font-size:18px;margin:0 0 12px}
-.sub{color:var(--muted);line-height:1.5;margin:0 0 20px}
-.card{background:linear-gradient(145deg,#151f33,#101827);border:1px solid var(--line);
- border-radius:14px;padding:16px;margin:12px 0;min-width:0}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
-.stat{font-size:27px;font-weight:bold;color:var(--gold);margin-top:8px}
-label{display:block;color:var(--muted);font-size:12px;margin:9px 0 6px}
-input,textarea,select{width:100%;padding:11px;background:#090f1d;color:var(--text);
- border:1px solid var(--line);border-radius:9px;outline:none}
-textarea{min-height:150px;resize:vertical;line-height:1.5}
-textarea.code{font-family:Consolas,monospace;min-height:360px;font-size:13px;white-space:pre}
-.row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
-.row>*{flex:0 0 auto}
-.muted{color:var(--muted);font-size:12px;line-height:1.5}
-.notice{padding:12px;border-left:3px solid var(--gold);background:#1b2232;
- border-radius:5px;color:#cbd4e4;font-size:13px;line-height:1.5;margin:12px 0}
-.good{color:var(--green)}.bad{color:var(--red)}.warn{color:var(--gold)}
-.list{display:grid;gap:8px}
-.item{display:flex;justify-content:space-between;align-items:center;gap:10px;
- background:#0b1322;border:1px solid var(--line);padding:11px;border-radius:9px}
-.item span{overflow-wrap:anywhere}
-pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#080e1a;
- padding:13px;border:1px solid var(--line);border-radius:9px;max-height:500px;overflow:auto}
-iframe{width:100%;height:430px;background:white;border:1px solid var(--line);border-radius:9px}
-canvas{max-width:100%;background:#fff;border-radius:8px}
-hr{border:0;border-top:1px solid var(--line);margin:15px 0}
-footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
-.mobile{display:none}
+h1{font-size:25px;margin:0 0 5px}
+h2{font-size:17px;color:var(--gold2);margin:0 0 12px}
+.sub{color:var(--muted);margin:0 0 20px}
+.card{background:linear-gradient(150deg,#14213a,#0d1729);border:1px solid var(--line);border-radius:16px;padding:17px;margin-bottom:15px;box-shadow:0 12px 35px #0002}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+label{display:block;color:var(--muted);font-size:12px;margin:10px 0 5px}
+input,textarea,select{width:100%;background:#080f1e;color:var(--text);border:1px solid #344765;border-radius:9px;padding:10px;font:inherit}
+textarea{min-height:140px;resize:vertical;font-family:monospace}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--gold)}
+button,.btn{border:1px solid #94743c;background:linear-gradient(135deg,#d9ae58,#a77b31);color:#17120a;font-weight:750;border-radius:10px;padding:10px 13px;cursor:pointer;margin:4px 4px 4px 0}
+button.secondary{background:#17243a;color:var(--text);border-color:#354967}
+button.danger{background:#4b2028;color:#ffd9dc;border-color:#82434d}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.row>*{flex:1}
+.row button{flex:0 0 auto}
+.muted,.tiny{color:var(--muted)}.tiny{font-size:11px}
+.good{color:var(--green)}.warn{color:var(--gold2)}.bad{color:var(--red)}
+.stat{font-size:27px;font-weight:900;color:var(--gold2)}
+.preview{width:min(100%,290px);aspect-ratio:1;border-radius:22px;border:1px solid #a78343;display:block;margin:auto;background:#070b14}
+.preview-wrap{background:#070d18;border:1px dashed #3a4b67;border-radius:14px;padding:14px;text-align:center}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#070d18;border:1px solid var(--line);border-radius:10px;padding:12px;color:#c9d8f4;max-height:350px;overflow:auto}
+iframe{width:100%;height:330px;background:white;border:1px solid #456;border-radius:10px;margin-top:12px}
+hr{border:0;border-top:1px solid var(--line);margin:17px 0}
+.hidden{display:none!important}
+footer{text-align:center;padding:24px;color:var(--muted);font-size:11px}
 @media(max-width:850px){
- .layout{grid-template-columns:1fr}
- aside{display:none;position:fixed;top:62px;bottom:0;left:0;width:270px;z-index:30;overflow:auto}
- aside.open{display:block}
- .mobile{display:inline-block}
- main{padding:13px}
- header{padding:11px}
- h1{font-size:22px}
+.layout{grid-template-columns:1fr}
+nav{display:flex;overflow:auto;border-right:0;border-bottom:1px solid var(--line);padding:7px}
+nav button{white-space:nowrap;width:auto;flex:0 0 auto}
+main{padding:13px}
+.grid,.grid3{grid-template-columns:1fr}
+.header-status{display:none}
 }
 </style>
 </head>
 <body>
+
 <header>
- <div class="brand">BRIDGE CONTROL CENTER
-  <small>OFFLINE · ALL IN ONE</small>
- </div>
- <div class="row">
-  <button class="mobile" onclick="toggleMenu()">☰</button>
-  <button onclick="newProject()">＋ Nuevo</button>
-  <button class="primary" onclick="backupAll()">Respaldo</button>
- </div>
+<div class="brand-icon"><canvas id="miniLogo" width="256" height="256"></canvas></div>
+<div class="brand">BRIDGE CONTROL CENTER
+<small>OFFLINE PRO · ANDROID TOOLKIT</small></div>
+<div class="header-status" id="dbStatus">Iniciando...</div>
 </header>
 
 <div class="layout">
-<aside id="sidebar">
- <div class="navtitle">CENTRO DE CONTROL</div>
- <nav id="nav">
-  <button class="active" data-page="home">⌂ Inicio</button>
-  <button data-page="projects">▣ Proyectos</button>
-  <button data-page="editor">⌨ Editor HTML</button>
-  <button data-page="versions">◷ Versiones y respaldos</button>
-  <button data-page="repair">⚒ Reparador de errores</button>
-  <button data-page="ai">✦ Asistente de programación</button>
-  <button data-page="security">♢ Auditor de seguridad</button>
-  <button data-page="compare">⇄ Comparador</button>
-  <button data-page="parts">▤ Dividir y reconstruir</button>
-  <button data-page="pdf">▧ PDF Master</button>
-  <button data-page="ocr">▧ OCR inteligente</button>
-  <button data-page="images">▧ Image Studio</button>
-  <button data-page="icons">✧ Generador de iconos</button>
-  <button data-page="media">♫ Multimedia</button>
-  <button data-page="sql">▦ Editor SQL</button>
-  <button data-page="database">◫ Database Visualizer</button>
-  <button data-page="apk">▣ APK Builder</button>
-  <button data-page="settings">⚙ Ajustes</button>
- </nav>
- <div class="notice">Modo local: tus archivos permanecen en este dispositivo mientras trabajas con esta aplicación.</div>
-</aside>
+<nav>
+<button class="active" data-page="home">⌂ Inicio</button>
+<button data-page="projects">▣ Proyectos</button>
+<button data-page="editor">✎ Editor HTML</button>
+<button data-page="icon">✦ Icon Studio Premium</button>
+<button data-page="apk">▤ APK / GitHub</button>
+<button data-page="repair">⌁ Reparador y auditor</button>
+<button data-page="compare">⇄ Comparador</button>
+<button data-page="split">▥ Divisor / Reconstruir</button>
+<button data-page="media">▧ Imágenes y multimedia</button>
+<button data-page="pdf">▤ PDF Master</button>
+<button data-page="ocr">⌕ OCR</button>
+<button data-page="database">▦ SQL / Database</button>
+<button data-page="backup">⤓ Respaldos</button>
+<button data-page="settings">⚙ Ajustes</button>
+</nav>
 
 <main>
+
 <section class="page active" id="home">
- <h1>Tu laboratorio digital</h1>
- <p class="sub">Un centro de trabajo para desarrollar, revisar y organizar tus proyectos desde el móvil o el ordenador.</p>
- <div class="grid">
-  <div class="card"><div class="muted">Proyectos</div><div class="stat" id="statProjects">0</div></div>
-  <div class="card"><div class="muted">Versiones guardadas</div><div class="stat" id="statVersions">0</div></div>
-  <div class="card"><div class="muted">Modo de funcionamiento</div><div class="stat">OFFLINE</div></div>
- </div>
- <div class="card">
-  <h2>Acceso rápido</h2>
-  <div class="grid">
-   <button onclick="go('editor')">Editor HTML</button>
-   <button onclick="go('repair')">Reparar código</button>
-   <button onclick="go('security')">Auditar seguridad</button>
-   <button onclick="go('database')">Ver base de datos</button>
-   <button onclick="go('apk')">Preparar APK</button>
-   <button onclick="go('pdf')">Crear PDF</button>
-  </div>
- </div>
- <div class="card">
-  <h2>Capacidades y límites</h2>
-  <div class="notice">La aplicación no necesita conexión para editar, guardar proyectos, comparar código, analizar errores comunes, generar iconos, procesar imágenes y preparar documentos imprimibles.</div>
-  <p class="muted">El tamaño máximo práctico depende de la memoria disponible en el dispositivo. Aunque el editor permite hasta un millón de caracteres, no se garantiza ese rendimiento en todos los móviles.</p>
- </div>
+<h1>BRIDGE CONTROL CENTER OFFLINE PRO</h1>
+<p class="sub">Tu centro de desarrollo, diseño, reparación y preparación de aplicaciones.</p>
+
+<div class="grid3">
+<div class="card"><div class="stat">1M</div><b>Caracteres por proyecto</b><p class="tiny">Límite del editor HTML.</p></div>
+<div class="card"><div class="stat">5</div><b>Densidades Android</b><p class="tiny">Generación automática de recursos.</p></div>
+<div class="card"><div class="stat">ZIP</div><b>Paquete APK</b><p class="tiny">Recursos listos para GitHub.</p></div>
+</div>
+
+<div class="card">
+<h2>Icono Premium oficial de BRIDGE CONTROL CENTER</h2>
+<div class="row">
+<div class="preview-wrap">
+<canvas id="homeIcon" class="preview" width="512" height="512"></canvas>
+<p class="tiny">Puente dorado · Azul noche · Diseño original</p>
+</div>
+<div>
+<p>Este diseño será la identidad visual de la APK de BRIDGE CONTROL CENTER OFFLINE PRO.</p>
+<p>El icono está integrado en el código. No necesitas descargar una imagen adicional para utilizar el diseño predeterminado.</p>
+<button onclick="go('icon')">Personalizar icono</button>
+<button class="secondary" onclick="go('apk')">Preparar APK</button>
+</div>
+</div>
+</div>
+
+<div class="card">
+<h2>Flujo para crear tu APK</h2>
+<ol>
+<li>Diseña tu icono en Icon Studio Premium.</li>
+<li>Genera el ZIP de recursos Android.</li>
+<li>Descomprime el ZIP.</li>
+<li>Copia su carpeta <code>res</code> en <code>app/src/main/res/</code>.</li>
+<li>Comprueba el AndroidManifest.xml.</li>
+<li>Ejecuta Build Android APK en GitHub Actions.</li>
+<li>Descarga e instala tu APK.</li>
+</ol>
+</div>
 </section>
 
 <section class="page" id="projects">
- <h1>Proyectos</h1><p class="sub">Administra tus archivos de trabajo.</p>
- <div class="row">
-  <button class="primary" onclick="newProject()">Nuevo proyecto</button>
-  <button onclick="document.getElementById('importProject').click()">Importar JSON</button>
-  <input hidden type="file" id="importProject" accept=".json" onchange="importProjectFile(event)">
- </div>
- <div id="projectList" class="list"></div>
+<h1>Proyectos</h1>
+<p class="sub">Almacenamiento local de tus proyectos.</p>
+<div class="card">
+<div class="row">
+<input id="projectName" placeholder="Nombre del proyecto">
+<button onclick="saveProject()">Guardar proyecto actual</button>
+</div>
+<div id="projectList"></div>
+</div>
 </section>
 
 <section class="page" id="editor">
- <h1>Editor HTML</h1><p class="sub">Editor de un solo archivo con vista previa y guardado local.</p>
- <label>Nombre del proyecto</label><input id="projectName" value="Mi proyecto">
- <div class="row">
-  <button class="primary" onclick="saveProject()">Guardar</button>
-  <button onclick="saveVersion()">Guardar versión</button>
-  <button onclick="downloadHTML()">Descargar HTML</button>
-  <button onclick="document.getElementById('openHTML').click()">Abrir HTML</button>
-  <input hidden id="openHTML" type="file" accept=".html,.htm,.txt" onchange="loadHTML(event)">
-  <button onclick="preview()">Vista previa</button>
-  <button onclick="shareCode()">Compartir</button>
- </div>
- <textarea id="code" class="code" maxlength="1000000" spellcheck="false" placeholder="Escribe o pega tu HTML aquí..."></textarea>
- <div class="muted" id="charCount">0 caracteres</div>
- <div class="row">
-  <button onclick="insertAtCursor('<!-- comentario -->')">Comentario</button>
-  <button onclick="insertAtCursor('<div></div>')">DIV</button>
-  <button onclick="insertAtCursor('<section></section>')">SECTION</button>
-  <button onclick="insertAtCursor('<script>\\n\\n<\\/script>')">SCRIPT</button>
- </div>
- <div class="card"><h2>Vista previa aislada</h2><iframe id="previewFrame" sandbox="allow-scripts allow-forms allow-modals"></iframe></div>
+<h1>Editor HTML PRO</h1>
+<p class="sub">Editor de un solo archivo, vista previa, versiones y exportación.</p>
+<div class="card">
+<div class="row">
+<input id="htmlName" value="index.html">
+<span id="charCount" class="tiny">0 / 1.000.000</span>
+</div>
+<textarea id="htmlCode" maxlength="1000000" spellcheck="false" style="min-height:390px" placeholder="Pega o escribe aquí tu HTML completo..."></textarea>
+<div class="row">
+<button onclick="saveCurrent()">Guardar</button>
+<button class="secondary" onclick="previewHtml()">Vista previa</button>
+<button class="secondary" onclick="downloadHtml()">Descargar HTML</button>
+<button class="secondary" onclick="openHtmlFile()">Abrir archivo</button>
+<button class="secondary" onclick="saveVersion()">Crear versión</button>
+</div>
+<iframe id="htmlPreview" sandbox="allow-scripts allow-forms"></iframe>
+<div id="versions" class="tiny"></div>
+</div>
 </section>
 
-<section class="page" id="versions">
- <h1>Versiones y respaldos</h1><p class="sub">Crea puntos de restauración antes de realizar cambios importantes.</p>
- <div class="row">
-  <button class="primary" onclick="saveVersion()">Guardar versión actual</button>
-  <button onclick="backupAll()">Exportar respaldo completo</button>
-  <button onclick="document.getElementById('restoreFile').click()">Importar respaldo</button>
-  <input hidden type="file" id="restoreFile" accept=".json" onchange="restoreBackup(event)">
- </div>
- <div id="versionList" class="list"></div>
-</section>
+<section class="page" id="icon">
+<h1>ICON STUDIO PREMIUM</h1>
+<p class="sub">Diseña el icono real de tu aplicación y genera todos los recursos Android automáticamente.</p>
 
-<section class="page" id="repair">
- <h1>Reparador de errores</h1><p class="sub">Analiza problemas frecuentes y ofrece correcciones básicas.</p>
- <div class="notice">El análisis es estático y heurístico. No ejecuta ni valida completamente tu aplicación.</div>
- <textarea id="repairCode" class="code" placeholder="Pega HTML, CSS o JavaScript..."></textarea>
- <div class="row">
-  <button class="primary" onclick="analyzeCode()">Analizar código</button>
-  <button onclick="applyRepairs()">Aplicar correcciones seguras</button>
- </div>
- <div id="repairResults" class="card">Los resultados aparecerán aquí.</div>
-</section>
+<div class="grid">
+<div class="card">
+<h2>Diseñador Premium</h2>
+<label>Nombre de aplicación</label>
+<input id="appLabel" value="BRIDGE CONTROL CENTER OFFLINE PRO">
 
-<section class="page" id="ai">
- <h1>Asistente de programación offline</h1><p class="sub">Ayudante local basado en reglas, sin modelo generativo externo.</p>
- <div class="notice">Este módulo no es un LLM. Para generar código avanzado mediante IA real necesitarás instalar un modelo local compatible o conectar un servidor externo.</div>
- <label>¿Qué necesitas hacer?</label>
- <textarea id="aiQuestion" placeholder="Ejemplo: quiero crear un formulario de contacto..."></textarea>
- <label>Código que deseas analizar (opcional)</label>
- <textarea id="aiCode" class="code" placeholder="Pega aquí el código..."></textarea>
- <div class="row"><button class="primary" onclick="localAssistant()">Analizar solicitud</button></div>
- <pre id="aiAnswer">Esperando tu solicitud...</pre>
-</section>
+<label>Símbolo</label>
+<select id="symbol">
+<option value="bridge">Puente dorado Bridge</option>
+<option value="monogram">Monograma B</option>
+<option value="starbridge">Puente + estrella</option>
+<option value="crown">Corona tecnológica</option>
+</select>
 
-<section class="page" id="security">
- <h1>Auditor de seguridad</h1><p class="sub">Inspección estática de código HTML y JavaScript.</p>
- <textarea id="securityCode" class="code" placeholder="Pega el código que deseas auditar..."></textarea>
- <div class="row"><button class="primary" onclick="securityAudit()">Ejecutar auditoría</button></div>
- <div id="securityResults" class="card">Sin auditoría todavía.</div>
-</section>
+<label>Color de fondo</label>
+<input type="color" id="bgColor" value="#081326">
 
-<section class="page" id="compare">
- <h1>Comparador de versiones</h1><p class="sub">Compara dos textos y encuentra líneas diferentes.</p>
- <div class="grid">
-  <div class="card"><label>Versión A</label><textarea id="compareA" class="code"></textarea></div>
-  <div class="card"><label>Versión B</label><textarea id="compareB" class="code"></textarea></div>
- </div>
- <button class="primary" onclick="compareText()">Comparar</button>
- <pre id="compareResult"></pre>
-</section>
+<label>Color principal</label>
+<input type="color" id="goldColor" value="#e7bd63">
 
-<section class="page" id="parts">
- <h1>Dividir y reconstruir</h1><p class="sub">Trabaja con textos extensos en partes ordenadas.</p>
- <label>Texto original</label><textarea id="partsInput"></textarea>
- <label>Caracteres por parte</label><input type="number" id="partSize" value="50000" min="1000" max="1000000">
- <button class="primary" onclick="splitText()">Dividir</button>
- <div id="partsResult" class="list"></div>
- <hr>
- <h2>Reconstruir</h2>
- <p class="muted">Pega las partes en orden. Se unirán exactamente, sin añadir separadores.</p>
- <textarea id="rebuildInput" placeholder="Pega parte 1, parte 2, parte 3..."></textarea>
- <div class="row"><button class="primary" onclick="rebuildText()">Reconstruir</button><button onclick="downloadRebuilt()">Descargar TXT</button></div>
- <textarea id="rebuildOutput" placeholder="Resultado..."></textarea>
-</section>
+<label>Color secundario</label>
+<input type="color" id="gold2Color" value="#fff0bd">
 
-<section class="page" id="pdf">
- <h1>PDF Master</h1><p class="sub">Crea documentos imprimibles y guárdalos como PDF desde el navegador.</p>
- <label>Título del documento</label><input id="pdfTitle" value="Documento Bridge">
- <label>Contenido</label><textarea id="pdfText" placeholder="Escribe el contenido de tu documento..."></textarea>
- <div class="row">
-  <button class="primary" onclick="printPDF()">Crear / imprimir PDF</button>
-  <button onclick="downloadTextFile('documento.txt',document.getElementById('pdfText').value)">Descargar TXT</button>
- </div>
- <div class="notice">Al elegir «Guardar como PDF» en el diálogo de impresión, el navegador crea el archivo PDF. La edición, unión y división de PDF existentes requieren un motor PDF adicional.</div>
- <h2>Vista previa</h2><div id="pdfPreview" class="card" style="background:white;color:#111;min-height:120px"></div>
-</section>
+<label>Letras opcionales</label>
+<input id="iconLetters" maxlength="3" placeholder="BC">
 
-<section class="page" id="ocr">
- <h1>OCR inteligente</h1><p class="sub">Intenta extraer texto de imágenes utilizando las capacidades del navegador.</p>
- <label>Seleccionar imagen</label><input id="ocrFile" type="file" accept="image/*">
- <div class="row"><button class="primary" onclick="runOCR()">Reconocer texto</button></div>
- <div id="ocrStatus" class="notice">Se comprobará si el navegador dispone de TextDetector.</div>
- <label>Texto reconocido</label><textarea id="ocrResult"></textarea>
- <div class="notice">Si TextDetector no está disponible, se necesita un motor OCR como Tesseract instalado localmente. Este HTML no descarga motores ni datos lingüísticos.</div>
-</section>
+<button onclick="drawAllIcons()">Actualizar diseño</button>
+<button class="secondary" onclick="resetIcon()">Restaurar Bridge</button>
 
-<section class="page" id="images">
- <h1>Image Studio</h1><p class="sub">Redimensiona y convierte imágenes localmente.</p>
- <label>Imagen</label><input id="imageFile" type="file" accept="image/*">
- <label>Ancho máximo</label><input id="imageWidth" type="number" value="1920">
- <label>Formato</label><select id="imageFormat"><option value="image/webp">WebP</option><option value="image/png">PNG</option><option value="image/jpeg">JPEG</option></select>
- <label>Calidad</label><input id="imageQuality" type="range" min="10" max="100" value="90">
- <div class="row"><button class="primary" onclick="processImage()">Procesar imagen</button><button onclick="downloadImage()">Descargar</button></div>
- <canvas id="imageCanvas"></canvas><p class="muted" id="imageInfo"></p>
-</section>
+<hr>
+<label>Importar imagen propia</label>
+<input type="file" id="iconUpload" accept="image/*">
+<p class="tiny">Puedes importar PNG, JPG o WebP. La imagen se utilizará como icono principal. El primer plano adaptativo se generará a partir del símbolo seleccionado.</p>
+</div>
 
-<section class="page" id="icons">
- <h1>Generador de iconos</h1><p class="sub">Genera iconos SVG y PNG sin conexión.</p>
- <label>Texto o inicial</label><input id="iconText" maxlength="5" value="B">
- <label>Fondo</label><input id="iconBg" type="color" value="#111a2b">
- <label>Color del texto</label><input id="iconFg" type="color" value="#e7bd69">
- <label>Forma</label><select id="iconShape"><option value="rounded">Cuadrado redondeado</option><option value="circle">Círculo</option></select>
- <div class="row"><button class="primary" onclick="makeIcon()">Generar</button><button onclick="downloadSVG()">SVG</button><button onclick="downloadPNG()">PNG</button></div>
- <div id="iconPreview"></div>
-</section>
+<div class="card">
+<h2>Vista previa</h2>
+<div class="preview-wrap">
+<canvas id="iconCanvas" class="preview" width="1024" height="1024"></canvas>
+<p class="tiny">Icono principal · 1024 × 1024</p>
+</div>
+<div class="grid">
+<div class="preview-wrap">
+<canvas id="adaptivePreview" width="220" height="220" style="width:100%;max-width:125px"></canvas>
+<div class="tiny">Adaptativo</div>
+</div>
+<div class="preview-wrap">
+<canvas id="roundPreview" width="220" height="220" style="width:100%;max-width:125px;border-radius:50%"></canvas>
+<div class="tiny">Redondo</div>
+</div>
+</div>
+<button onclick="downloadMainIcon()">Descargar PNG 1024</button>
+<button class="secondary" onclick="downloadSvg()">Descargar SVG</button>
+<button onclick="exportAndroidZip()">EXPORTAR PAQUETE ANDROID ZIP</button>
+<p id="iconStatus" class="tiny">Diseño preparado.</p>
+</div>
+</div>
 
-<section class="page" id="media">
- <h1>Centro multimedia</h1><p class="sub">Reproduce archivos locales de audio y vídeo.</p>
- <label>Seleccionar archivo</label><input id="mediaFile" type="file" accept="audio/*,video/*">
- <div id="mediaPlayer" class="card"></div>
- <button onclick="clearMedia()">Cerrar archivo</button>
-</section>
-
-<section class="page" id="sql">
- <h1>Editor SQL</h1><p class="sub">Prepara consultas SQL sin conectarte a una base de datos.</p>
- <label>Nombre de archivo</label><input id="sqlName" value="consulta.sql">
- <label>SQL</label><textarea id="sqlEditor" class="code" placeholder="CREATE TABLE ejemplo (...);"></textarea>
- <div class="row">
-  <button class="primary" onclick="downloadSQL()">Descargar SQL</button>
-  <button onclick="copyText(document.getElementById('sqlEditor').value)">Copiar</button>
-  <button onclick="go('database')">Visualizar esquema</button>
- </div>
- <div class="notice">Este editor no ejecuta SQL ni modifica Supabase.</div>
-</section>
-
-<section class="page" id="database">
- <h1>Database Visualizer</h1><p class="sub">Interpreta sentencias CREATE TABLE y dibuja un esquema básico.</p>
- <label>Pega el esquema SQL</label><textarea id="dbSQL" class="code" placeholder="CREATE TABLE public.usuarios (id uuid primary key, nombre text);"></textarea>
- <div class="row"><button class="primary" onclick="visualizeDB()">Analizar esquema</button><button onclick="loadSQLFromEditor()">Usar SQL del editor</button></div>
- <div id="dbResult" class="grid"></div>
- <div class="notice">El visualizador interpreta estructuras CREATE TABLE sencillas. No consulta Supabase, no descubre relaciones remotas y no modifica tablas.</div>
+<div class="card">
+<h2>Contenido del paquete Android</h2>
+<ul>
+<li>Icono normal PNG.</li>
+<li>Icono redondo PNG.</li>
+<li>Icono adaptativo Android.</li>
+<li>Foreground transparente.</li>
+<li>Background XML.</li>
+<li>XML de adaptive icon.</li>
+<li>Carpetas mipmap para cinco densidades.</li>
+<li>Fragmento AndroidManifest.xml.</li>
+<li>Instrucciones para GitHub Actions.</li>
+</ul>
+</div>
 </section>
 
 <section class="page" id="apk">
- <h1>APK Builder — Preparador</h1><p class="sub">Organiza una aplicación web para su posterior compilación Android.</p>
- <label>Nombre de la aplicación</label><input id="apkName" value="Bridge App">
- <label>Identificador Android</label><input id="apkId" value="com.bridge.app">
- <label>Versión</label><input id="apkVersion" value="1.0.0">
- <label>HTML de la aplicación</label><textarea id="apkHTML" class="code" placeholder="Pega el HTML de tu aplicación o carga el código del editor..."></textarea>
- <div class="row">
-  <button onclick="loadAPKFromEditor()">Cargar editor</button>
-  <button class="primary" onclick="prepareAPK()">Preparar paquete</button>
-  <button onclick="downloadAPKManifest()">Descargar configuración</button>
- </div>
- <div id="apkResult" class="card">Preparación pendiente.</div>
- <div class="notice">Este módulo no compila un APK. Para obtener un APK instalable se necesita Android SDK, Gradle y un proyecto Android WebView o Capacitor, ejecutados localmente en un entorno compatible o en un servicio de compilación.</div>
+<h1>APK Builder Preparation</h1>
+<p class="sub">Preparación de recursos para compilar en GitHub.</p>
+
+<div class="card">
+<h2>1. Generar paquete de iconos</h2>
+<p>Genera el ZIP desde Icon Studio y descomprímelo.</p>
+<p>Copia el contenido de <code>res/</code> dentro de:</p>
+<pre>app/src/main/res/</pre>
+<button onclick="go('icon')">Abrir Icon Studio</button>
+<button class="secondary" onclick="exportAndroidZip()">Generar ZIP</button>
+</div>
+
+<div class="card">
+<h2>2. AndroidManifest.xml</h2>
+<pre id="manifestSnippet"></pre>
+<button class="secondary" onclick="copyManifest()">Copiar fragmento</button>
+<p class="tiny">Añade estos atributos a la etiqueta application existente. No reemplaces todo el manifiesto.</p>
+</div>
+
+<div class="card">
+<h2>3. GitHub Actions</h2>
+<ol>
+<li>Sube los recursos a tu repositorio.</li>
+<li>Comprueba el manifiesto.</li>
+<li>Abre Actions.</li>
+<li>Ejecuta Build Android APK.</li>
+<li>Descarga el artefacto o Release.</li>
+</ol>
+<p class="warn">Este programa prepara los recursos. La compilación de la APK se realiza en GitHub Actions.</p>
+</div>
+</section>
+
+<section class="page" id="repair">
+<h1>Reparador y auditor de código</h1>
+<p class="sub">Análisis estático básico.</p>
+<div class="card">
+<textarea id="auditCode" placeholder="Pega aquí código HTML o JavaScript..."></textarea>
+<button onclick="auditCode()">Analizar código</button>
+<button class="secondary" onclick="repairCode()">Aplicar correcciones básicas</button>
+<pre id="auditResult"></pre>
+</div>
+</section>
+
+<section class="page" id="compare">
+<h1>Comparador de código</h1>
+<div class="grid">
+<div class="card"><h2>Versión A</h2><textarea id="compareA"></textarea></div>
+<div class="card"><h2>Versión B</h2><textarea id="compareB"></textarea></div>
+</div>
+<button onclick="compareText()">Comparar versiones</button>
+<pre id="compareResult"></pre>
+</section>
+
+<section class="page" id="split">
+<h1>Divisor y reconstructor</h1>
+<div class="card">
+<label>Contenido</label>
+<textarea id="splitText"></textarea>
+<div class="row">
+<div><label>Caracteres por parte</label><input id="chunkSize" type="number" value="50000" min="1000"></div>
+<button onclick="splitText()">Dividir</button>
+<button class="secondary" onclick="rebuildText()">Reconstruir</button>
+</div>
+<div id="parts"></div>
+<textarea id="rebuilt" placeholder="Resultado reconstruido..."></textarea>
+</div>
+</section>
+
+<section class="page" id="media">
+<h1>Imágenes y multimedia</h1>
+<div class="card">
+<h2>Procesador de imágenes</h2>
+<input type="file" id="imageInput" accept="image/*">
+<div class="row">
+<input id="imgWidth" type="number" value="1024">
+<input id="imgHeight" type="number" value="1024">
+<select id="imgFormat">
+<option value="image/png">PNG</option>
+<option value="image/jpeg">JPEG</option>
+<option value="image/webp">WebP</option>
+</select>
+<button onclick="processImage()">Procesar</button>
+</div>
+<canvas id="imageCanvas" style="max-width:100%;margin-top:12px"></canvas>
+</div>
+<div class="card">
+<h2>Reproductor multimedia local</h2>
+<input type="file" id="mediaInput" accept="audio/*,video/*">
+<div id="mediaPlayer"></div>
+</div>
+</section>
+
+<section class="page" id="pdf">
+<h1>PDF Master</h1>
+<div class="card">
+<p>Prepara documentos e imprímelos como PDF.</p>
+<textarea id="pdfText" placeholder="Escribe el contenido del documento..."></textarea>
+<button onclick="printPdf()">Preparar PDF</button>
+<p class="tiny">En el diálogo de impresión selecciona Guardar como PDF. Esta herramienta no combina ni edita PDFs existentes.</p>
+</div>
+</section>
+
+<section class="page" id="ocr">
+<h1>OCR Inteligente</h1>
+<div class="card">
+<input type="file" id="ocrFile" accept="image/*">
+<button onclick="runOcr()">Reconocer texto</button>
+<pre id="ocrResult">La función depende de que el navegador disponga de TextDetector.</pre>
+</div>
+</section>
+
+<section class="page" id="database">
+<h1>SQL / Database Visualizer</h1>
+<div class="card">
+<textarea id="sqlInput" placeholder="CREATE TABLE usuarios (id INTEGER, nombre TEXT);"></textarea>
+<button onclick="analyzeSql()">Analizar estructura</button>
+<pre id="sqlResult"></pre>
+<p class="tiny">Analizador local de CREATE TABLE simples. No se conecta a Supabase ni ejecuta SQL.</p>
+</div>
+</section>
+
+<section class="page" id="backup">
+<h1>Respaldos y versiones</h1>
+<div class="card">
+<button onclick="exportBackup()">Exportar respaldo JSON</button>
+<button class="secondary" onclick="document.getElementById('backupInput').click()">Importar respaldo</button>
+<input id="backupInput" type="file" accept="application/json" class="hidden">
+<p id="backupStatus" class="tiny"></p>
+</div>
 </section>
 
 <section class="page" id="settings">
- <h1>Ajustes</h1><p class="sub">Estado y almacenamiento de la aplicación.</p>
- <div class="card">
-  <h2>Almacenamiento</h2><p class="muted">IndexedDB guarda proyectos y versiones en este navegador.</p>
-  <button onclick="backupAll()">Exportar todos los datos</button>
-  <button class="danger" onclick="clearEverything()">Eliminar todos los datos</button>
- </div>
- <div class="card">
-  <h2>Privacidad</h2>
-  <p class="muted">No hay analítica, publicidad, cuentas ni envío automático de datos. Los archivos seleccionados se procesan en el navegador.</p>
- </div>
- <div class="card">
-  <h2>Integraciones externas necesarias</h2>
-  <ul class="muted">
-   <li>IA generativa: modelo local o servidor de IA.</li>
-   <li>OCR avanzado: motor y datos de idioma instalados localmente.</li>
-   <li>Edición/unión avanzada de PDF: biblioteca PDF local.</li>
-   <li>APK: Android SDK y Gradle.</li>
-   <li>Supabase: conexión y credenciales configuradas si se desea consultar una base de datos real.</li>
-  </ul>
- </div>
+<h1>Ajustes</h1>
+<div class="card">
+<h2>Funcionamiento local</h2>
+<p>Los proyectos y versiones se guardan en IndexedDB del navegador.</p>
+<p>El editor limita cada archivo a un millón de caracteres. La capacidad real depende de la memoria y cuota de almacenamiento del dispositivo.</p>
+<p>La IA generativa, OCR avanzado, compilación APK y conexión a bases de datos reales requieren herramientas o servicios externos.</p>
+<p>El auditor es estático y no sustituye una auditoría profesional.</p>
+</div>
 </section>
 
-<footer>BRIDGE CONTROL CENTER OFFLINE · ALL IN ONE</footer>
 </main>
 </div>
 
+<footer>BRIDGE CONTROL CENTER OFFLINE PRO · Premium Android Toolkit</footer>
+
 <script>
-"use strict";
-
-/* NAVEGACIÓN */
 const $=id=>document.getElementById(id);
-function go(id){
- document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===id));
- document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===id));
- $("sidebar").classList.remove("open");
-}
-document.querySelectorAll("#nav button").forEach(b=>b.onclick=()=>go(b.dataset.page));
-function toggleMenu(){$("sidebar").classList.toggle("open")}
+let db=null,currentProject=null,importedIcon=null,chunks=[];
 
-/* BASE LOCAL INDEXEDDB */
-const DB_NAME="BRIDGE_CONTROL_OFFLINE_V1";
-let db,currentId=null,currentImageBlob=null,currentIcon="";
+function go(page){
+ document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===page));
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));
+ if(page==='projects')listProjects();
+ if(page==='apk')updateManifest();
+ window.scrollTo(0,0);
+}
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>go(b.dataset.page)));
+
 function openDB(){
  return new Promise((resolve,reject)=>{
-  const req=indexedDB.open(DB_NAME,1);
-  req.onupgradeneeded=()=>{
-   const d=req.result;
-   if(!d.objectStoreNames.contains("projects"))d.createObjectStore("projects",{keyPath:"id"});
-   if(!d.objectStoreNames.contains("versions"))d.createObjectStore("versions",{keyPath:"id"});
+  const r=indexedDB.open('BridgeControlCenterDB',1);
+  r.onupgradeneeded=()=>{
+   const d=r.result;
+   if(!d.objectStoreNames.contains('projects'))d.createObjectStore('projects',{keyPath:'id'});
+   if(!d.objectStoreNames.contains('versions'))d.createObjectStore('versions',{keyPath:'id',autoIncrement:true});
   };
-  req.onsuccess=()=>{db=req.result;resolve()};
-  req.onerror=()=>reject(req.error);
+  r.onsuccess=()=>resolve(r.result);
+  r.onerror=()=>reject(r.error);
  });
 }
-function allRecords(table){
- return new Promise((resolve,reject)=>{
-  const r=db.transaction(table).objectStore(table).getAll();
-  r.onsuccess=()=>resolve(r.result||[]);r.onerror=()=>reject(r.error);
- });
-}
-function putRecord(table,data){
- return new Promise((resolve,reject)=>{
-  const r=db.transaction(table,"readwrite").objectStore(table).put(data);
-  r.onsuccess=()=>resolve();r.onerror=()=>reject(r.error);
- });
-}
-function deleteRecord(table,id){
- return new Promise((resolve,reject)=>{
-  const r=db.transaction(table,"readwrite").objectStore(table).delete(id);
-  r.onsuccess=()=>resolve();r.onerror=()=>reject(r.error);
- });
-}
-function id(){return crypto.randomUUID?crypto.randomUUID():Date.now()+"-"+Math.random()}
-function currentCode(){return $("code").value}
-function safeName(s){return (s||"bridge-file").replace(/[^\w.-]+/g,"_")}
-function downloadBlob(blob,name){
- const url=URL.createObjectURL(blob),a=document.createElement("a");
- a.href=url;a.download=name;document.body.append(a);a.click();a.remove();
- setTimeout(()=>URL.revokeObjectURL(url),2000);
-}
-function downloadTextFile(name,text,type="text/plain;charset=utf-8"){
- downloadBlob(new Blob([text],{type}),name);
-}
-async function copyText(text){
- try{await navigator.clipboard.writeText(text);alert("Copiado al portapapeles.")}
- catch(e){alert("El navegador no permitió copiar. Selecciona y copia el texto manualmente.")}
-}
-function escapeHTML(s){
- return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-}
-async function refresh(){
- const projects=await allRecords("projects"),versions=await allRecords("versions");
- $("statProjects").textContent=projects.length;$("statVersions").textContent=versions.length;
- $("projectList").innerHTML="";
- projects.sort((a,b)=>b.updated-a.updated).forEach(p=>{
-  const box=document.createElement("div");box.className="item";
-  const info=document.createElement("span");
-  info.innerHTML="<strong>"+escapeHTML(p.name)+"</strong><br><small>"+new Date(p.updated).toLocaleString()+"</small>";
-  const actions=document.createElement("div");actions.className="row";
-  const open=document.createElement("button");open.textContent="Abrir";open.onclick=()=>loadProject(p.id);
-  const del=document.createElement("button");del.textContent="Eliminar";del.className="danger";
-  del.onclick=async()=>{if(confirm("¿Eliminar este proyecto?")){await deleteRecord("projects",p.id);refresh()}};
-  actions.append(open,del);box.append(info,actions);$("projectList").append(box);
- });
- $("versionList").innerHTML="";
- versions.sort((a,b)=>b.created-a.created).forEach(v=>{
-  const box=document.createElement("div");box.className="item";
-  const info=document.createElement("span");
-  info.textContent=v.name+" · "+new Date(v.created).toLocaleString();
-  const actions=document.createElement("div");actions.className="row";
-  const restore=document.createElement("button");restore.textContent="Restaurar";
-  restore.onclick=()=>{if(confirm("¿Restaurar esta versión en el editor?")){$("code").value=v.code;$("projectName").value=v.name;updateCount();go("editor")}};
-  const del=document.createElement("button");del.textContent="Eliminar";del.className="danger";
-  del.onclick=async()=>{await deleteRecord("versions",v.id);refresh()};
-  actions.append(restore,del);box.append(info,actions);$("versionList").append(box);
- });
-}
+function store(name,mode='readonly'){return db.transaction(name,mode).objectStore(name)}
+function req(r){return new Promise((resolve,reject)=>{r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
+
 async function saveProject(){
- const p={id:currentId||id(),name:$("projectName").value.trim()||"Proyecto sin nombre",
- code:currentCode(),updated:Date.now()};
- currentId=p.id;await putRecord("projects",p);await refresh();alert("Proyecto guardado localmente.");
+ if(!db)return alert('Almacenamiento no disponible.');
+ const code=$('htmlCode').value;
+ const name=$('projectName').value.trim()||$('htmlName').value||'Proyecto';
+ const p={id:currentProject||crypto.randomUUID(),name,filename:$('htmlName').value,code,updated:Date.now()};
+ await req(store('projects','readwrite').put(p));
+ currentProject=p.id;
+ $('dbStatus').textContent='Proyecto guardado';
+ listProjects();
 }
-async function newProject(){
- const name=prompt("Nombre del proyecto:","Nuevo proyecto");if(name===null)return;
- currentId=id();$("projectName").value=name;
- $("code").value='<!DOCTYPE html>\n<html lang="es">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n<title>'+escapeHTML(name)+'</title>\n</head>\n<body>\n<h1>Mi nuevo proyecto</h1>\n</body>\n</html>';
- updateCount();go("editor");await saveProject();
+async function listProjects(){
+ if(!db)return;
+ const all=await req(store('projects').getAll());
+ $('projectList').innerHTML='';
+ all.sort((a,b)=>b.updated-a.updated).forEach(p=>{
+  const d=document.createElement('div');d.className='row';
+  const s=document.createElement('span');s.textContent=p.name+' · '+new Date(p.updated).toLocaleString();
+  const load=document.createElement('button');load.textContent='Abrir';
+  load.onclick=()=>{currentProject=p.id;$('projectName').value=p.name;$('htmlName').value=p.filename;$('htmlCode').value=p.code;countChars();go('editor')};
+  const del=document.createElement('button');del.className='danger';del.textContent='Eliminar';
+  del.onclick=async()=>{if(confirm('¿Eliminar este proyecto?')){await req(store('projects','readwrite').delete(p.id));listProjects()}};
+  d.append(s,load,del);$('projectList').append(d);
+ });
 }
-async function loadProject(pid){
- const p=(await allRecords("projects")).find(x=>x.id===pid);if(!p)return;
- currentId=p.id;$("projectName").value=p.name;$("code").value=p.code;
- updateCount();go("editor");
-}
+async function saveCurrent(){await saveProject()}
 async function saveVersion(){
- const v={id:id(),name:$("projectName").value||"Versión sin nombre",
- code:currentCode(),created:Date.now()};
- await putRecord("versions",v);await refresh();alert("Punto de restauración guardado.");
+ if(!db)return;
+ await req(store('versions','readwrite').add({project:currentProject||'sin-proyecto',filename:$('htmlName').value,code:$('htmlCode').value,created:Date.now()}));
+ $('versions').textContent='Versión guardada correctamente.';
 }
-async function backupAll(){
- const data={format:"BRIDGE_CONTROL_BACKUP",version:1,created:new Date().toISOString(),
- projects:await allRecords("projects"),versions:await allRecords("versions")};
- downloadTextFile("BRIDGE_CONTROL_BACKUP.json",JSON.stringify(data,null,2),"application/json");
+function countChars(){$('charCount').textContent=$('htmlCode').value.length.toLocaleString()+' / 1.000.000'}
+$('htmlCode').addEventListener('input',countChars);
+function previewHtml(){$('htmlPreview').srcdoc=$('htmlCode').value}
+function downloadBlob(blob,name){
+ const a=document.createElement('a'),u=URL.createObjectURL(blob);
+ a.href=u;a.download=name;a.click();
+ setTimeout(()=>URL.revokeObjectURL(u),2000);
 }
-async function restoreBackup(ev){
- const file=ev.target.files[0];if(!file)return;
- try{
-  const data=JSON.parse(await file.text());
-  if(data.format!=="BRIDGE_CONTROL_BACKUP")throw Error("Formato de respaldo no reconocido.");
-  for(const p of data.projects||[])await putRecord("projects",p);
-  for(const v of data.versions||[])await putRecord("versions",v);
-  await refresh();alert("Respaldo importado.");
- }catch(e){alert("No se pudo importar: "+e.message)}
- ev.target.value="";
-}
-async function importProjectFile(ev){
- const f=ev.target.files[0];if(!f)return;
- try{
-  const d=JSON.parse(await f.text());
-  if(typeof d.code!=="string")throw Error("El archivo no contiene código.");
-  currentId=id();$("projectName").value=d.name||f.name;$("code").value=d.code;
-  updateCount();await saveProject();go("editor");
- }catch(e){alert(e.message)}
- ev.target.value="";
-}
-async function clearEverything(){
- if(!confirm("Se eliminarán todos los proyectos y versiones de este navegador. ¿Continuar?"))return;
- for(const p of await allRecords("projects"))await deleteRecord("projects",p.id);
- for(const v of await allRecords("versions"))await deleteRecord("versions",v.id);
- await refresh();
+function downloadHtml(){downloadBlob(new Blob([$('htmlCode').value],{type:'text/html;charset=utf-8'}),$('htmlName').value||'index.html')}
+function openHtmlFile(){
+ const i=document.createElement('input');i.type='file';i.accept='.html,.htm,.txt';
+ i.onchange=async()=>{const f=i.files[0];if(f){if(f.size>15000000)return alert('Archivo demasiado grande para abrirlo con seguridad.');$('htmlCode').value=await f.text();$('htmlName').value=f.name;countChars()}};
+ i.click();
 }
 
-/* EDITOR */
-$("code").addEventListener("input",updateCount);
-function updateCount(){$("charCount").textContent=$("code").value.length.toLocaleString()+" caracteres"}
-function preview(){$("previewFrame").srcdoc=currentCode()}
-function downloadHTML(){downloadTextFile(safeName($("projectName").value)+".html",currentCode(),"text/html;charset=utf-8")}
-function insertAtCursor(s){
- const t=$("code"),a=t.selectionStart,b=t.selectionEnd;
- t.setRangeText(s,a,b,"end");t.focus();updateCount();
+/* ICONO PREMIUM */
+function lighten(hex,amount){
+ const n=parseInt(hex.slice(1),16);
+ const r=Math.min(255,(n>>16)+amount);
+ const g=Math.min(255,((n>>8)&255)+amount);
+ const b=Math.min(255,(n&255)+amount);
+ return `rgb(${r},${g},${b})`;
 }
-function loadHTML(ev){
- const f=ev.target.files[0];if(!f)return;
- const r=new FileReader();r.onload=()=>{$("code").value=r.result;$("projectName").value=f.name;updateCount();preview()};
- r.readAsText(f);ev.target.value="";
-}
-async function shareCode(){
- if(navigator.share){try{await navigator.share({title:$("projectName").value,text:currentCode()})}catch(e){}}
- else copyText(currentCode());
-}
-
-/* ANALIZADOR Y REPARADOR */
-let repairFindings=[];
-function analyzeCode(){
- const s=$("repairCode").value;repairFindings=[];
- function add(level,msg,fix){repairFindings.push({level,msg,fix})}
- if(!s.trim())add("warn","No se ha pegado código.","");
- if(/<script[^>]+src=["']http/i.test(s))add("warn","Hay scripts externos. No funcionarán necesariamente offline.","");
- if(/console\.log\s*\(/.test(s))add("info","Se encontraron llamadas console.log.","");
- if(/document\.write\s*\(/.test(s))add("warn","document.write puede sobrescribir el documento.","");
- if(/\.innerHTML\s*=/.test(s))add("warn","Se usa innerHTML. Comprueba que el contenido esté sanitizado.","");
- if(/eval\s*\(/.test(s))add("bad","Se encontró eval(). Evítalo con contenido no confiable.","");
- if(/localStorage|sessionStorage/.test(s))add("info","El código utiliza almacenamiento web.","");
- if(!/<!doctype html/i.test(s)&&/<html[\s>]/i.test(s))add("warn","No se detectó declaración DOCTYPE.","doctype");
- if(/<img\b(?![^>]*\balt=)/i.test(s))add("warn","Hay imágenes sin atributo alt.","alt");
- const opens=(s.match(/<([a-z][\w-]*)\b[^>]*>/gi)||[]).filter(x=>!/^<(area|base|br|col|embed|hr|img|input|link|meta|param|source|track|wbr)\b/i.test(x)&&!/^<\//.test(x));
- const closes=(s.match(/<\/[a-z][\w-]*\s*>/gi)||[]);
- if(opens.length!==closes.length)add("info","El número de etiquetas de apertura y cierre no coincide. Revisa manualmente.","");
- if(!repairFindings.length)add("good","No se encontraron problemas en las comprobaciones básicas.","");
- $("repairResults").innerHTML=repairFindings.map(x=>'<p class="'+(x.level==="bad"?"bad":x.level==="good"?"good":"warn")+'"><strong>'+x.level.toUpperCase()+"</strong> · "+escapeHTML(x.msg)+"</p>").join("");
-}
-function applyRepairs(){
- let s=$("repairCode").value;
- if(!repairFindings.length)analyzeCode();
- if(repairFindings.some(x=>x.fix==="doctype")&&!/<!doctype html/i.test(s))s="<!DOCTYPE html>\n"+s;
- if(repairFindings.some(x=>x.fix==="alt"))s=s.replace(/<img\b(?![^>]*\balt=)([^>]*)>/gi,'<img alt="" $1>');
- $("repairCode").value=s;
- alert("Se aplicaron únicamente correcciones automáticas básicas. Revisa el resultado.");
-}
-
-/* ASISTENTE LOCAL */
-function localAssistant(){
- const q=$("aiQuestion").value.trim(),code=$("aiCode").value;
- let out="ANÁLISIS LOCAL\n\n";
- if(!q&&!code){$("aiAnswer").textContent="Escribe una solicitud o pega código.";return}
- if(q)out+="Solicitud: "+q+"\n\n";
- if(code){
-  out+="Código recibido: "+code.length+" caracteres.\n";
-  out+="Etiquetas script: "+(code.match(/<script\b/gi)||[]).length+"\n";
-  out+="Funciones: "+(code.match(/\bfunction\s+\w+/g)||[]).length+"\n";
-  out+="Uso de fetch: "+(/fetch\s*\(/.test(code)?"Sí":"No")+"\n";
-  out+="Uso de eval: "+(/eval\s*\(/.test(code)?"Advertencia: sí":"No detectado")+"\n";
-  out+="Uso de innerHTML: "+(/innerHTML/.test(code)?"Sí, revisar sanitización":"No detectado")+"\n";
+function star(ctx,x,y,n,outer,inner){
+ ctx.beginPath();
+ for(let k=0;k<n*2;k++){
+  const a=-Math.PI/2+k*Math.PI/n;
+  const r=k%2?inner:outer;
+  ctx.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r);
  }
- out+="\nEste asistente offline no genera código mediante un modelo neuronal. Puede realizar comprobaciones y sugerir pasos, pero no reemplaza un modelo de IA.";
- $("aiAnswer").textContent=out;
+ ctx.closePath();ctx.fill();
+}
+function drawBridge(ctx,size,transparent=false){
+ const bg=$('bgColor')?.value||'#081326';
+ const gold=$('goldColor')?.value||'#e7bd63';
+ const light=$('gold2Color')?.value||'#fff0bd';
+ const sym=$('symbol')?.value||'bridge';
+ const letters=$('iconLetters')?.value||'';
+ ctx.clearRect(0,0,size,size);
+ if(!transparent){
+  const g=ctx.createLinearGradient(0,0,size,size);
+  g.addColorStop(0,lighten(bg,18));g.addColorStop(.55,bg);g.addColorStop(1,'#030711');
+  ctx.fillStyle=g;ctx.fillRect(0,0,size,size);
+  const glow=ctx.createRadialGradient(size*.5,size*.35,size*.03,size*.5,size*.5,size*.7);
+  glow.addColorStop(0,'#ffffff14');glow.addColorStop(1,'#00000000');
+  ctx.fillStyle=glow;ctx.fillRect(0,0,size,size);
+ }
+ ctx.save();
+ ctx.translate(size*.5,size*.51);
+ ctx.scale(size/512,size/512);
+ ctx.lineCap='round';ctx.lineJoin='round';
+ ctx.strokeStyle=gold;ctx.fillStyle=gold;
+ ctx.shadowColor=gold;ctx.shadowBlur=transparent?0:15;
+ if(sym==='monogram'){
+  ctx.font='bold 300px Georgia';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('B',0,18);
+ }else if(sym==='crown'){
+  ctx.beginPath();ctx.moveTo(-170,80);ctx.lineTo(-145,-105);ctx.lineTo(-45,-15);ctx.lineTo(0,-150);ctx.lineTo(48,-15);ctx.lineTo(145,-105);ctx.lineTo(170,80);ctx.closePath();ctx.lineWidth=17;ctx.stroke();
+  ctx.beginPath();ctx.moveTo(-165,110);ctx.lineTo(165,110);ctx.stroke();
+ }else{
+  ctx.lineWidth=17;ctx.beginPath();ctx.moveTo(-190,100);ctx.lineTo(190,100);ctx.stroke();
+  ctx.lineWidth=13;ctx.beginPath();ctx.moveTo(-165,78);ctx.bezierCurveTo(-115,-145,115,-145,165,78);ctx.stroke();
+  [-135,-75,0,75,135].forEach((x,i)=>{
+   const y=60-Math.sin(i/4*Math.PI)*112;
+   ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x,100);ctx.stroke();
+  });
+  ctx.lineWidth=15;ctx.beginPath();ctx.moveTo(-180,130);ctx.lineTo(180,130);ctx.stroke();
+  if(sym==='starbridge'){ctx.shadowBlur=0;ctx.fillStyle=light;star(ctx,0,-175,5,27,11)}
+ }
+ if(letters){
+  ctx.shadowBlur=0;ctx.fillStyle=light;ctx.font='bold 48px Arial';ctx.textAlign='center';ctx.fillText(letters,0,205);
+ }
+ ctx.restore();
+}
+function drawAdaptiveForeground(ctx,size){
+ ctx.clearRect(0,0,size,size);
+ const gold=$('goldColor').value,light=$('gold2Color').value,sym=$('symbol').value;
+ ctx.save();ctx.translate(size/2,size/2);ctx.scale(size/512,size/512);
+ ctx.strokeStyle=gold;ctx.fillStyle=gold;ctx.lineCap='round';ctx.lineJoin='round';ctx.lineWidth=17;
+ if(sym==='monogram'){
+  ctx.font='bold 300px Georgia';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('B',0,10);
+ }else if(sym==='crown'){
+  ctx.beginPath();ctx.moveTo(-170,80);ctx.lineTo(-145,-105);ctx.lineTo(-45,-15);ctx.lineTo(0,-150);ctx.lineTo(48,-15);ctx.lineTo(145,-105);ctx.lineTo(170,80);ctx.closePath();ctx.stroke();
+  ctx.beginPath();ctx.moveTo(-165,110);ctx.lineTo(165,110);ctx.stroke();
+ }else{
+  ctx.beginPath();ctx.moveTo(-190,100);ctx.lineTo(190,100);ctx.stroke();
+  ctx.lineWidth=13;ctx.beginPath();ctx.moveTo(-165,78);ctx.bezierCurveTo(-115,-145,115,-145,165,78);ctx.stroke();
+  [-135,-75,0,75,135].forEach((x,i)=>{const y=60-Math.sin(i/4*Math.PI)*112;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x,100);ctx.stroke()});
+  ctx.lineWidth=15;ctx.beginPath();ctx.moveTo(-180,130);ctx.lineTo(180,130);ctx.stroke();
+  if(sym==='starbridge'){ctx.fillStyle=light;star(ctx,0,-175,5,27,11)}
+ }
+ if($('iconLetters').value){
+  ctx.fillStyle=light;ctx.font='bold 48px Arial';ctx.textAlign='center';ctx.fillText($('iconLetters').value,0,205);
+ }
+ ctx.restore();
+}
+function drawAllIcons(){
+ drawBridge($('iconCanvas').getContext('2d'),1024);
+ drawBridge($('adaptivePreview').getContext('2d'),220);
+ drawBridge($('roundPreview').getContext('2d'),220);
+ drawBridge($('miniLogo').getContext('2d'),256);
+ if($('homeIcon'))drawBridge($('homeIcon').getContext('2d'),512);
+}
+function resetIcon(){
+ $('symbol').value='bridge';$('bgColor').value='#081326';$('goldColor').value='#e7bd63';$('gold2Color').value='#fff0bd';$('iconLetters').value='';
+ importedIcon=null;drawAllIcons();
+}
+['symbol','bgColor','goldColor','gold2Color','iconLetters'].forEach(id=>$(id).addEventListener('input',drawAllIcons));
+$('iconUpload').addEventListener('change',e=>{
+ const f=e.target.files[0];if(!f)return;
+ const url=URL.createObjectURL(f),img=new Image();
+ img.onload=()=>{
+  importedIcon=img;
+  const c=$('iconCanvas'),ctx=c.getContext('2d');
+  ctx.clearRect(0,0,1024,1024);ctx.drawImage(img,0,0,1024,1024);
+  $('iconStatus').textContent='Imagen importada. Se utilizará para el icono principal y sus densidades.';
+  URL.revokeObjectURL(url);
+ };
+ img.onerror=()=>{URL.revokeObjectURL(url);alert('No se pudo abrir la imagen.')};
+ img.src=url;
+});
+function getMainCanvas(){
+ if(!importedIcon)return $('iconCanvas');
+ const c=document.createElement('canvas');c.width=c.height=1024;
+ c.getContext('2d').drawImage(importedIcon,0,0,1024,1024);return c;
+}
+function downloadMainIcon(){getMainCanvas().toBlob(b=>downloadBlob(b,'ic_launcher_1024.png'))}
+function downloadSvg(){
+ const bg=$('bgColor').value,g=$('goldColor').value;
+ const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="b" x2="1" y2="1"><stop stop-color="${lighten(bg,18)}"/><stop offset="1" stop-color="${bg}"/></linearGradient></defs><rect width="512" height="512" rx="80" fill="url(#b)"/><g fill="none" stroke="${g}" stroke-width="15" stroke-linecap="round"><path d="M66 340H446 M92 310C135 65 377 65 420 310 M120 285V340 M190 190V340 M256 150V340 M322 190V340 M392 285V340"/></g></svg>`;
+ downloadBlob(new Blob([svg],{type:'image/svg+xml'}),'bridge-control-center-icon.svg');
+}
+function makeCanvas(size,draw){
+ const c=document.createElement('canvas');c.width=c.height=size;draw(c.getContext('2d'),size);return c;
+}
+function canvasBlob(canvas){return new Promise(resolve=>canvas.toBlob(resolve,'image/png'))}
+
+/* ZIP STORE SIN LIBRERÍAS EXTERNAS */
+function crc32(data){
+ let c=~0;
+ for(const b of data){c^=b;for(let k=0;k<8;k++)c=(c>>>1)^((c&1)?0xedb88320:0)}
+ return (~c)>>>0;
+}
+function u16(n){return[n&255,(n>>>8)&255]}
+function u32(n){return[n&255,(n>>>8)&255,(n>>>16)&255,(n>>>24)&255]}
+async function zipStore(files){
+ const locals=[],centrals=[];let offset=0;
+ for(const f of files){
+  const name=new TextEncoder().encode(f.name);
+  const data=typeof f.data==='string'?new TextEncoder().encode(f.data):new Uint8Array(f.data);
+  const crc=crc32(data);
+  const local=new Uint8Array([
+   ...u32(0x04034b50),...u16(20),...u16(0),...u16(0),...u16(0),...u16(0),
+   ...u32(crc),...u32(data.length),...u32(data.length),...u16(name.length),...u16(0),...name,...data
+  ]);
+  locals.push(local);
+  const central=new Uint8Array([
+   ...u32(0x02014b50),...u16(20),...u16(20),...u16(0),...u16(0),...u16(0),...u16(0),
+   ...u32(crc),...u32(data.length),...u32(data.length),...u16(name.length),
+   ...u16(0),...u16(0),...u16(0),...u16(0),...u32(0),...u32(offset),...name
+  ]);
+  centrals.push(central);offset+=local.length;
+ }
+ const centralSize=centrals.reduce((a,b)=>a+b.length,0);
+ const end=new Uint8Array([
+  ...u32(0x06054b50),...u16(0),...u16(0),
+  ...u16(files.length),...u16(files.length),
+  ...u32(centralSize),...u32(offset),...u16(0)
+ ]);
+ return new Blob([...locals,...centrals,end],{type:'application/zip'});
+}
+async function exportAndroidZip(){
+ try{
+  $('iconStatus').textContent='Generando archivos Android...';
+  const files=[],main=getMainCanvas();
+  const label=$('appLabel').value.trim()||'Bridge Control Center';
+  const sizes={mdpi:48,hdpi:72,xhdpi:96,xxhdpi:144,xxxhdpi:192};
+  for(const [density,size] of Object.entries(sizes)){
+   const c=makeCanvas(size,ctx=>ctx.drawImage(main,0,0,size,size));
+   const blob=await canvasBlob(c);
+   files.push({name:`android-icons/res/mipmap-${density}/ic_launcher.png`,data:new Uint8Array(await blob.arrayBuffer())});
+   const round=makeCanvas(size,ctx=>{
+    ctx.save();ctx.beginPath();ctx.arc(size/2,size/2,size/2,0,Math.PI*2);ctx.clip();ctx.drawImage(main,0,0,size,size);ctx.restore();
+   });
+   const rb=await canvasBlob(round);
+   files.push({name:`android-icons/res/mipmap-${density}/ic_launcher_round.png`,data:new Uint8Array(await rb.arrayBuffer())});
+  }
+  const fg=makeCanvas(432,ctx=>drawAdaptiveForeground(ctx,432));
+  const fgb=await canvasBlob(fg);
+  files.push({name:'android-icons/res/drawable/ic_launcher_foreground.png',data:new Uint8Array(await fgb.arrayBuffer())});
+  const bg=$('bgColor').value;
+  files.push({name:'android-icons/res/values/ic_launcher_background.xml',data:`<?xml version="1.0" encoding="utf-8"?>
+<resources><color name="ic_launcher_background">${bg}</color></resources>`});
+  files.push({name:'android-icons/res/mipmap-anydpi-v26/ic_launcher.xml',data:`<?xml version="1.0" encoding="utf-8"?>
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+<background android:drawable="@color/ic_launcher_background"/>
+<foreground android:drawable="@drawable/ic_launcher_foreground"/>
+</adaptive-icon>`});
+  files.push({name:'android-icons/res/mipmap-anydpi-v26/ic_launcher_round.xml',data:`<?xml version="1.0" encoding="utf-8"?>
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+<background android:drawable="@color/ic_launcher_background"/>
+<foreground android:drawable="@drawable/ic_launcher_foreground"/>
+</adaptive-icon>`});
+  const safeLabel=label.replace(/&/g,'&amp;').replace(/"/g,'&quot;');
+  files.push({name:'android-icons/AndroidManifest-application-snippet.xml',data:`<!-- Añade estos atributos a tu etiqueta application existente -->
+<application
+    android:label="${safeLabel}"
+    android:icon="@mipmap/ic_launcher"
+    android:roundIcon="@mipmap/ic_launcher_round">`});
+  files.push({name:'android-icons/INSTRUCCIONES.txt',data:`BRIDGE CONTROL CENTER OFFLINE PRO - ANDROID ICON PACK
+
+1. Descomprime este ZIP.
+2. Copia el contenido de android-icons/res/ dentro de app/src/main/res/.
+3. En AndroidManifest.xml, dentro de <application>, usa:
+   android:icon="@mipmap/ic_launcher"
+   android:roundIcon="@mipmap/ic_launcher_round"
+   android:label="${label}"
+4. Conserva los demás atributos y etiquetas de tu manifiesto.
+5. Sube los cambios a GitHub.
+6. Ejecuta Actions > Build Android APK.
+7. Descarga e instala la APK.
+
+Los XML adaptive icon requieren Android 8.0 (API 26) o superior.
+Los PNG mipmap sirven como recursos de compatibilidad para versiones anteriores.
+
+Este ZIP contiene recursos Android, no una APK compilada.
+La compilación se realiza en GitHub Actions.`});
+  const zip=await zipStore(files);
+  downloadBlob(zip,'BRIDGE_CONTROL_CENTER_ANDROID_ICON_PACK.zip');
+  $('iconStatus').textContent=`ZIP generado correctamente: ${files.length} archivos. Copia res/ a app/src/main/res/.`;
+ }catch(e){
+  $('iconStatus').textContent='Error al generar ZIP: '+e.message;
+  console.error(e);
+ }
+}
+function updateManifest(){
+ if(!$('manifestSnippet'))return;
+ const label=$('appLabel').value.replace(/&/g,'&amp;').replace(/"/g,'&quot;');
+ $('manifestSnippet').textContent=`<application
+    android:label="${label}"
+    android:icon="@mipmap/ic_launcher"
+    android:roundIcon="@mipmap/ic_launcher_round">`;
+}
+function copyManifest(){
+ const text=$('manifestSnippet').textContent;
+ if(navigator.clipboard&&navigator.clipboard.writeText){
+  navigator.clipboard.writeText(text).then(()=>alert('Fragmento copiado')).catch(()=>alert('Selecciona y copia el fragmento manualmente.'));
+ }else alert('Selecciona y copia el fragmento manualmente.');
 }
 
-/* AUDITORÍA */
-function securityAudit(){
- const s=$("securityCode").value,issues=[];
- const check=(test,severity,msg)=>{if(test)issues.push({severity,msg})};
- check(/eval\s*\(/.test(s),"ALTO","Uso de eval(): puede ejecutar código arbitrario.");
- check(/new Function\s*\(/.test(s),"ALTO","Constructor Function detectado.");
- check(/document\.write\s*\(/.test(s),"MEDIO","document.write puede introducir contenido inseguro.");
- check(/innerHTML\s*=/.test(s),"MEDIO","innerHTML puede permitir XSS si recibe contenido no confiable.");
- check(/https?:\/\/[^"' ]+/i.test(s),"INFO","Se encontraron URLs externas; revisar dependencias y privacidad.");
- check(/api[_-]?key|secret[_-]?key|service_role/i.test(s),"ALTO","Posible clave o secreto incrustado. Revisa manualmente el valor.");
- check(/<iframe\b/i.test(s),"INFO","Se encontraron iframes. Revisar origen y atributos sandbox.");
- check(/target=["']_blank["']/i.test(s)&&!/rel=["'][^"']*noopener/i.test(s),"MEDIO","Enlaces target=_blank sin noopener aparente.");
- check(/http:\/\//i.test(s),"MEDIO","Se encontraron URLs HTTP sin cifrado.");
- let html=issues.map(x=>'<p class="'+(x.severity==="ALTO"?"bad":x.severity==="MEDIO"?"warn":"muted")+'"><strong>'+x.severity+"</strong> · "+escapeHTML(x.msg)+"</p>").join("");
- $("securityResults").innerHTML="<h2>"+issues.length+" observaciones</h2>"+(html||'<p class="good">No se detectaron patrones de riesgo conocidos.</p>')+
- "<hr><p class='muted'>Análisis estático local. No prueba vulnerabilidades en ejecución, servidor, dependencias ni configuración real.</p>";
+/* AUDITOR Y REPARADOR */
+function auditCode(){
+ const s=$('auditCode').value,issues=[];
+ const tests=[
+ ['Uso de eval()',/\\beval\\s*\\(/i],
+ ['Uso de document.write',/document\\.write/i],
+ ['Uso de innerHTML',/\\.innerHTML\\s*=/i],
+ ['Script externo',/<script[^>]+src=/i],
+ ['Imagen sin atributo alt',/<img(?![^>]*\\balt=)[^>]*>/i],
+ ['Posible clave o contraseña expuesta',/(api[_-]?key|secret|password)\\s*[:=]\\s*['"][^'"]{8,}/i]
+ ];
+ tests.forEach(([name,regex])=>{if(regex.test(s))issues.push('• '+name)});
+ const opens=(s.match(/<([a-z][a-z0-9]*)\\b(?![^>]*\\/\\s*>)[^>]*>/gi)||[]).length;
+ const closes=(s.match(/<\\/([a-z][a-z0-9]*)\\s*>/gi)||[]).length;
+ issues.push(`Etiquetas de apertura aproximadas: ${opens}. Cierres: ${closes}.`);
+ $('auditResult').textContent=issues.join('\n')||'No se detectaron patrones básicos. Esto no garantiza seguridad.';
+}
+function repairCode(){
+ let s=$('auditCode').value;
+ s=s.replace(/<img(?![^>]*\\balt=)([^>]*)>/gi,'<img alt=""$1>');
+ s=s.replace(/\\s+onerror\\s*=\\s*("[^"]*"|'[^']*')/gi,'');
+ $('auditCode').value=s;
+ $('auditResult').textContent='Correcciones automáticas limitadas aplicadas. Revisa el resultado.';
 }
 
 /* COMPARADOR */
 function compareText(){
- const a=$("compareA").value.split("\n"),b=$("compareB").value.split("\n");
- if(a.length*b.length>1000000){$("compareResult").textContent="Demasiadas líneas para comparar en el móvil. Divide el código en secciones.";return}
- let out=[],i=0,j=0;
- while(i<a.length||j<b.length){
-  if(i<a.length&&j<b.length&&a[i]===b[j]){out.push("  "+a[i]);i++;j++}
-  else if(j<b.length&&(i>=a.length||b.slice(j,j+3).includes(a[i]))){out.push("+ "+b[j]);j++}
-  else if(i<a.length){out.push("- "+a[i]);i++}
-  else{out.push("+ "+b[j]);j++}
- }
- $("compareResult").textContent=out.join("\n");
+ const a=$('compareA').value.split('\n'),b=$('compareB').value.split('\n');
+ const out=[],n=Math.max(a.length,b.length);
+ for(let i=0;i<n;i++)if(a[i]!==b[i])out.push(`Línea ${i+1}\nA: ${a[i]??'[sin línea]'}\nB: ${b[i]??'[sin línea]'}`);
+ $('compareResult').textContent=out.length?out.join('\n\n'):'No se encontraron diferencias.';
 }
 
-/* DIVIDIR Y RECONSTRUIR */
-let parts=[];
+/* DIVISOR */
 function splitText(){
- const s=$("partsInput").value,n=Math.max(1000,Math.min(1000000,Number($("partSize").value)||50000));
- parts=[];for(let i=0;i<s.length;i+=n)parts.push(s.slice(i,i+n));
- $("partsResult").innerHTML="";
- parts.forEach((p,i)=>{
-  const row=document.createElement("div");row.className="item";
-  const label=document.createElement("span");label.textContent="Parte "+(i+1)+" · "+p.length+" caracteres";
-  const btn=document.createElement("button");btn.textContent="Copiar";btn.onclick=()=>copyText(p);
-  row.append(label,btn);$("partsResult").append(row);
+ const s=$('splitText').value,n=Math.max(1000,Number($('chunkSize').value)||50000);
+ chunks=[];
+ for(let i=0;i<s.length;i+=n)chunks.push(s.slice(i,i+n));
+ $('parts').innerHTML='';
+ chunks.forEach((p,i)=>{
+  const l=document.createElement('label');l.textContent=`Parte ${i+1}/${chunks.length}`;
+  const t=document.createElement('textarea');t.value=p;t.readOnly=true;t.rows=4;
+  $('parts').append(l,t);
  });
- if(!parts.length)$("partsResult").textContent="No hay texto.";
 }
-function rebuildText(){$("rebuildOutput").value=$("rebuildInput").value}
-function downloadRebuilt(){downloadTextFile("texto-reconstruido.txt",$("rebuildOutput").value)}
-
-/* PDF: DOCUMENTO IMPRIMIBLE */
-function updatePDFPreview(){
- $("pdfPreview").innerHTML="<h2>"+escapeHTML($("pdfTitle").value)+"</h2><div style='white-space:pre-wrap'>"+escapeHTML($("pdfText").value)+"</div>";
-}
-$("pdfTitle").addEventListener("input",updatePDFPreview);
-$("pdfText").addEventListener("input",updatePDFPreview);
-function printPDF(){
- const title=$("pdfTitle").value||"Documento";
- const content=$("pdfText").value;
- const w=window.open("","_blank");
- if(!w){alert("El navegador bloqueó la ventana de impresión. Permite ventanas emergentes para este archivo.");return}
- w.document.write("<!DOCTYPE html><html><head><meta charset='utf-8'><title>"+escapeHTML(title)+"</title><style>body{font-family:Arial;padding:35px;color:#222}pre{white-space:pre-wrap;font:14px Arial;line-height:1.6}</style></head><body><h1>"+escapeHTML(title)+"</h1><pre>"+escapeHTML(content)+"</pre><script>window.onload=()=>window.print();<\/script></body></html>");
- w.document.close();
-}
-
-/* OCR: TEXTDETECTOR SI EL NAVEGADOR LO SOPORTA */
-async function runOCR(){
- const file=$("ocrFile").files[0];if(!file){alert("Selecciona una imagen.");return}
- if(!("TextDetector" in window)){
-  $("ocrStatus").textContent="Este navegador no dispone de TextDetector. Se necesita un motor OCR local adicional.";
-  return;
- }
- try{
-  $("ocrStatus").textContent="Reconociendo...";
-  const bitmap=await createImageBitmap(file);
-  const detector=new TextDetector();
-  const results=await detector.detect(bitmap);
-  $("ocrResult").value=results.map(x=>x.rawValue).join("\n");
-  $("ocrStatus").textContent="Reconocimiento terminado: "+results.length+" bloques de texto.";
- }catch(e){$("ocrStatus").textContent="Error OCR: "+e.message}
+function rebuildText(){
+ const boxes=$('parts').querySelectorAll('textarea');
+ $('rebuilt').value=boxes.length?[...boxes].map(x=>x.value).join(''):chunks.join('');
 }
 
 /* IMÁGENES */
 function processImage(){
- const f=$("imageFile").files[0];if(!f){alert("Selecciona una imagen.");return}
- const img=new Image(),url=URL.createObjectURL(f);
- img.onload=()=>{
-  const max=Math.max(1,Number($("imageWidth").value)||1920),scale=Math.min(1,max/img.width);
-  const c=$("imageCanvas");c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);
-  c.getContext("2d").drawImage(img,0,0,c.width,c.height);
-  c.toBlob(b=>{currentImageBlob=b;$("imageInfo").textContent="Resultado: "+c.width+" × "+c.height+" · "+Math.round(b.size/1024)+" KB";URL.revokeObjectURL(url)},$("imageFormat").value,Number($("imageQuality").value)/100);
+ const f=$('imageInput').files[0];if(!f)return alert('Selecciona una imagen.');
+ const url=URL.createObjectURL(f),im=new Image();
+ im.onload=()=>{
+  const c=$('imageCanvas'),w=Number($('imgWidth').value)||im.width,h=Number($('imgHeight').value)||im.height;
+  c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);
+  c.toBlob(b=>downloadBlob(b,'imagen-procesada.'+$('imgFormat').value.split('/')[1]),$('imgFormat').value,.92);
+  URL.revokeObjectURL(url);
  };
- img.onerror=()=>{URL.revokeObjectURL(url);alert("No se pudo abrir la imagen.")};img.src=url;
+ im.src=url;
 }
-function downloadImage(){
- if(!currentImageBlob){alert("Primero procesa una imagen.");return}
- downloadBlob(currentImageBlob,"bridge-image."+$("imageFormat").value.split("/")[1]);
-}
-
-/* ICONOS */
-function makeIcon(){
- const t=escapeHTML($("iconText").value||"B"),bg=$("iconBg").value,fg=$("iconFg").value;
- const shape=$("iconShape").value==="circle"?'<circle cx="256" cy="256" r="245" fill="'+bg+'"/>':'<rect x="10" y="10" width="492" height="492" rx="100" fill="'+bg+'"/>';
- currentIcon='<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">'+shape+'<text x="256" y="285" font-family="Arial" font-size="210" font-weight="bold" text-anchor="middle" dominant-baseline="middle" fill="'+fg+'">'+t+'</text></svg>';
- $("iconPreview").innerHTML=currentIcon;
-}
-function downloadSVG(){if(!currentIcon)makeIcon();downloadTextFile("bridge-icon.svg",currentIcon,"image/svg+xml")}
-function downloadPNG(){
- if(!currentIcon)makeIcon();
- const url=URL.createObjectURL(new Blob([currentIcon],{type:"image/svg+xml"})),img=new Image();
- img.onload=()=>{
-  const c=document.createElement("canvas");c.width=512;c.height=512;c.getContext("2d").drawImage(img,0,0);
-  c.toBlob(b=>{downloadBlob(b,"bridge-icon.png");URL.revokeObjectURL(url)});
- };img.src=url;
-}
-
-/* MULTIMEDIA */
-let mediaURL=null;
-$("mediaFile").addEventListener("change",()=>{
- const f=$("mediaFile").files[0];if(!f)return;clearMedia();
- mediaURL=URL.createObjectURL(f);
- const el=document.createElement(f.type.startsWith("video/")?"video":"audio");
- el.src=mediaURL;el.controls=true;el.style.width="100%";el.style.maxHeight="500px";
- $("mediaPlayer").append(el);
+$('mediaInput').addEventListener('change',e=>{
+ const f=e.target.files[0];if(!f)return;
+ const url=URL.createObjectURL(f),tag=f.type.startsWith('video')?'video':'audio';
+ const el=document.createElement(tag);el.controls=true;el.src=url;el.style.width='100%';
+ $('mediaPlayer').replaceChildren(el);
 });
-function clearMedia(){if(mediaURL)URL.revokeObjectURL(mediaURL);mediaURL=null;$("mediaPlayer").innerHTML=""}
+
+/* PDF */
+function printPdf(){
+ const w=window.open('','_blank');
+ if(!w)return alert('Permite ventanas emergentes.');
+ const content=$('pdfText').value.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])).replace(/\n/g,'<br>');
+ w.document.write(`<html><head><title>Documento</title><style>body{font:14px Arial;padding:35px;line-height:1.6}</style></head><body>${content}</body></html>`);
+ w.document.close();w.focus();w.print();
+}
+
+/* OCR */
+async function runOcr(){
+ const f=$('ocrFile').files[0];if(!f)return alert('Selecciona una imagen.');
+ if(!('TextDetector'in window)){
+  $('ocrResult').textContent='Este navegador no dispone de TextDetector. Para OCR real debes integrar un motor OCR, por ejemplo Tesseract.js local.';
+  return;
+ }
+ try{
+  const bitmap=await createImageBitmap(f);
+  const detector=new TextDetector();
+  const results=await detector.detect(bitmap);
+  $('ocrResult').textContent=results.map(x=>x.rawValue).join('\n')||'No se detectó texto.';
+ }catch(e){$('ocrResult').textContent='No se pudo ejecutar OCR: '+e.message}
+}
 
 /* SQL */
-function downloadSQL(){downloadTextFile(safeName($("sqlName").value||"consulta.sql"),$("sqlEditor").value)}
-function loadSQLFromEditor(){$("dbSQL").value=$("sqlEditor").value;go("database")}
-
-/* VISUALIZADOR DE ESQUEMAS SQL */
-function visualizeDB(){
- const sql=$("dbSQL").value;
- const tables=[...sql.matchAll(/CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?(?:"?[\w]+"?\.)?"?([\w]+)"?\s*\(([\s\S]*?)\)\s*;/gi)];
- const out=$("dbResult");out.innerHTML="";
- if(!tables.length){out.textContent="No se detectaron sentencias CREATE TABLE compatibles.";return}
- tables.forEach(match=>{
-  const name=match[1],body=match[2];
-  const card=document.createElement("div");card.className="card";
-  const title=document.createElement("h2");title.textContent="▦ "+name;card.append(title);
-  const lines=body.split(/,(?![^()]*\))/);
-  lines.forEach(line=>{
-   const clean=line.trim();if(!clean)return;
-   const p=document.createElement("p");p.className="muted";p.textContent=clean;card.append(p);
-  });
-  out.append(card);
- });
+function analyzeSql(){
+ const s=$('sqlInput').value;
+ const rx=/CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?([\w"]+)\s*\(([\s\S]*?)\)\s*;/gi;
+ let m,out=[];
+ while((m=rx.exec(s))){
+  out.push('TABLA: '+m[1]);
+  m[2].split(',').forEach(col=>out.push('  • '+col.trim()));
+ }
+ $('sqlResult').textContent=out.join('\n')||'No se encontraron sentencias CREATE TABLE simples.';
 }
 
-/* PREPARADOR APK */
-function apkManifest(){
- return {
-  format:"BRIDGE_APK_PREPARATION",
-  application:$("apkName").value,
-  packageId:$("apkId").value,
-  version:$("apkVersion").value,
-  entryFile:"index.html",
-  buildRequirement:"Android SDK + Gradle + Android WebView or Capacitor",
-  note:"This manifest does not compile an APK."
- };
+/* RESPALDOS */
+async function exportBackup(){
+ if(!db)return alert('Almacenamiento no disponible.');
+ const projects=await req(store('projects').getAll());
+ const versions=await req(store('versions').getAll());
+ const backup={app:'BRIDGE CONTROL CENTER OFFLINE PRO',date:new Date().toISOString(),projects,versions};
+ downloadBlob(new Blob([JSON.stringify(backup,null,2)],{type:'application/json'}),'bridge-control-backup.json');
+ $('backupStatus').textContent='Respaldo exportado.';
 }
-function prepareAPK(){
- const pkg=$("apkId").value;
- if(!/^[a-zA-Z][\w]*(\.[a-zA-Z][\w]*)+$/.test(pkg)){alert("El identificador debe tener formato com.ejemplo.app");return}
- const html=$("apkHTML").value;
- if(!html){alert("Pega el HTML o cárgalo desde el editor.");return}
- const manifest=apkManifest();
- $("apkResult").innerHTML="<p class='good'>Proyecto preparado en memoria.</p><p>Aplicación: "+escapeHTML(manifest.application)+"</p><p>Paquete: "+escapeHTML(pkg)+"</p><p>Versión: "+escapeHTML(manifest.version)+"</p><p>Archivo de entrada: index.html</p><p class='warn'>Falta compilar con Android SDK y Gradle.</p>";
-}
-function downloadAPKManifest(){
- const html=$("apkHTML").value;
- if(!html){alert("Introduce el HTML de la aplicación.");return}
- const manifest=apkManifest();
- const bundle={manifest,files:{"index.html":html}};
- downloadTextFile("bridge-apk-project.json",JSON.stringify(bundle,null,2),"application/json");
-}
-function loadAPKFromEditor(){$("apkHTML").value=currentCode();go("apk")}
+$('backupInput').addEventListener('change',async e=>{
+ const f=e.target.files[0];if(!f)return;
+ try{
+  const d=JSON.parse(await f.text());
+  for(const p of d.projects||[])await req(store('projects','readwrite').put(p));
+  for(const v of d.versions||[]){
+   const copy={...v};delete copy.id;
+   await req(store('versions','readwrite').add(copy));
+  }
+  $('backupStatus').textContent='Respaldo importado correctamente.';
+ }catch(err){$('backupStatus').textContent='Error: '+err.message}
+});
 
-/* ARRANQUE */
-(async()=>{
- try{await openDB();await refresh()}catch(e){alert("No se pudo iniciar IndexedDB: "+e.message)}
- updateCount();makeIcon();updatePDFPreview();
-})();
+/* INICIO */
+async function init(){
+ try{
+  db=await openDB();
+  $('dbStatus').textContent='IndexedDB conectado';
+ }catch(e){
+  $('dbStatus').textContent='Almacenamiento no disponible';
+ }
+ drawAllIcons();
+ updateManifest();
+ countChars();
+ $('appLabel').addEventListener('input',updateManifest);
+}
+init();
 </script>
 </body>
 </html>
