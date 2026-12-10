@@ -3,60 +3,110 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#081326">
 <title>BRIDGE CONTROL CENTER OFFLINE PRO</title>
 <style>
 :root{
 --bg:#080d1b;--panel:#111d32;--panel2:#172641;
 --gold:#e7bd63;--gold2:#fff0bd;--text:#eef3ff;
---muted:#9eabc3;--line:#30415e;--green:#70d6a2;
---red:#ff8585;
+--muted:#9eabc3;--line:#30415e;
+--green:#70d6a2;--red:#ff8585;
 }
 *{box-sizing:border-box}
-body{margin:0;background:radial-gradient(circle at 15% 0,#1b2b4a,transparent 35%),var(--bg);color:var(--text);font:14px/1.5 system-ui,Arial}
-header{position:sticky;top:0;z-index:10;background:#080d1bee;backdrop-filter:blur(15px);border-bottom:1px solid var(--line);padding:11px 16px;display:flex;align-items:center;gap:12px}
-.brand-icon{width:48px;height:48px;border:1px solid #b78d43;border-radius:13px;overflow:hidden;box-shadow:0 0 20px #d5a84c33}
+body{
+margin:0;
+background:radial-gradient(circle at 15% 0,#1b2b4a,transparent 35%),var(--bg);
+color:var(--text);font:14px/1.5 system-ui,Arial,sans-serif;
+}
+header{
+position:sticky;top:0;z-index:100;
+background:#080d1bee;backdrop-filter:blur(15px);
+border-bottom:1px solid var(--line);
+padding:10px 15px;display:flex;align-items:center;gap:12px;
+}
+.brand-icon{
+width:48px;height:48px;border:1px solid #b78d43;
+border-radius:13px;overflow:hidden;
+box-shadow:0 0 20px #d5a84c33;flex-shrink:0;
+}
 .brand-icon canvas{width:100%;height:100%}
 .brand{font-weight:900;letter-spacing:1px}
 .brand small{display:block;color:var(--gold);font-size:10px;letter-spacing:2px}
 .header-status{margin-left:auto;color:var(--muted);font-size:11px}
 .layout{display:grid;grid-template-columns:235px minmax(0,1fr);min-height:calc(100vh - 70px)}
-nav{padding:12px;border-right:1px solid var(--line);background:#091122aa}
-nav button{display:block;width:100%;text-align:left;background:transparent;color:var(--muted);border:1px solid transparent;padding:11px;border-radius:10px;margin:3px 0;cursor:pointer}
-nav button:hover,nav button.active{background:#d7ad5420;border-color:#a9823e66;color:var(--gold2)}
-main{padding:22px;max-width:1500px;width:100%;margin:auto}
-.page{display:none}.page.active{display:block}
+nav{padding:12px;border-right:1px solid var(--line);background:#091122ee}
+nav button{
+display:block;width:100%;text-align:left;background:transparent;
+color:var(--muted);border:1px solid transparent;
+padding:12px;border-radius:10px;margin:3px 0;cursor:pointer;font-size:13px;
+}
+nav button:hover,nav button.active{
+background:#d7ad5420;border-color:#a9823e66;color:var(--gold2);
+}
+main{padding:22px;max-width:1500px;width:100%;margin:auto;min-width:0}
+.page{display:none!important}
+.page.active{display:block!important}
 h1{font-size:25px;margin:0 0 5px}
 h2{font-size:17px;color:var(--gold2);margin:0 0 12px}
 .sub{color:var(--muted);margin:0 0 20px}
-.card{background:linear-gradient(150deg,#14213a,#0d1729);border:1px solid var(--line);border-radius:16px;padding:17px;margin-bottom:15px;box-shadow:0 12px 35px #0002}
+.card{
+background:linear-gradient(150deg,#14213a,#0d1729);
+border:1px solid var(--line);border-radius:16px;
+padding:17px;margin-bottom:15px;box-shadow:0 12px 35px #0002;
+}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
 .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 label{display:block;color:var(--muted);font-size:12px;margin:10px 0 5px}
-input,textarea,select{width:100%;background:#080f1e;color:var(--text);border:1px solid #344765;border-radius:9px;padding:10px;font:inherit}
+input,textarea,select{
+width:100%;background:#080f1e;color:var(--text);
+border:1px solid #344765;border-radius:9px;padding:10px;font:inherit;
+}
 textarea{min-height:140px;resize:vertical;font-family:monospace}
 input:focus,textarea:focus,select:focus{outline:none;border-color:var(--gold)}
-button,.btn{border:1px solid #94743c;background:linear-gradient(135deg,#d9ae58,#a77b31);color:#17120a;font-weight:750;border-radius:10px;padding:10px 13px;cursor:pointer;margin:4px 4px 4px 0}
+button,.btn{
+border:1px solid #94743c;
+background:linear-gradient(135deg,#d9ae58,#a77b31);
+color:#17120a;font-weight:750;border-radius:10px;
+padding:10px 13px;cursor:pointer;margin:4px 4px 4px 0;
+}
 button.secondary{background:#17243a;color:var(--text);border-color:#354967}
 button.danger{background:#4b2028;color:#ffd9dc;border-color:#82434d}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .row>*{flex:1}
 .row button{flex:0 0 auto}
-.muted,.tiny{color:var(--muted)}.tiny{font-size:11px}
+.muted,.tiny{color:var(--muted)}
+.tiny{font-size:11px}
 .good{color:var(--green)}.warn{color:var(--gold2)}.bad{color:var(--red)}
 .stat{font-size:27px;font-weight:900;color:var(--gold2)}
-.preview{width:min(100%,290px);aspect-ratio:1;border-radius:22px;border:1px solid #a78343;display:block;margin:auto;background:#070b14}
-.preview-wrap{background:#070d18;border:1px dashed #3a4b67;border-radius:14px;padding:14px;text-align:center}
-pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#070d18;border:1px solid var(--line);border-radius:10px;padding:12px;color:#c9d8f4;max-height:350px;overflow:auto}
-iframe{width:100%;height:330px;background:white;border:1px solid #456;border-radius:10px;margin-top:12px}
+.preview{
+width:min(100%,290px);aspect-ratio:1;border-radius:22px;
+border:1px solid #a78343;display:block;margin:auto;background:#070b14;
+}
+.preview-wrap{
+background:#070d18;border:1px dashed #3a4b67;
+border-radius:14px;padding:14px;text-align:center;
+}
+pre{
+white-space:pre-wrap;overflow-wrap:anywhere;background:#070d18;
+border:1px solid var(--line);border-radius:10px;padding:12px;
+color:#c9d8f4;max-height:350px;overflow:auto;
+}
+iframe{
+width:100%;height:330px;background:white;
+border:1px solid #456;border-radius:10px;margin-top:12px;
+}
 hr{border:0;border-top:1px solid var(--line);margin:17px 0}
 .hidden{display:none!important}
 footer{text-align:center;padding:24px;color:var(--muted);font-size:11px}
 @media(max-width:850px){
 .layout{grid-template-columns:1fr}
-nav{display:flex;overflow:auto;border-right:0;border-bottom:1px solid var(--line);padding:7px}
-nav button{white-space:nowrap;width:auto;flex:0 0 auto}
+nav{
+display:flex;overflow-x:auto;overflow-y:hidden;white-space:nowrap;
+border-right:0;border-bottom:1px solid var(--line);
+padding:7px;position:sticky;top:68px;z-index:90;
+}
+nav button{display:inline-block;width:auto;flex:0 0 auto;margin:2px}
 main{padding:13px}
 .grid,.grid3{grid-template-columns:1fr}
 .header-status{display:none}
@@ -67,27 +117,29 @@ main{padding:13px}
 
 <header>
 <div class="brand-icon"><canvas id="miniLogo" width="256" height="256"></canvas></div>
-<div class="brand">BRIDGE CONTROL CENTER
-<small>OFFLINE PRO · ANDROID TOOLKIT</small></div>
+<div class="brand">
+BRIDGE CONTROL CENTER
+<small>OFFLINE PRO · ANDROID TOOLKIT</small>
+</div>
 <div class="header-status" id="dbStatus">Iniciando...</div>
 </header>
 
 <div class="layout">
-<nav>
-<button class="active" data-page="home">⌂ Inicio</button>
-<button data-page="projects">▣ Proyectos</button>
-<button data-page="editor">✎ Editor HTML</button>
-<button data-page="icon">✦ Icon Studio Premium</button>
-<button data-page="apk">▤ APK / GitHub</button>
-<button data-page="repair">⌁ Reparador y auditor</button>
-<button data-page="compare">⇄ Comparador</button>
-<button data-page="split">▥ Divisor / Reconstruir</button>
-<button data-page="media">▧ Imágenes y multimedia</button>
-<button data-page="pdf">▤ PDF Master</button>
-<button data-page="ocr">⌕ OCR</button>
-<button data-page="database">▦ SQL / Database</button>
-<button data-page="backup">⤓ Respaldos</button>
-<button data-page="settings">⚙ Ajustes</button>
+<nav id="nav">
+<button type="button" class="active" data-page="home">⌂ Inicio</button>
+<button type="button" data-page="projects">▣ Proyectos</button>
+<button type="button" data-page="editor">✎ Editor HTML</button>
+<button type="button" data-page="icon">✦ Icon Studio Premium</button>
+<button type="button" data-page="apk">▤ APK / GitHub</button>
+<button type="button" data-page="repair">⌁ Reparador y auditor</button>
+<button type="button" data-page="compare">⇄ Comparador</button>
+<button type="button" data-page="split">▥ Divisor / Reconstruir</button>
+<button type="button" data-page="media">▧ Imágenes y multimedia</button>
+<button type="button" data-page="pdf">▤ PDF Master</button>
+<button type="button" data-page="ocr">⌕ OCR</button>
+<button type="button" data-page="database">▦ SQL / Database</button>
+<button type="button" data-page="backup">⤓ Respaldos</button>
+<button type="button" data-page="settings">⚙ Ajustes</button>
 </nav>
 
 <main>
@@ -98,20 +150,19 @@ main{padding:13px}
 
 <div class="grid3">
 <div class="card"><div class="stat">1M</div><b>Caracteres por proyecto</b><p class="tiny">Límite del editor HTML.</p></div>
-<div class="card"><div class="stat">5</div><b>Densidades Android</b><p class="tiny">Generación automática de recursos.</p></div>
+<div class="card"><div class="stat">5</div><b>Densidades Android</b><p class="tiny">Generación de recursos Android.</p></div>
 <div class="card"><div class="stat">ZIP</div><b>Paquete APK</b><p class="tiny">Recursos listos para GitHub.</p></div>
 </div>
 
 <div class="card">
-<h2>Icono Premium oficial de BRIDGE CONTROL CENTER</h2>
+<h2>Icono Premium oficial</h2>
 <div class="row">
 <div class="preview-wrap">
 <canvas id="homeIcon" class="preview" width="512" height="512"></canvas>
-<p class="tiny">Puente dorado · Azul noche · Diseño original</p>
+<p class="tiny">Puente dorado · Azul noche · BRIDGE</p>
 </div>
 <div>
-<p>Este diseño será la identidad visual de la APK de BRIDGE CONTROL CENTER OFFLINE PRO.</p>
-<p>El icono está integrado en el código. No necesitas descargar una imagen adicional para utilizar el diseño predeterminado.</p>
+<p>Identidad visual Premium de BRIDGE CONTROL CENTER OFFLINE PRO.</p>
 <button onclick="go('icon')">Personalizar icono</button>
 <button class="secondary" onclick="go('apk')">Preparar APK</button>
 </div>
@@ -124,17 +175,15 @@ main{padding:13px}
 <li>Diseña tu icono en Icon Studio Premium.</li>
 <li>Genera el ZIP de recursos Android.</li>
 <li>Descomprime el ZIP.</li>
-<li>Copia su carpeta <code>res</code> en <code>app/src/main/res/</code>.</li>
+<li>Copia su carpeta res en app/src/main/res/.</li>
 <li>Comprueba el AndroidManifest.xml.</li>
 <li>Ejecuta Build Android APK en GitHub Actions.</li>
-<li>Descarga e instala tu APK.</li>
 </ol>
 </div>
 </section>
 
 <section class="page" id="projects">
-<h1>Proyectos</h1>
-<p class="sub">Almacenamiento local de tus proyectos.</p>
+<h1>Proyectos</h1><p class="sub">Almacenamiento local de proyectos.</p>
 <div class="card">
 <div class="row">
 <input id="projectName" placeholder="Nombre del proyecto">
@@ -167,45 +216,38 @@ main{padding:13px}
 
 <section class="page" id="icon">
 <h1>ICON STUDIO PREMIUM</h1>
-<p class="sub">Diseña el icono real de tu aplicación y genera todos los recursos Android automáticamente.</p>
+<p class="sub">Diseña el icono real de tu aplicación y genera los recursos Android.</p>
 
 <div class="grid">
 <div class="card">
 <h2>Diseñador Premium</h2>
 <label>Nombre de aplicación</label>
 <input id="appLabel" value="BRIDGE CONTROL CENTER OFFLINE PRO">
-
 <label>Símbolo</label>
 <select id="symbol">
-<option value="bridge">Puente dorado Bridge</option>
+<option value="bridge">Puente dorado BRIDGE</option>
 <option value="monogram">Monograma B</option>
 <option value="starbridge">Puente + estrella</option>
 <option value="crown">Corona tecnológica</option>
 </select>
-
 <label>Color de fondo</label>
 <input type="color" id="bgColor" value="#081326">
-
 <label>Color principal</label>
 <input type="color" id="goldColor" value="#e7bd63">
-
 <label>Color secundario</label>
 <input type="color" id="gold2Color" value="#fff0bd">
-
 <label>Letras opcionales</label>
 <input id="iconLetters" maxlength="3" placeholder="BC">
-
 <button onclick="drawAllIcons()">Actualizar diseño</button>
 <button class="secondary" onclick="resetIcon()">Restaurar Bridge</button>
-
 <hr>
 <label>Importar imagen propia</label>
 <input type="file" id="iconUpload" accept="image/*">
-<p class="tiny">Puedes importar PNG, JPG o WebP. La imagen se utilizará como icono principal. El primer plano adaptativo se generará a partir del símbolo seleccionado.</p>
+<p class="tiny">PNG, JPG o WebP. Se utilizará para el icono principal y sus versiones rasterizadas.</p>
 </div>
 
 <div class="card">
-<h2>Vista previa</h2>
+<h2>Vista previa Premium</h2>
 <div class="preview-wrap">
 <canvas id="iconCanvas" class="preview" width="1024" height="1024"></canvas>
 <p class="tiny">Icono principal · 1024 × 1024</p>
@@ -223,7 +265,7 @@ main{padding:13px}
 <button onclick="downloadMainIcon()">Descargar PNG 1024</button>
 <button class="secondary" onclick="downloadSvg()">Descargar SVG</button>
 <button onclick="exportAndroidZip()">EXPORTAR PAQUETE ANDROID ZIP</button>
-<p id="iconStatus" class="tiny">Diseño preparado.</p>
+<p id="iconStatus" class="tiny">Diseño Premium preparado.</p>
 </div>
 </div>
 
@@ -233,12 +275,12 @@ main{padding:13px}
 <li>Icono normal PNG.</li>
 <li>Icono redondo PNG.</li>
 <li>Icono adaptativo Android.</li>
-<li>Foreground transparente.</li>
+<li>Primer plano transparente.</li>
 <li>Background XML.</li>
-<li>XML de adaptive icon.</li>
-<li>Carpetas mipmap para cinco densidades.</li>
+<li>XML adaptive icon.</li>
+<li>Carpetas mipmap de cinco densidades.</li>
 <li>Fragmento AndroidManifest.xml.</li>
-<li>Instrucciones para GitHub Actions.</li>
+<li>Instrucciones para GitHub.</li>
 </ul>
 </div>
 </section>
@@ -246,23 +288,20 @@ main{padding:13px}
 <section class="page" id="apk">
 <h1>APK Builder Preparation</h1>
 <p class="sub">Preparación de recursos para compilar en GitHub.</p>
-
 <div class="card">
 <h2>1. Generar paquete de iconos</h2>
 <p>Genera el ZIP desde Icon Studio y descomprímelo.</p>
-<p>Copia el contenido de <code>res/</code> dentro de:</p>
+<p>Copia el contenido de res dentro de:</p>
 <pre>app/src/main/res/</pre>
 <button onclick="go('icon')">Abrir Icon Studio</button>
 <button class="secondary" onclick="exportAndroidZip()">Generar ZIP</button>
 </div>
-
 <div class="card">
 <h2>2. AndroidManifest.xml</h2>
 <pre id="manifestSnippet"></pre>
 <button class="secondary" onclick="copyManifest()">Copiar fragmento</button>
-<p class="tiny">Añade estos atributos a la etiqueta application existente. No reemplaces todo el manifiesto.</p>
+<p class="tiny">Añade estos atributos a la etiqueta application existente.</p>
 </div>
-
 <div class="card">
 <h2>3. GitHub Actions</h2>
 <ol>
@@ -272,7 +311,7 @@ main{padding:13px}
 <li>Ejecuta Build Android APK.</li>
 <li>Descarga el artefacto o Release.</li>
 </ol>
-<p class="warn">Este programa prepara los recursos. La compilación de la APK se realiza en GitHub Actions.</p>
+<p class="warn">La compilación de la APK se realiza en GitHub Actions.</p>
 </div>
 </section>
 
@@ -300,8 +339,7 @@ main{padding:13px}
 <section class="page" id="split">
 <h1>Divisor y reconstructor</h1>
 <div class="card">
-<label>Contenido</label>
-<textarea id="splitText"></textarea>
+<label>Contenido</label><textarea id="splitText"></textarea>
 <div class="row">
 <div><label>Caracteres por parte</label><input id="chunkSize" type="number" value="50000" min="1000"></div>
 <button onclick="splitText()">Dividir</button>
@@ -342,7 +380,7 @@ main{padding:13px}
 <p>Prepara documentos e imprímelos como PDF.</p>
 <textarea id="pdfText" placeholder="Escribe el contenido del documento..."></textarea>
 <button onclick="printPdf()">Preparar PDF</button>
-<p class="tiny">En el diálogo de impresión selecciona Guardar como PDF. Esta herramienta no combina ni edita PDFs existentes.</p>
+<p class="tiny">Selecciona Guardar como PDF en el diálogo de impresión.</p>
 </div>
 </section>
 
@@ -361,7 +399,7 @@ main{padding:13px}
 <textarea id="sqlInput" placeholder="CREATE TABLE usuarios (id INTEGER, nombre TEXT);"></textarea>
 <button onclick="analyzeSql()">Analizar estructura</button>
 <pre id="sqlResult"></pre>
-<p class="tiny">Analizador local de CREATE TABLE simples. No se conecta a Supabase ni ejecuta SQL.</p>
+<p class="tiny">Analizador local de CREATE TABLE simples. No se conecta a Supabase.</p>
 </div>
 </section>
 
@@ -369,7 +407,7 @@ main{padding:13px}
 <h1>Respaldos y versiones</h1>
 <div class="card">
 <button onclick="exportBackup()">Exportar respaldo JSON</button>
-<button class="secondary" onclick="document.getElementById('backupInput').click()">Importar respaldo</button>
+<button class="secondary" onclick="$('backupInput').click()">Importar respaldo</button>
 <input id="backupInput" type="file" accept="application/json" class="hidden">
 <p id="backupStatus" class="tiny"></p>
 </div>
@@ -381,7 +419,7 @@ main{padding:13px}
 <h2>Funcionamiento local</h2>
 <p>Los proyectos y versiones se guardan en IndexedDB del navegador.</p>
 <p>El editor limita cada archivo a un millón de caracteres. La capacidad real depende de la memoria y cuota de almacenamiento del dispositivo.</p>
-<p>La IA generativa, OCR avanzado, compilación APK y conexión a bases de datos reales requieren herramientas o servicios externos.</p>
+<p>La IA generativa, OCR avanzado, compilación APK y conexión a bases de datos reales requieren herramientas externas.</p>
 <p>El auditor es estático y no sustituye una auditoría profesional.</p>
 </div>
 </section>
@@ -389,82 +427,142 @@ main{padding:13px}
 </main>
 </div>
 
-<footer>BRIDGE CONTROL CENTER OFFLINE PRO · Premium Android Toolkit</footer>
+<footer>BRIDGE CONTROL CENTER OFFLINE PRO · PREMIUM ANDROID TOOLKIT</footer>
 
 <script>
+"use strict";
+
+/* NAVEGACIÓN */
+function go(page){
+ const target=document.getElementById(page);
+ if(!target||!target.classList.contains("page")){
+  console.error("Pestaña no encontrada:",page);
+  return;
+ }
+ document.querySelectorAll("main .page").forEach(s=>s.classList.remove("active"));
+ document.querySelectorAll("#nav button[data-page]").forEach(b=>{
+  b.classList.toggle("active",b.dataset.page===page);
+ });
+ target.classList.add("active");
+ if(page==="projects")listProjects();
+ if(page==="apk")updateManifest();
+ window.scrollTo(0,0);
+}
+$("nav").addEventListener("click",function(event){
+ const button=event.target.closest("button[data-page]");
+ if(!button)return;
+ event.preventDefault();
+ go(button.dataset.page);
+});
+
+/* UTILIDADES */
 const $=id=>document.getElementById(id);
 let db=null,currentProject=null,importedIcon=null,chunks=[];
 
-function go(page){
- document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===page));
- document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));
- if(page==='projects')listProjects();
- if(page==='apk')updateManifest();
- window.scrollTo(0,0);
+function downloadBlob(blob,name){
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;a.download=name;
+ document.body.appendChild(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),2000);
 }
-document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>go(b.dataset.page)));
-
-function openDB(){
+function req(request){
  return new Promise((resolve,reject)=>{
-  const r=indexedDB.open('BridgeControlCenterDB',1);
-  r.onupgradeneeded=()=>{
-   const d=r.result;
-   if(!d.objectStoreNames.contains('projects'))d.createObjectStore('projects',{keyPath:'id'});
-   if(!d.objectStoreNames.contains('versions'))d.createObjectStore('versions',{keyPath:'id',autoIncrement:true});
-  };
-  r.onsuccess=()=>resolve(r.result);
-  r.onerror=()=>reject(r.error);
+  request.onsuccess=()=>resolve(request.result);
+  request.onerror=()=>reject(request.error);
  });
 }
-function store(name,mode='readonly'){return db.transaction(name,mode).objectStore(name)}
-function req(r){return new Promise((resolve,reject)=>{r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
 
+/* INDEXEDDB */
+function openDB(){
+ return new Promise((resolve,reject)=>{
+  const request=indexedDB.open("BridgeControlCenterDB",1);
+  request.onupgradeneeded=()=>{
+   const d=request.result;
+   if(!d.objectStoreNames.contains("projects"))d.createObjectStore("projects",{keyPath:"id"});
+   if(!d.objectStoreNames.contains("versions"))d.createObjectStore("versions",{keyPath:"id",autoIncrement:true});
+  };
+  request.onsuccess=()=>resolve(request.result);
+  request.onerror=()=>reject(request.error);
+ });
+}
+function store(name,mode="readonly"){
+ return db.transaction(name,mode).objectStore(name);
+}
 async function saveProject(){
- if(!db)return alert('Almacenamiento no disponible.');
- const code=$('htmlCode').value;
- const name=$('projectName').value.trim()||$('htmlName').value||'Proyecto';
- const p={id:currentProject||crypto.randomUUID(),name,filename:$('htmlName').value,code,updated:Date.now()};
- await req(store('projects','readwrite').put(p));
- currentProject=p.id;
- $('dbStatus').textContent='Proyecto guardado';
+ if(!db)return alert("Almacenamiento no disponible.");
+ const name=$("projectName").value.trim()||$("htmlName").value||"Proyecto";
+ const project={
+  id:currentProject||crypto.randomUUID(),
+  name,filename:$("htmlName").value,
+  code:$("htmlCode").value,updated:Date.now()
+ };
+ await req(store("projects","readwrite").put(project));
+ currentProject=project.id;
+ $("dbStatus").textContent="Proyecto guardado";
  listProjects();
 }
 async function listProjects(){
  if(!db)return;
- const all=await req(store('projects').getAll());
- $('projectList').innerHTML='';
- all.sort((a,b)=>b.updated-a.updated).forEach(p=>{
-  const d=document.createElement('div');d.className='row';
-  const s=document.createElement('span');s.textContent=p.name+' · '+new Date(p.updated).toLocaleString();
-  const load=document.createElement('button');load.textContent='Abrir';
-  load.onclick=()=>{currentProject=p.id;$('projectName').value=p.name;$('htmlName').value=p.filename;$('htmlCode').value=p.code;countChars();go('editor')};
-  const del=document.createElement('button');del.className='danger';del.textContent='Eliminar';
-  del.onclick=async()=>{if(confirm('¿Eliminar este proyecto?')){await req(store('projects','readwrite').delete(p.id));listProjects()}};
-  d.append(s,load,del);$('projectList').append(d);
+ const all=await req(store("projects").getAll());
+ $("projectList").innerHTML="";
+ all.sort((a,b)=>b.updated-a.updated).forEach(project=>{
+  const div=document.createElement("div");div.className="row";
+  const name=document.createElement("span");name.textContent=project.name;
+  const open=document.createElement("button");open.textContent="Abrir";
+  open.onclick=()=>{
+   currentProject=project.id;
+   $("projectName").value=project.name;
+   $("htmlName").value=project.filename;
+   $("htmlCode").value=project.code;
+   countChars();go("editor");
+  };
+  const remove=document.createElement("button");
+  remove.className="danger";remove.textContent="Eliminar";
+  remove.onclick=async()=>{
+   if(confirm("¿Eliminar este proyecto?")){
+    await req(store("projects","readwrite").delete(project.id));
+    listProjects();
+   }
+  };
+  div.append(name,open,remove);$("projectList").append(div);
  });
 }
-async function saveCurrent(){await saveProject()}
+
+/* EDITOR */
+function countChars(){
+ $("charCount").textContent=$("htmlCode").value.length.toLocaleString()+" / 1.000.000";
+}
+$("htmlCode").addEventListener("input",countChars);
+async function saveCurrent(){await saveProject();}
 async function saveVersion(){
  if(!db)return;
- await req(store('versions','readwrite').add({project:currentProject||'sin-proyecto',filename:$('htmlName').value,code:$('htmlCode').value,created:Date.now()}));
- $('versions').textContent='Versión guardada correctamente.';
+ await req(store("versions","readwrite").add({
+  project:currentProject||"sin-proyecto",
+  filename:$("htmlName").value,code:$("htmlCode").value,created:Date.now()
+ }));
+ $("versions").textContent="Versión guardada correctamente.";
 }
-function countChars(){$('charCount').textContent=$('htmlCode').value.length.toLocaleString()+' / 1.000.000'}
-$('htmlCode').addEventListener('input',countChars);
-function previewHtml(){$('htmlPreview').srcdoc=$('htmlCode').value}
-function downloadBlob(blob,name){
- const a=document.createElement('a'),u=URL.createObjectURL(blob);
- a.href=u;a.download=name;a.click();
- setTimeout(()=>URL.revokeObjectURL(u),2000);
+function previewHtml(){$("htmlPreview").srcdoc=$("htmlCode").value;}
+function downloadHtml(){
+ downloadBlob(
+  new Blob([$ ("htmlCode").value],{type:"text/html;charset=utf-8"}),
+  $("htmlName").value||"index.html"
+ );
 }
-function downloadHtml(){downloadBlob(new Blob([$('htmlCode').value],{type:'text/html;charset=utf-8'}),$('htmlName').value||'index.html')}
 function openHtmlFile(){
- const i=document.createElement('input');i.type='file';i.accept='.html,.htm,.txt';
- i.onchange=async()=>{const f=i.files[0];if(f){if(f.size>15000000)return alert('Archivo demasiado grande para abrirlo con seguridad.');$('htmlCode').value=await f.text();$('htmlName').value=f.name;countChars()}};
- i.click();
+ const input=document.createElement("input");
+ input.type="file";input.accept=".html,.htm,.txt";
+ input.onchange=async()=>{
+  const file=input.files[0];if(!file)return;
+  if(file.size>15000000)return alert("Archivo demasiado grande.");
+  $("htmlCode").value=await file.text();
+  $("htmlName").value=file.name;countChars();
+ };
+ input.click();
 }
 
-/* ICONO PREMIUM */
+/* ICON STUDIO PREMIUM */
 function lighten(hex,amount){
  const n=parseInt(hex.slice(1),16);
  const r=Math.min(255,(n>>16)+amount);
@@ -472,141 +570,232 @@ function lighten(hex,amount){
  const b=Math.min(255,(n&255)+amount);
  return `rgb(${r},${g},${b})`;
 }
-function star(ctx,x,y,n,outer,inner){
+function star(ctx,x,y,outer,inner){
  ctx.beginPath();
- for(let k=0;k<n*2;k++){
-  const a=-Math.PI/2+k*Math.PI/n;
-  const r=k%2?inner:outer;
-  ctx.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r);
+ for(let k=0;k<10;k++){
+  const angle=-Math.PI/2+k*Math.PI/5;
+  const radius=k%2?inner:outer;
+  const px=x+Math.cos(angle)*radius,py=y+Math.sin(angle)*radius;
+  if(k===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);
  }
  ctx.closePath();ctx.fill();
 }
-function drawBridge(ctx,size,transparent=false){
- const bg=$('bgColor')?.value||'#081326';
- const gold=$('goldColor')?.value||'#e7bd63';
- const light=$('gold2Color')?.value||'#fff0bd';
- const sym=$('symbol')?.value||'bridge';
- const letters=$('iconLetters')?.value||'';
+function premiumGradient(ctx,x1,y1,x2,y2,stops){
+ const g=ctx.createLinearGradient(x1,y1,x2,y2);
+ stops.forEach(s=>g.addColorStop(s[0],s[1]));
+ return g;
+}
+
+/* Motor gráfico Premium */
+function premiumBridgeArtwork(ctx,size,transparent=false,round=false){
+ const bg=$("bgColor").value;
+ const gold=$("goldColor").value;
+ const light=$("gold2Color").value;
+ const symbol=$("symbol").value;
+ const letters=$("iconLetters").value;
+
  ctx.clearRect(0,0,size,size);
+
  if(!transparent){
-  const g=ctx.createLinearGradient(0,0,size,size);
-  g.addColorStop(0,lighten(bg,18));g.addColorStop(.55,bg);g.addColorStop(1,'#030711');
-  ctx.fillStyle=g;ctx.fillRect(0,0,size,size);
-  const glow=ctx.createRadialGradient(size*.5,size*.35,size*.03,size*.5,size*.5,size*.7);
-  glow.addColorStop(0,'#ffffff14');glow.addColorStop(1,'#00000000');
+  ctx.fillStyle=premiumGradient(ctx,0,0,size,size,[
+   [0,lighten(bg,24)],[.42,bg],[1,"#020711"]
+  ]);
+  if(round){
+   ctx.beginPath();ctx.arc(size/2,size/2,size/2,0,Math.PI*2);ctx.fill();
+  }else ctx.fillRect(0,0,size,size);
+
+  const glow=ctx.createRadialGradient(size*.5,size*.4,size*.02,size*.5,size*.48,size*.65);
+  glow.addColorStop(0,"#e7bd6333");glow.addColorStop(1,"#e7bd6300");
   ctx.fillStyle=glow;ctx.fillRect(0,0,size,size);
  }
+
  ctx.save();
- ctx.translate(size*.5,size*.51);
+ if(round){
+  ctx.beginPath();ctx.arc(size/2,size/2,size*.49,0,Math.PI*2);ctx.clip();
+ }
+ ctx.translate(size/2,size/2);
  ctx.scale(size/512,size/512);
- ctx.lineCap='round';ctx.lineJoin='round';
- ctx.strokeStyle=gold;ctx.fillStyle=gold;
- ctx.shadowColor=gold;ctx.shadowBlur=transparent?0:15;
- if(sym==='monogram'){
-  ctx.font='bold 300px Georgia';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('B',0,18);
- }else if(sym==='crown'){
-  ctx.beginPath();ctx.moveTo(-170,80);ctx.lineTo(-145,-105);ctx.lineTo(-45,-15);ctx.lineTo(0,-150);ctx.lineTo(48,-15);ctx.lineTo(145,-105);ctx.lineTo(170,80);ctx.closePath();ctx.lineWidth=17;ctx.stroke();
+
+ const metallic=premiumGradient(ctx,0,-200,0,210,[
+  [0,light],[.22,"#f7d98b"],[.48,gold],[.72,"#9d6928"],[1,light]
+ ]);
+ ctx.lineCap="round";ctx.lineJoin="round";
+
+ if(!transparent){
+  ctx.shadowBlur=0;ctx.strokeStyle="#d7ae5e";ctx.lineWidth=5;
+  ctx.strokeRect(-232,-232,464,464);
+  ctx.strokeStyle="#fff0bd55";ctx.lineWidth=1.5;
+  ctx.strokeRect(-220,-220,440,440);
+ }
+
+ ctx.strokeStyle=metallic;ctx.fillStyle=metallic;
+ ctx.lineWidth=15;ctx.shadowColor=gold;ctx.shadowBlur=transparent?0:12;
+
+ if(symbol==="monogram"){
+  ctx.font="bold 300px Georgia";ctx.textAlign="center";
+  ctx.textBaseline="middle";ctx.fillText("B",0,10);
+ }else if(symbol==="crown"){
+  ctx.beginPath();
+  ctx.moveTo(-170,80);ctx.lineTo(-145,-105);ctx.lineTo(-45,-15);
+  ctx.lineTo(0,-150);ctx.lineTo(48,-15);ctx.lineTo(145,-105);
+  ctx.lineTo(170,80);ctx.closePath();ctx.stroke();
   ctx.beginPath();ctx.moveTo(-165,110);ctx.lineTo(165,110);ctx.stroke();
  }else{
-  ctx.lineWidth=17;ctx.beginPath();ctx.moveTo(-190,100);ctx.lineTo(190,100);ctx.stroke();
-  ctx.lineWidth=13;ctx.beginPath();ctx.moveTo(-165,78);ctx.bezierCurveTo(-115,-145,115,-145,165,78);ctx.stroke();
-  [-135,-75,0,75,135].forEach((x,i)=>{
-   const y=60-Math.sin(i/4*Math.PI)*112;
-   ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x,100);ctx.stroke();
+  if(!transparent){
+   ctx.shadowBlur=20;ctx.strokeStyle="#e7bd6344";ctx.lineWidth=30;
+   ctx.beginPath();ctx.moveTo(-190,100);
+   ctx.bezierCurveTo(-150,-155,150,-155,190,100);ctx.stroke();
+  }
+  ctx.shadowColor=gold;ctx.shadowBlur=transparent?0:12;
+  ctx.strokeStyle=metallic;ctx.lineWidth=19;
+  ctx.beginPath();ctx.moveTo(-190,100);
+  ctx.bezierCurveTo(-145,-155,145,-155,190,100);ctx.stroke();
+
+  ctx.lineWidth=11;
+  [-145,-80,0,80,145].forEach((x,i)=>{
+   const y=70-Math.sin(i/4*Math.PI)*185;
+   ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x,112);ctx.stroke();
   });
-  ctx.lineWidth=15;ctx.beginPath();ctx.moveTo(-180,130);ctx.lineTo(180,130);ctx.stroke();
-  if(sym==='starbridge'){ctx.shadowBlur=0;ctx.fillStyle=light;star(ctx,0,-175,5,27,11)}
+
+  ctx.lineWidth=20;ctx.beginPath();
+  ctx.moveTo(-155,-15);ctx.lineTo(-155,130);
+  ctx.moveTo(155,-15);ctx.lineTo(155,130);ctx.stroke();
+
+  ctx.shadowBlur=transparent?0:10;ctx.fillStyle=metallic;
+  ctx.beginPath();ctx.moveTo(-205,112);ctx.lineTo(205,112);
+  ctx.lineTo(185,157);ctx.lineTo(-185,157);ctx.closePath();ctx.fill();
+
+  ctx.strokeStyle=light;ctx.lineWidth=4;
+  ctx.beginPath();ctx.moveTo(-180,175);ctx.lineTo(180,175);ctx.stroke();
+
+  if(symbol==="starbridge"){
+   ctx.shadowBlur=0;ctx.fillStyle=light;star(ctx,0,-205,28,12);
+  }
  }
- if(letters){
-  ctx.shadowBlur=0;ctx.fillStyle=light;ctx.font='bold 48px Arial';ctx.textAlign='center';ctx.fillText(letters,0,205);
+
+ if(symbol==="bridge"||symbol==="starbridge"){
+  ctx.shadowBlur=transparent?0:8;ctx.fillStyle=metallic;
+  star(ctx,0,-205,25,11);
+ }
+
+ if(!transparent){
+  ctx.shadowBlur=0;ctx.fillStyle=light;
+  ctx.font="bold 43px Georgia";ctx.textAlign="center";ctx.textBaseline="middle";
+  ctx.fillText("BRIDGE",0,225);
+  ctx.strokeStyle=gold;ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(-105,253);ctx.lineTo(105,253);ctx.stroke();
+ }
+
+ if(letters&&!transparent){
+  ctx.shadowBlur=0;ctx.fillStyle=light;
+  ctx.font="bold 25px Arial";ctx.textAlign="center";
+  ctx.fillText(letters,0,190);
  }
  ctx.restore();
+}
+function drawBridge(ctx,size,transparent=false){
+ premiumBridgeArtwork(ctx,size,transparent,false);
 }
 function drawAdaptiveForeground(ctx,size){
- ctx.clearRect(0,0,size,size);
- const gold=$('goldColor').value,light=$('gold2Color').value,sym=$('symbol').value;
- ctx.save();ctx.translate(size/2,size/2);ctx.scale(size/512,size/512);
- ctx.strokeStyle=gold;ctx.fillStyle=gold;ctx.lineCap='round';ctx.lineJoin='round';ctx.lineWidth=17;
- if(sym==='monogram'){
-  ctx.font='bold 300px Georgia';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('B',0,10);
- }else if(sym==='crown'){
-  ctx.beginPath();ctx.moveTo(-170,80);ctx.lineTo(-145,-105);ctx.lineTo(-45,-15);ctx.lineTo(0,-150);ctx.lineTo(48,-15);ctx.lineTo(145,-105);ctx.lineTo(170,80);ctx.closePath();ctx.stroke();
-  ctx.beginPath();ctx.moveTo(-165,110);ctx.lineTo(165,110);ctx.stroke();
- }else{
-  ctx.beginPath();ctx.moveTo(-190,100);ctx.lineTo(190,100);ctx.stroke();
-  ctx.lineWidth=13;ctx.beginPath();ctx.moveTo(-165,78);ctx.bezierCurveTo(-115,-145,115,-145,165,78);ctx.stroke();
-  [-135,-75,0,75,135].forEach((x,i)=>{const y=60-Math.sin(i/4*Math.PI)*112;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x,100);ctx.stroke()});
-  ctx.lineWidth=15;ctx.beginPath();ctx.moveTo(-180,130);ctx.lineTo(180,130);ctx.stroke();
-  if(sym==='starbridge'){ctx.fillStyle=light;star(ctx,0,-175,5,27,11)}
- }
- if($('iconLetters').value){
-  ctx.fillStyle=light;ctx.font='bold 48px Arial';ctx.textAlign='center';ctx.fillText($('iconLetters').value,0,205);
- }
- ctx.restore();
+ premiumBridgeArtwork(ctx,size,true,false);
 }
 function drawAllIcons(){
- drawBridge($('iconCanvas').getContext('2d'),1024);
- drawBridge($('adaptivePreview').getContext('2d'),220);
- drawBridge($('roundPreview').getContext('2d'),220);
- drawBridge($('miniLogo').getContext('2d'),256);
- if($('homeIcon'))drawBridge($('homeIcon').getContext('2d'),512);
+ drawBridge($("iconCanvas").getContext("2d"),1024);
+ drawBridge($("adaptivePreview").getContext("2d"),220);
+ premiumBridgeArtwork($("roundPreview").getContext("2d"),220,false,true);
+ premiumBridgeArtwork($("miniLogo").getContext("2d"),256,false,true);
+ drawBridge($("homeIcon").getContext("2d"),512);
+ $("iconStatus").textContent="BRIDGE PREMIUM actualizado. Diseño preparado para exportar.";
 }
 function resetIcon(){
- $('symbol').value='bridge';$('bgColor').value='#081326';$('goldColor').value='#e7bd63';$('gold2Color').value='#fff0bd';$('iconLetters').value='';
- importedIcon=null;drawAllIcons();
+ $("symbol").value="bridge";$("bgColor").value="#081326";
+ $("goldColor").value="#e7bd63";$("gold2Color").value="#fff0bd";
+ $("iconLetters").value="";importedIcon=null;$("iconUpload").value="";
+ drawAllIcons();
 }
-['symbol','bgColor','goldColor','gold2Color','iconLetters'].forEach(id=>$(id).addEventListener('input',drawAllIcons));
-$('iconUpload').addEventListener('change',e=>{
- const f=e.target.files[0];if(!f)return;
- const url=URL.createObjectURL(f),img=new Image();
- img.onload=()=>{
-  importedIcon=img;
-  const c=$('iconCanvas'),ctx=c.getContext('2d');
-  ctx.clearRect(0,0,1024,1024);ctx.drawImage(img,0,0,1024,1024);
-  $('iconStatus').textContent='Imagen importada. Se utilizará para el icono principal y sus densidades.';
+["symbol","bgColor","goldColor","gold2Color","iconLetters"].forEach(id=>{
+ $(id).addEventListener("input",drawAllIcons);
+});
+$("iconUpload").addEventListener("change",event=>{
+ const file=event.target.files[0];if(!file)return;
+ const url=URL.createObjectURL(file),image=new Image();
+ image.onload=()=>{
+  importedIcon=image;
+  const canvas=$("iconCanvas"),ctx=canvas.getContext("2d");
+  ctx.clearRect(0,0,1024,1024);ctx.drawImage(image,0,0,1024,1024);
+  $("iconStatus").textContent="Imagen importada para el icono principal. El primer plano adaptativo conserva el diseño BRIDGE.";
   URL.revokeObjectURL(url);
  };
- img.onerror=()=>{URL.revokeObjectURL(url);alert('No se pudo abrir la imagen.')};
- img.src=url;
+ image.onerror=()=>{URL.revokeObjectURL(url);alert("No se pudo abrir la imagen.");};
+ image.src=url;
 });
 function getMainCanvas(){
- if(!importedIcon)return $('iconCanvas');
- const c=document.createElement('canvas');c.width=c.height=1024;
- c.getContext('2d').drawImage(importedIcon,0,0,1024,1024);return c;
+ if(!importedIcon)return $("iconCanvas");
+ const canvas=document.createElement("canvas");
+ canvas.width=1024;canvas.height=1024;
+ canvas.getContext("2d").drawImage(importedIcon,0,0,1024,1024);
+ return canvas;
 }
-function downloadMainIcon(){getMainCanvas().toBlob(b=>downloadBlob(b,'ic_launcher_1024.png'))}
+function downloadMainIcon(){
+ getMainCanvas().toBlob(blob=>downloadBlob(blob,"ic_launcher_1024.png"),"image/png");
+}
 function downloadSvg(){
- const bg=$('bgColor').value,g=$('goldColor').value;
- const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="b" x2="1" y2="1"><stop stop-color="${lighten(bg,18)}"/><stop offset="1" stop-color="${bg}"/></linearGradient></defs><rect width="512" height="512" rx="80" fill="url(#b)"/><g fill="none" stroke="${g}" stroke-width="15" stroke-linecap="round"><path d="M66 340H446 M92 310C135 65 377 65 420 310 M120 285V340 M190 190V340 M256 150V340 M322 190V340 M392 285V340"/></g></svg>`;
- downloadBlob(new Blob([svg],{type:'image/svg+xml'}),'bridge-control-center-icon.svg');
+ const bg=$("bgColor").value,gold=$("goldColor").value,light=$("gold2Color").value;
+ const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+ <defs>
+ <linearGradient id="b" x2="1" y2="1"><stop stop-color="${lighten(bg,24)}"/><stop offset="1" stop-color="${bg}"/></linearGradient>
+ <linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${light}"/><stop offset=".5" stop-color="${gold}"/><stop offset="1" stop-color="#9d6928"/></linearGradient>
+ </defs>
+ <rect width="512" height="512" rx="80" fill="url(#b)"/>
+ <rect x="18" y="18" width="476" height="476" rx="65" fill="none" stroke="${gold}" stroke-width="4"/>
+ <g fill="none" stroke="url(#g)" stroke-width="15" stroke-linecap="round">
+ <path d="M66 340H446 M92 310C135 65 377 65 420 310 M120 285V340 M190 190V340 M256 150V340 M322 190V340 M392 285V340"/>
+ </g>
+ <path d="M150 340H362L350 370H162Z" fill="url(#g)"/>
+ <path d="M256 70L267 98L296 100L274 119L280 148L256 132L232 148L238 119L216 100L245 98Z" fill="url(#g)"/>
+ <text x="256" y="445" text-anchor="middle" fill="${light}" font-family="Georgia" font-size="40" font-weight="bold">BRIDGE</text>
+ </svg>`;
+ downloadBlob(new Blob([svg],{type:"image/svg+xml"}),"bridge-control-center-premium.svg");
 }
 function makeCanvas(size,draw){
- const c=document.createElement('canvas');c.width=c.height=size;draw(c.getContext('2d'),size);return c;
+ const canvas=document.createElement("canvas");
+ canvas.width=size;canvas.height=size;
+ draw(canvas.getContext("2d"),size);
+ return canvas;
 }
-function canvasBlob(canvas){return new Promise(resolve=>canvas.toBlob(resolve,'image/png'))}
+function canvasBlob(canvas){
+ return new Promise((resolve,reject)=>{
+  canvas.toBlob(blob=>blob?resolve(blob):reject(new Error("No se pudo crear PNG")),"image/png");
+ });
+}
 
-/* ZIP STORE SIN LIBRERÍAS EXTERNAS */
+/* GENERADOR ZIP */
 function crc32(data){
  let c=~0;
- for(const b of data){c^=b;for(let k=0;k<8;k++)c=(c>>>1)^((c&1)?0xedb88320:0)}
+ for(const byte of data){
+  c^=byte;
+  for(let k=0;k<8;k++)c=(c>>>1)^((c&1)?0xedb88320:0);
+ }
  return (~c)>>>0;
 }
 function u16(n){return[n&255,(n>>>8)&255]}
 function u32(n){return[n&255,(n>>>8)&255,(n>>>16)&255,(n>>>24)&255]}
 async function zipStore(files){
  const locals=[],centrals=[];let offset=0;
- for(const f of files){
-  const name=new TextEncoder().encode(f.name);
-  const data=typeof f.data==='string'?new TextEncoder().encode(f.data):new Uint8Array(f.data);
+ for(const file of files){
+  const name=new TextEncoder().encode(file.name);
+  const data=typeof file.data==="string"?new TextEncoder().encode(file.data):new Uint8Array(file.data);
   const crc=crc32(data);
   const local=new Uint8Array([
-   ...u32(0x04034b50),...u16(20),...u16(0),...u16(0),...u16(0),...u16(0),
-   ...u32(crc),...u32(data.length),...u32(data.length),...u16(name.length),...u16(0),...name,...data
+   ...u32(0x04034b50),...u16(20),...u16(0),...u16(0),
+   ...u16(0),...u16(0),...u32(crc),...u32(data.length),
+   ...u32(data.length),...u16(name.length),...u16(0),...name,...data
   ]);
   locals.push(local);
   const central=new Uint8Array([
-   ...u32(0x02014b50),...u16(20),...u16(20),...u16(0),...u16(0),...u16(0),...u16(0),
-   ...u32(crc),...u32(data.length),...u32(data.length),...u16(name.length),
+   ...u32(0x02014b50),...u16(20),...u16(20),...u16(0),
+   ...u16(0),...u16(0),...u16(0),...u32(crc),
+   ...u32(data.length),...u32(data.length),...u16(name.length),
    ...u16(0),...u16(0),...u16(0),...u16(0),...u32(0),...u32(offset),...name
   ]);
   centrals.push(central);offset+=local.length;
@@ -617,47 +806,68 @@ async function zipStore(files){
   ...u16(files.length),...u16(files.length),
   ...u32(centralSize),...u32(offset),...u16(0)
  ]);
- return new Blob([...locals,...centrals,end],{type:'application/zip'});
+ return new Blob([...locals,...centrals,end],{type:"application/zip"});
 }
 async function exportAndroidZip(){
  try{
-  $('iconStatus').textContent='Generando archivos Android...';
+  $("iconStatus").textContent="Generando archivos Android...";
   const files=[],main=getMainCanvas();
-  const label=$('appLabel').value.trim()||'Bridge Control Center';
+  const label=$("appLabel").value.trim()||"Bridge Control Center";
   const sizes={mdpi:48,hdpi:72,xhdpi:96,xxhdpi:144,xxxhdpi:192};
+
   for(const [density,size] of Object.entries(sizes)){
-   const c=makeCanvas(size,ctx=>ctx.drawImage(main,0,0,size,size));
-   const blob=await canvasBlob(c);
-   files.push({name:`android-icons/res/mipmap-${density}/ic_launcher.png`,data:new Uint8Array(await blob.arrayBuffer())});
-   const round=makeCanvas(size,ctx=>{
-    ctx.save();ctx.beginPath();ctx.arc(size/2,size/2,size/2,0,Math.PI*2);ctx.clip();ctx.drawImage(main,0,0,size,size);ctx.restore();
+   const normal=makeCanvas(size,ctx=>ctx.drawImage(main,0,0,size,size));
+   const normalBlob=await canvasBlob(normal);
+   files.push({
+    name:`android-icons/res/mipmap-${density}/ic_launcher.png`,
+    data:new Uint8Array(await normalBlob.arrayBuffer())
    });
-   const rb=await canvasBlob(round);
-   files.push({name:`android-icons/res/mipmap-${density}/ic_launcher_round.png`,data:new Uint8Array(await rb.arrayBuffer())});
+
+   const round=makeCanvas(size,ctx=>{
+    ctx.save();ctx.beginPath();ctx.arc(size/2,size/2,size/2,0,Math.PI*2);
+    ctx.clip();ctx.drawImage(main,0,0,size,size);ctx.restore();
+   });
+   const roundBlob=await canvasBlob(round);
+   files.push({
+    name:`android-icons/res/mipmap-${density}/ic_launcher_round.png`,
+    data:new Uint8Array(await roundBlob.arrayBuffer())
+   });
   }
-  const fg=makeCanvas(432,ctx=>drawAdaptiveForeground(ctx,432));
-  const fgb=await canvasBlob(fg);
-  files.push({name:'android-icons/res/drawable/ic_launcher_foreground.png',data:new Uint8Array(await fgb.arrayBuffer())});
-  const bg=$('bgColor').value;
-  files.push({name:'android-icons/res/values/ic_launcher_background.xml',data:`<?xml version="1.0" encoding="utf-8"?>
-<resources><color name="ic_launcher_background">${bg}</color></resources>`});
-  files.push({name:'android-icons/res/mipmap-anydpi-v26/ic_launcher.xml',data:`<?xml version="1.0" encoding="utf-8"?>
+
+  const foreground=makeCanvas(432,ctx=>drawAdaptiveForeground(ctx,432));
+  const foregroundBlob=await canvasBlob(foreground);
+  files.push({
+   name:"android-icons/res/drawable/ic_launcher_foreground.png",
+   data:new Uint8Array(await foregroundBlob.arrayBuffer())
+  });
+
+  const background=$("bgColor").value;
+  files.push({
+   name:"android-icons/res/values/ic_launcher_background.xml",
+   data:`<?xml version="1.0" encoding="utf-8"?>
+<resources><color name="ic_launcher_background">${background}</color></resources>`
+  });
+
+  const adaptive=`<?xml version="1.0" encoding="utf-8"?>
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
 <background android:drawable="@color/ic_launcher_background"/>
 <foreground android:drawable="@drawable/ic_launcher_foreground"/>
-</adaptive-icon>`});
-  files.push({name:'android-icons/res/mipmap-anydpi-v26/ic_launcher_round.xml',data:`<?xml version="1.0" encoding="utf-8"?>
-<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-<background android:drawable="@color/ic_launcher_background"/>
-<foreground android:drawable="@drawable/ic_launcher_foreground"/>
-</adaptive-icon>`});
-  const safeLabel=label.replace(/&/g,'&amp;').replace(/"/g,'&quot;');
-  files.push({name:'android-icons/AndroidManifest-application-snippet.xml',data:`<!-- Añade estos atributos a tu etiqueta application existente -->
-<application
-    android:label="${safeLabel}"
-    android:icon="@mipmap/ic_launcher"
-    android:roundIcon="@mipmap/ic_launcher_round">`});
-  files.push({name:'android-icons/INSTRUCCIONES.txt',data:`BRIDGE CONTROL CENTER OFFLINE PRO - ANDROID ICON PACK
+</adaptive-icon>`;
+
+  files.push({name:"android-icons/res/mipmap-anydpi-v26/ic_launcher.xml",data:adaptive});
+  files.push({name:"android-icons/res/mipmap-anydpi-v26/ic_launcher_round.xml",data:adaptive});
+
+  const safeLabel=label.replace(/&/g,"&amp;").replace(/"/g,"&quot;");
+  files.push({
+   name:"android-icons/AndroidManifest-application-snippet.xml",
+   data:`<!-- Añade estos atributos a la etiqueta application existente -->
+android:label="${safeLabel}"
+android:icon="@mipmap/ic_launcher"
+android:roundIcon="@mipmap/ic_launcher_round"`
+  });
+  files.push({
+   name:"android-icons/INSTRUCCIONES.txt",
+   data:`BRIDGE CONTROL CENTER OFFLINE PRO - ANDROID ICON PACK
 
 1. Descomprime este ZIP.
 2. Copia el contenido de android-icons/res/ dentro de app/src/main/res/.
@@ -670,173 +880,188 @@ async function exportAndroidZip(){
 6. Ejecuta Actions > Build Android APK.
 7. Descarga e instala la APK.
 
-Los XML adaptive icon requieren Android 8.0 (API 26) o superior.
-Los PNG mipmap sirven como recursos de compatibilidad para versiones anteriores.
+Adaptive icons requieren Android 8.0 o superior.
+Los PNG mipmap sirven como recursos de compatibilidad.
+Este ZIP contiene recursos Android, no una APK compilada.`
+  });
 
-Este ZIP contiene recursos Android, no una APK compilada.
-La compilación se realiza en GitHub Actions.`});
   const zip=await zipStore(files);
-  downloadBlob(zip,'BRIDGE_CONTROL_CENTER_ANDROID_ICON_PACK.zip');
-  $('iconStatus').textContent=`ZIP generado correctamente: ${files.length} archivos. Copia res/ a app/src/main/res/.`;
- }catch(e){
-  $('iconStatus').textContent='Error al generar ZIP: '+e.message;
-  console.error(e);
+  downloadBlob(zip,"BRIDGE_CONTROL_CENTER_ANDROID_ICON_PACK.zip");
+  $("iconStatus").textContent=`ZIP generado: ${files.length} archivos. Copia res/ a app/src/main/res/.`;
+ }catch(error){
+  $("iconStatus").textContent="Error al generar ZIP: "+error.message;
+  console.error(error);
  }
 }
 function updateManifest(){
- if(!$('manifestSnippet'))return;
- const label=$('appLabel').value.replace(/&/g,'&amp;').replace(/"/g,'&quot;');
- $('manifestSnippet').textContent=`<application
-    android:label="${label}"
-    android:icon="@mipmap/ic_launcher"
-    android:roundIcon="@mipmap/ic_launcher_round">`;
+ if(!$("manifestSnippet"))return;
+ const label=$("appLabel").value.replace(/&/g,"&amp;").replace(/"/g,"&quot;");
+ $("manifestSnippet").textContent=
+ `android:label="${label}"
+android:icon="@mipmap/ic_launcher"
+android:roundIcon="@mipmap/ic_launcher_round"`;
 }
 function copyManifest(){
- const text=$('manifestSnippet').textContent;
+ const text=$("manifestSnippet").textContent;
  if(navigator.clipboard&&navigator.clipboard.writeText){
-  navigator.clipboard.writeText(text).then(()=>alert('Fragmento copiado')).catch(()=>alert('Selecciona y copia el fragmento manualmente.'));
- }else alert('Selecciona y copia el fragmento manualmente.');
+  navigator.clipboard.writeText(text).then(()=>alert("Fragmento copiado."))
+   .catch(()=>alert("Selecciona y copia el fragmento manualmente."));
+ }else alert("Selecciona y copia el fragmento manualmente.");
 }
 
-/* AUDITOR Y REPARADOR */
+/* AUDITOR */
 function auditCode(){
- const s=$('auditCode').value,issues=[];
+ const code=$("auditCode").value,issues=[];
  const tests=[
- ['Uso de eval()',/\\beval\\s*\\(/i],
- ['Uso de document.write',/document\\.write/i],
- ['Uso de innerHTML',/\\.innerHTML\\s*=/i],
- ['Script externo',/<script[^>]+src=/i],
- ['Imagen sin atributo alt',/<img(?![^>]*\\balt=)[^>]*>/i],
- ['Posible clave o contraseña expuesta',/(api[_-]?key|secret|password)\\s*[:=]\\s*['"][^'"]{8,}/i]
+  ["Uso de eval()",/\beval\s*\(/i],
+  ["Uso de document.write",/document\.write/i],
+  ["Uso de innerHTML",/\.innerHTML\s*=/i],
+  ["Script externo",/<script[^>]+src=/i],
+  ["Imagen sin atributo alt",/<img(?![^>]*\balt=)[^>]*>/i],
+  ["Posible clave o contraseña expuesta",/(api[_-]?key|secret|password)\s*[:=]\s*['"][^'"]{8,}/i]
  ];
- tests.forEach(([name,regex])=>{if(regex.test(s))issues.push('• '+name)});
- const opens=(s.match(/<([a-z][a-z0-9]*)\\b(?![^>]*\\/\\s*>)[^>]*>/gi)||[]).length;
- const closes=(s.match(/<\\/([a-z][a-z0-9]*)\\s*>/gi)||[]).length;
+ tests.forEach(([name,regex])=>{if(regex.test(code))issues.push("• "+name);});
+ const opens=(code.match(/<([a-z][a-z0-9]*)\b(?![^>]*\/\s*>)[^>]*>/gi)||[]).length;
+ const closes=(code.match(/<\/([a-z][a-z0-9]*)\s*>/gi)||[]).length;
  issues.push(`Etiquetas de apertura aproximadas: ${opens}. Cierres: ${closes}.`);
- $('auditResult').textContent=issues.join('\n')||'No se detectaron patrones básicos. Esto no garantiza seguridad.';
+ $("auditResult").textContent=issues.join("\n");
 }
 function repairCode(){
- let s=$('auditCode').value;
- s=s.replace(/<img(?![^>]*\\balt=)([^>]*)>/gi,'<img alt=""$1>');
- s=s.replace(/\\s+onerror\\s*=\\s*("[^"]*"|'[^']*')/gi,'');
- $('auditCode').value=s;
- $('auditResult').textContent='Correcciones automáticas limitadas aplicadas. Revisa el resultado.';
+ let code=$("auditCode").value;
+ code=code.replace(/<img(?![^>]*\balt=)([^>]*)>/gi,'<img alt=""$1>');
+ code=code.replace(/\s+onerror\s*=\s*("[^"]*"|'[^']*')/gi,"");
+ $("auditCode").value=code;
+ $("auditResult").textContent="Correcciones básicas aplicadas. Revisa el resultado.";
 }
 
 /* COMPARADOR */
 function compareText(){
- const a=$('compareA').value.split('\n'),b=$('compareB').value.split('\n');
- const out=[],n=Math.max(a.length,b.length);
- for(let i=0;i<n;i++)if(a[i]!==b[i])out.push(`Línea ${i+1}\nA: ${a[i]??'[sin línea]'}\nB: ${b[i]??'[sin línea]'}`);
- $('compareResult').textContent=out.length?out.join('\n\n'):'No se encontraron diferencias.';
+ const a=$("compareA").value.split("\n"),b=$("compareB").value.split("\n");
+ const output=[],total=Math.max(a.length,b.length);
+ for(let i=0;i<total;i++){
+  if(a[i]!==b[i])output.push(`Línea ${i+1}\nA: ${a[i]??"[sin línea]"}\nB: ${b[i]??"[sin línea]"}`);
+ }
+ $("compareResult").textContent=output.length?output.join("\n\n"):"No se encontraron diferencias.";
 }
 
 /* DIVISOR */
 function splitText(){
- const s=$('splitText').value,n=Math.max(1000,Number($('chunkSize').value)||50000);
+ const text=$("splitText").value,size=Math.max(1000,Number($("chunkSize").value)||50000);
  chunks=[];
- for(let i=0;i<s.length;i+=n)chunks.push(s.slice(i,i+n));
- $('parts').innerHTML='';
- chunks.forEach((p,i)=>{
-  const l=document.createElement('label');l.textContent=`Parte ${i+1}/${chunks.length}`;
-  const t=document.createElement('textarea');t.value=p;t.readOnly=true;t.rows=4;
-  $('parts').append(l,t);
+ for(let i=0;i<text.length;i+=size)chunks.push(text.slice(i,i+size));
+ $("parts").innerHTML="";
+ chunks.forEach((part,index)=>{
+  const label=document.createElement("label");
+  label.textContent=`Parte ${index+1}/${chunks.length}`;
+  const textarea=document.createElement("textarea");
+  textarea.value=part;textarea.readOnly=true;textarea.rows=4;
+  $("parts").append(label,textarea);
  });
 }
 function rebuildText(){
- const boxes=$('parts').querySelectorAll('textarea');
- $('rebuilt').value=boxes.length?[...boxes].map(x=>x.value).join(''):chunks.join('');
+ const boxes=$("parts").querySelectorAll("textarea");
+ $("rebuilt").value=boxes.length?[...boxes].map(b=>b.value).join(""):chunks.join("");
 }
 
 /* IMÁGENES */
 function processImage(){
- const f=$('imageInput').files[0];if(!f)return alert('Selecciona una imagen.');
- const url=URL.createObjectURL(f),im=new Image();
- im.onload=()=>{
-  const c=$('imageCanvas'),w=Number($('imgWidth').value)||im.width,h=Number($('imgHeight').value)||im.height;
-  c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);
-  c.toBlob(b=>downloadBlob(b,'imagen-procesada.'+$('imgFormat').value.split('/')[1]),$('imgFormat').value,.92);
+ const file=$("imageInput").files[0];
+ if(!file)return alert("Selecciona una imagen.");
+ const url=URL.createObjectURL(file),image=new Image();
+ image.onload=()=>{
+  const canvas=$("imageCanvas");
+  const width=Number($("imgWidth").value)||image.width;
+  const height=Number($("imgHeight").value)||image.height;
+  canvas.width=width;canvas.height=height;
+  canvas.getContext("2d").drawImage(image,0,0,width,height);
+  canvas.toBlob(blob=>{
+   downloadBlob(blob,"imagen-procesada."+$("imgFormat").value.split("/")[1]);
+  },$("imgFormat").value,.92);
   URL.revokeObjectURL(url);
  };
- im.src=url;
+ image.onerror=()=>URL.revokeObjectURL(url);
+ image.src=url;
 }
-$('mediaInput').addEventListener('change',e=>{
- const f=e.target.files[0];if(!f)return;
- const url=URL.createObjectURL(f),tag=f.type.startsWith('video')?'video':'audio';
- const el=document.createElement(tag);el.controls=true;el.src=url;el.style.width='100%';
- $('mediaPlayer').replaceChildren(el);
+$("mediaInput").addEventListener("change",event=>{
+ const file=event.target.files[0];if(!file)return;
+ const url=URL.createObjectURL(file);
+ const tag=file.type.startsWith("video")?"video":"audio";
+ const element=document.createElement(tag);
+ element.controls=true;element.src=url;element.style.width="100%";
+ $("mediaPlayer").replaceChildren(element);
 });
 
 /* PDF */
 function printPdf(){
- const w=window.open('','_blank');
- if(!w)return alert('Permite ventanas emergentes.');
- const content=$('pdfText').value.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])).replace(/\n/g,'<br>');
- w.document.write(`<html><head><title>Documento</title><style>body{font:14px Arial;padding:35px;line-height:1.6}</style></head><body>${content}</body></html>`);
- w.document.close();w.focus();w.print();
+ const win=window.open("","_blank");
+ if(!win)return alert("Permite ventanas emergentes.");
+ const content=$("pdfText").value.replace(/[&<>"]/g,char=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"
+ }[char])).replace(/\n/g,"<br>");
+ win.document.write(`<html><head><title>Documento</title><style>body{font:14px Arial;padding:35px;line-height:1.6}</style></head><body>${content}</body></html>`);
+ win.document.close();win.focus();win.print();
 }
 
 /* OCR */
 async function runOcr(){
- const f=$('ocrFile').files[0];if(!f)return alert('Selecciona una imagen.');
- if(!('TextDetector'in window)){
-  $('ocrResult').textContent='Este navegador no dispone de TextDetector. Para OCR real debes integrar un motor OCR, por ejemplo Tesseract.js local.';
+ const file=$("ocrFile").files[0];
+ if(!file)return alert("Selecciona una imagen.");
+ if(!("TextDetector" in window)){
+  $("ocrResult").textContent="Este navegador no dispone de TextDetector. Para OCR real debes integrar un motor OCR compatible, por ejemplo Tesseract.js.";
   return;
  }
  try{
-  const bitmap=await createImageBitmap(f);
+  const bitmap=await createImageBitmap(file);
   const detector=new TextDetector();
   const results=await detector.detect(bitmap);
-  $('ocrResult').textContent=results.map(x=>x.rawValue).join('\n')||'No se detectó texto.';
- }catch(e){$('ocrResult').textContent='No se pudo ejecutar OCR: '+e.message}
+  $("ocrResult").textContent=results.map(r=>r.rawValue).join("\n")||"No se detectó texto.";
+ }catch(error){$("ocrResult").textContent="Error OCR: "+error.message;}
 }
 
 /* SQL */
 function analyzeSql(){
- const s=$('sqlInput').value;
- const rx=/CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?([\w"]+)\s*\(([\s\S]*?)\)\s*;/gi;
- let m,out=[];
- while((m=rx.exec(s))){
-  out.push('TABLA: '+m[1]);
-  m[2].split(',').forEach(col=>out.push('  • '+col.trim()));
+ const sql=$("sqlInput").value;
+ const regex=/CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?([\w"]+)\s*\(([\s\S]*?)\)\s*;/gi;
+ let match;const output=[];
+ while((match=regex.exec(sql))){
+  output.push("TABLA: "+match[1]);
+  match[2].split(",").forEach(column=>output.push("  • "+column.trim()));
  }
- $('sqlResult').textContent=out.join('\n')||'No se encontraron sentencias CREATE TABLE simples.';
+ $("sqlResult").textContent=output.join("\n")||"No se encontraron sentencias CREATE TABLE simples.";
 }
 
 /* RESPALDOS */
 async function exportBackup(){
- if(!db)return alert('Almacenamiento no disponible.');
- const projects=await req(store('projects').getAll());
- const versions=await req(store('versions').getAll());
- const backup={app:'BRIDGE CONTROL CENTER OFFLINE PRO',date:new Date().toISOString(),projects,versions};
- downloadBlob(new Blob([JSON.stringify(backup,null,2)],{type:'application/json'}),'bridge-control-backup.json');
- $('backupStatus').textContent='Respaldo exportado.';
+ if(!db)return alert("Almacenamiento no disponible.");
+ const projects=await req(store("projects").getAll());
+ const versions=await req(store("versions").getAll());
+ const backup={app:"BRIDGE CONTROL CENTER OFFLINE PRO",date:new Date().toISOString(),projects,versions};
+ downloadBlob(new Blob([JSON.stringify(backup,null,2)],{type:"application/json"}),"bridge-control-backup.json");
+ $("backupStatus").textContent="Respaldo exportado.";
 }
-$('backupInput').addEventListener('change',async e=>{
- const f=e.target.files[0];if(!f)return;
+$("backupInput").addEventListener("change",async event=>{
+ const file=event.target.files[0];if(!file)return;
  try{
-  const d=JSON.parse(await f.text());
-  for(const p of d.projects||[])await req(store('projects','readwrite').put(p));
-  for(const v of d.versions||[]){
-   const copy={...v};delete copy.id;
-   await req(store('versions','readwrite').add(copy));
+  const backup=JSON.parse(await file.text());
+  for(const project of backup.projects||[])await req(store("projects","readwrite").put(project));
+  for(const version of backup.versions||[]){
+   const copy={...version};delete copy.id;
+   await req(store("versions","readwrite").add(copy));
   }
-  $('backupStatus').textContent='Respaldo importado correctamente.';
- }catch(err){$('backupStatus').textContent='Error: '+err.message}
+  $("backupStatus").textContent="Respaldo importado correctamente.";
+ }catch(error){$("backupStatus").textContent="Error: "+error.message;}
 });
 
-/* INICIO */
+/* INICIALIZACIÓN */
 async function init(){
  try{
   db=await openDB();
-  $('dbStatus').textContent='IndexedDB conectado';
- }catch(e){
-  $('dbStatus').textContent='Almacenamiento no disponible';
+  $("dbStatus").textContent="IndexedDB conectado";
+ }catch(error){
+  $("dbStatus").textContent="Almacenamiento no disponible";
  }
- drawAllIcons();
- updateManifest();
- countChars();
- $('appLabel').addEventListener('input',updateManifest);
+ drawAllIcons();updateManifest();countChars();
+ $("appLabel").addEventListener("input",updateManifest);
 }
 init();
 </script>
