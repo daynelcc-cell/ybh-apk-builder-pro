@@ -1,1069 +1,572 @@
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#081326">
-<title>BRIDGE CONTROL CENTER OFFLINE PRO</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0f172a">
+<title>Your Bridge Home — Traductor</title>
+<link rel="manifest" id="appManifest">
 <style>
 :root{
---bg:#080d1b;--panel:#111d32;--panel2:#172641;
---gold:#e7bd63;--gold2:#fff0bd;--text:#eef3ff;
---muted:#9eabc3;--line:#30415e;
---green:#70d6a2;--red:#ff8585;
+ --bg:#0f172a;--panel:#161f33;--panel2:#0e1424;--gold:#e8b84d;--gold-dim:#9c6a19;
+ --gold-light:#ffd978;--line:#2a334d;--text:#f4f6fb;--muted:#9baac0;
+ --danger:#ff647c;--green:#25d366;--blue:#4f8cff;--radius:20px;
+ --shadow:0 20px 40px rgba(3,8,19,.5);
 }
-*{box-sizing:border-box}
-body{
-margin:0;
-background:radial-gradient(circle at 15% 0,#1b2b4a,transparent 35%),var(--bg);
-color:var(--text);font:14px/1.5 system-ui,Arial,sans-serif;
+body[data-theme="light"]{
+ --bg:#f7f9fc;--panel:#fff;--panel2:#eef1f7;--gold:#c99022;--gold-dim:#8a6210;
+ --gold-light:#f0e6c8;--line:#d9dfeb;--text:#1d2735;--muted:#5d6b80;
+ --shadow:0 10px 25px rgba(30,40,70,.12);
 }
-header{
-position:sticky;top:0;z-index:100;
-background:#080d1bee;backdrop-filter:blur(15px);
-border-bottom:1px solid var(--line);
-padding:10px 15px;display:flex;align-items:center;gap:12px;
-}
-.brand-icon{
-width:48px;height:48px;border:1px solid #b78d43;
-border-radius:13px;overflow:hidden;
-box-shadow:0 0 20px #d5a84c33;flex-shrink:0;
-}
-.brand-icon canvas{width:100%;height:100%}
-.brand{font-weight:900;letter-spacing:1px}
-.brand small{display:block;color:var(--gold);font-size:10px;letter-spacing:2px}
-.header-status{margin-left:auto;color:var(--muted);font-size:11px}
-.layout{display:grid;grid-template-columns:235px minmax(0,1fr);min-height:calc(100vh - 70px)}
-nav{padding:12px;border-right:1px solid var(--line);background:#091122ee}
-nav button{
-display:block;width:100%;text-align:left;background:transparent;
-color:var(--muted);border:1px solid transparent;
-padding:12px;border-radius:10px;margin:3px 0;cursor:pointer;font-size:13px;
-}
-nav button:hover,nav button.active{
-background:#d7ad5420;border-color:#a9823e66;color:var(--gold2);
-}
-main{padding:22px;max-width:1500px;width:100%;margin:auto;min-width:0}
-.page{display:none!important}
-.page.active{display:block!important}
-h1{font-size:25px;margin:0 0 5px}
-h2{font-size:17px;color:var(--gold2);margin:0 0 12px}
-.sub{color:var(--muted);margin:0 0 20px}
-.card{
-background:linear-gradient(150deg,#14213a,#0d1729);
-border:1px solid var(--line);border-radius:16px;
-padding:17px;margin-bottom:15px;box-shadow:0 12px 35px #0002;
-}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
-.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-label{display:block;color:var(--muted);font-size:12px;margin:10px 0 5px}
-input,textarea,select{
-width:100%;background:#080f1e;color:var(--text);
-border:1px solid #344765;border-radius:9px;padding:10px;font:inherit;
-}
-textarea{min-height:140px;resize:vertical;font-family:monospace}
-input:focus,textarea:focus,select:focus{outline:none;border-color:var(--gold)}
-button,.btn{
-border:1px solid #94743c;
-background:linear-gradient(135deg,#d9ae58,#a77b31);
-color:#17120a;font-weight:750;border-radius:10px;
-padding:10px 13px;cursor:pointer;margin:4px 4px 4px 0;
-}
-button.secondary{background:#17243a;color:var(--text);border-color:#354967}
-button.danger{background:#4b2028;color:#ffd9dc;border-color:#82434d}
-.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.row>*{flex:1}
-.row button{flex:0 0 auto}
-.muted,.tiny{color:var(--muted)}
-.tiny{font-size:11px}
-.good{color:var(--green)}.warn{color:var(--gold2)}.bad{color:var(--red)}
-.stat{font-size:27px;font-weight:900;color:var(--gold2)}
-.preview{
-width:min(100%,290px);aspect-ratio:1;border-radius:22px;
-border:1px solid #a78343;display:block;margin:auto;background:#070b14;
-}
-.preview-wrap{
-background:#070d18;border:1px dashed #3a4b67;
-border-radius:14px;padding:14px;text-align:center;
-}
-pre{
-white-space:pre-wrap;overflow-wrap:anywhere;background:#070d18;
-border:1px solid var(--line);border-radius:10px;padding:12px;
-color:#c9d8f4;max-height:350px;overflow:auto;
-}
-iframe{
-width:100%;height:330px;background:white;
-border:1px solid #456;border-radius:10px;margin-top:12px;
-}
-hr{border:0;border-top:1px solid var(--line);margin:17px 0}
-.hidden{display:none!important}
-footer{text-align:center;padding:24px;color:var(--muted);font-size:11px}
-@media(max-width:850px){
-.layout{grid-template-columns:1fr}
-nav{
-display:flex;overflow-x:auto;overflow-y:hidden;white-space:nowrap;
-border-right:0;border-bottom:1px solid var(--line);
-padding:7px;position:sticky;top:68px;z-index:90;
-}
-nav button{display:inline-block;width:auto;flex:0 0 auto;margin:2px}
-main{padding:13px}
-.grid,.grid3{grid-template-columns:1fr}
-.header-status{display:none}
-}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,Arial,sans-serif;transition:background .3s,color .3s}
+button{cursor:pointer;transition:all .2s;font:inherit}
+input,select,textarea{font:inherit}
+.wrap{max-width:760px;margin:0 auto;padding:16px 14px 90px}
+header{display:flex;align-items:center;gap:12px;padding:18px 4px 6px}
+.logo{width:48px;height:48px;border-radius:15px;background:linear-gradient(135deg,var(--gold),var(--gold-dim));display:grid;place-items:center;box-shadow:0 6px 18px rgba(232,184,77,.35)}
+.logo svg{width:28px;height:28px}
+.brand strong{display:block;font-size:16px;letter-spacing:.4px}
+.brand small{color:var(--gold);font-size:10px;letter-spacing:2px}
+.admin-badge{margin-left:auto;display:flex;align-items:center;gap:7px;background:rgba(232,184,77,.15);border:1px solid rgba(232,184,77,.4);color:var(--gold-light);padding:6px 12px;border-radius:30px;font-size:11px;font-weight:700}
+.card{background:linear-gradient(145deg,var(--panel),var(--panel2));border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);margin-top:14px}
+.lang-row{display:grid;grid-template-columns:1fr 48px 1fr;gap:8px;align-items:center}
+select{width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--text);padding:12px;border-radius:13px;outline:none;font-size:14px}
+select:focus{border-color:var(--gold)}
+.swap-btn{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--panel2);color:var(--gold);display:grid;place-items:center}
+.swap-btn:hover{border-color:var(--gold);transform:rotate(180deg)}
+textarea{width:100%;min-height:110px;background:var(--panel2);border:1px solid var(--line);color:var(--text);padding:14px;border-radius:14px;outline:none;resize:vertical;font-size:15px;line-height:1.6}
+textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(232,184,77,.15)}
+.result{margin-top:12px;min-height:70px;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:14px;font-size:16px;line-height:1.6;white-space:pre-wrap}
+.pron{color:var(--gold);font-size:13px;font-style:italic;margin-top:8px}
+.meanings{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+.meanings h4{margin:0 0 6px;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
+.meanings li{font-size:13px;margin:4px 0;color:var(--text)}
+.tag{display:inline-block;padding:2px 8px;border-radius:20px;font-size:9px;border:1px solid var(--line);color:var(--muted);margin-left:8px}
+.tag.offline{color:var(--green);border-color:var(--green)}
+.tag.online{color:var(--blue);border-color:var(--blue)}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn{border:0;border-radius:14px;padding:12px 18px;background:linear-gradient(135deg,var(--gold),var(--gold-dim));color:#0d1118;font-weight:800;font-size:12px;letter-spacing:.3px;display:inline-flex;align-items:center;gap:8px;box-shadow:0 4px 15px rgba(232,184,77,.3)}
+.btn:hover{transform:translateY(-1px)}
+.btn.sec{background:rgba(255,255,255,.06);color:var(--text);border:1px solid var(--line);box-shadow:none}
+.btn.green{background:var(--green);color:#092012;box-shadow:none}
+.btn.red{background:#542638;color:#ffb7c2;box-shadow:none}
+.btn:disabled{opacity:.45;transform:none;cursor:not-allowed}
+.icon{width:16px;height:16px;fill:currentColor}
+.mic-state{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:12px;color:var(--muted)}
+.mic-dot{width:12px;height:12px;border-radius:50%;background:var(--muted)}
+.mic-dot.live{background:var(--green);animation:pulse 1.2s infinite}
+.mic-dot.paused{background:var(--danger)}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(37,211,102,.5)}50%{box-shadow:0 0 0 8px rgba(37,211,102,0)}}
+.packs{display:grid;gap:10px}
+.pack{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--panel2)}
+.pack .flag{font-size:26px}
+.pack strong{font-size:13px;display:block}
+.pack small{color:var(--muted);font-size:11px}
+.pack .btn{margin-left:auto;padding:9px 14px;font-size:11px}
+.history-item{padding:10px;border-bottom:1px solid var(--line);font-size:12px;cursor:pointer}
+.history-item:hover{background:rgba(255,255,255,.04)}
+.history-item small{color:var(--muted);display:block;margin-top:3px}
+.empty{text-align:center;padding:22px;color:var(--muted);font-size:12px}
+h3.sec-title{font-size:13px;margin:0 0 10px;display:flex;align-items:center;gap:8px;color:var(--gold);text-transform:uppercase;letter-spacing:1.5px}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--panel);border:1px solid var(--gold);padding:12px 18px;border-radius:12px;font-size:12px;display:none;z-index:100;max-width:92%;text-align:center;box-shadow:var(--shadow)}
+.toast.show{display:block}
+footer{text-align:center;color:var(--muted);font-size:10px;padding:22px 0 6px}
+.top-actions{display:flex;gap:8px;margin-top:10px}
+.theme-btn{width:38px;height:38px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--text);display:grid;place-items:center;margin-left:auto}
+@media(max-width:480px){.lang-row{grid-template-columns:1fr 40px 1fr}.btn{padding:11px 14px}}
 </style>
 </head>
 <body>
+<div class="wrap">
+ <header>
+  <div class="logo"><svg viewBox="0 0 24 24"><path d="M2 17c0-5 4.5-9 10-9s10 4 10 9" fill="none" stroke="#111" stroke-width="2.4" stroke-linecap="round"/><rect x="1.5" y="16" width="21" height="2.6" rx="1.3" fill="#111"/><rect x="5.5" y="12.2" width="13" height="1.8" rx=".9" fill="#111"/></svg></div>
+  <div class="brand"><strong>YOUR BRIDGE HOME</strong><small>TRADUCTOR · ADMIN: DAYNEL</small></div>
+  <button class="theme-btn" id="themeBtn" title="Tema" onclick="toggleTheme()"></button>
+ </header>
 
-<header>
-<div class="brand-icon"><canvas id="miniLogo" width="256" height="256"></canvas></div>
-<div class="brand">
-BRIDGE CONTROL CENTER
-<small>OFFLINE PRO · ANDROID TOOLKIT</small>
-</div>
-<div class="header-status" id="dbStatus">Iniciando...</div>
-</header>
+ <div class="card">
+  <div class="lang-row">
+   <select id="srcLang">
+    <option value="es">🇪🇸 Español</option>
+    <option value="ru">🇷🇺 Русский</option>
+    <option value="en">🇬🇧 English</option>
+   </select>
+   <button class="swap-btn" onclick="swapLangs()" title="Intercambiar"><svg class="icon" viewBox="0 0 24 24"><path d="M7 7h10l-3-3M17 17H7l3 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+   <select id="dstLang">
+    <option value="ru">🇷🇺 Русский</option>
+    <option value="es">🇪🇸 Español</option>
+    <option value="en">🇬🇧 English</option>
+   </select>
+  </div>
+  <textarea id="inputText" placeholder="Escribe o habla…"></textarea>
+  <div class="toolbar">
+   <button class="btn" onclick="translateText()"><svg class="icon" viewBox="0 0 24 24"><path d="M3 5h8M7 3v2c0 4-2.5 7-5.5 8M5 8c1.5 3 4 5 7 6M13 20l4.5-11L22 20m-7.8-3h6.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> Traducir</button>
+   <button class="btn sec" id="micBtn" onclick="toggleMic()"><svg class="icon" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> <span id="micLabel">Hablar</span></button>
+   <button class="btn sec" onclick="copyResult()"><svg class="icon" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 4H6a2 2 0 0 0-2 2v10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> Copiar</button>
+   <button class="btn sec" onclick="clearAll()"><svg class="icon" viewBox="0 0 24 24"><path d="M4 7h16M9 7V5h6v2M6 7l1 13h10l1-13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> Limpiar</button>
+  </div>
+  <div class="mic-state">
+   <span class="mic-dot" id="micDot"></span><span id="micState">Micrófono inactivo</span>
+  </div>
+  <div class="result" id="resultBox">
+   <span class="empty">La traducción aparecerá aquí.</span>
+  </div>
+  <div class="toolbar" id="voiceTools" style="display:none">
+   <button class="btn green" onclick="speak()"><svg class="icon" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> Escuchar</button>
+   <button class="btn sec" onclick="voicePause()">⏸ Pausar voz</button>
+   <button class="btn sec" onclick="voiceResume()">▶ Continuar voz</button>
+   <button class="btn sec" onclick="voiceStop()">⏹ Detener</button>
+  </div>
+  <div id="meaningsBox"></div>
+ </div>
 
-<div class="layout">
-<nav id="nav">
-<button type="button" class="active" data-page="home">⌂ Inicio</button>
-<button type="button" data-page="projects">▣ Proyectos</button>
-<button type="button" data-page="editor">✎ Editor HTML</button>
-<button type="button" data-page="icon">✦ Icon Studio Premium</button>
-<button type="button" data-page="apk">▤ APK / GitHub</button>
-<button type="button" data-page="repair">⌁ Reparador y auditor</button>
-<button type="button" data-page="compare">⇄ Comparador</button>
-<button type="button" data-page="split">▥ Divisor / Reconstruir</button>
-<button type="button" data-page="media">▧ Imágenes y multimedia</button>
-<button type="button" data-page="pdf">▤ PDF Master</button>
-<button type="button" data-page="ocr">⌕ OCR</button>
-<button type="button" data-page="database">▦ SQL / Database</button>
-<button type="button" data-page="backup">⤓ Respaldos</button>
-<button type="button" data-page="settings">⚙ Ajustes</button>
-</nav>
+ <div class="card">
+  <h3 class="sec-title"><svg class="icon" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> Descargar idiomas (modo Offline)</h3>
+  <p style="font-size:11px;color:var(--muted);margin:0 0 12px">Los packs activan el diccionario sin internet. Para la voz sin conexión, instala también la voz del idioma en: Ajustes del teléfono → Idioma → Síntesis de voz → Google TTS → descargar idioma.</p>
+  <div class="packs" id="packList"></div>
+ </div>
 
-<main>
+ <div class="card">
+  <h3 class="sec-title"><svg class="icon" viewBox="0 0 24 24"><path d="M5 4h14v16H5zM9 4v16M13 8h4M13 12h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> Historial</h3>
+  <div id="historyList"><div class="empty">Sin traducciones todavía.</div></div>
+  <div class="toolbar"><button class="btn red" onclick="clearHistory()"><svg class="icon" viewBox="0 0 24 24"><path d="M4 7h16M9 7V5h6v2M6 7l1 13h10l1-13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> Vaciar historial</button></div>
+ </div>
 
-<section class="page active" id="home">
-<h1>BRIDGE CONTROL CENTER OFFLINE PRO</h1>
-<p class="sub">Tu centro de desarrollo, diseño, reparación y preparación de aplicaciones.</p>
-
-<div class="grid3">
-<div class="card"><div class="stat">1M</div><b>Caracteres por proyecto</b><p class="tiny">Límite del editor HTML.</p></div>
-<div class="card"><div class="stat">5</div><b>Densidades Android</b><p class="tiny">Generación de recursos Android.</p></div>
-<div class="card"><div class="stat">ZIP</div><b>Paquete APK</b><p class="tiny">Recursos listos para GitHub.</p></div>
+ <footer>YOUR BRIDGE HOME · Admin: Daynel · Funciona con y sin internet</footer>
 </div>
-
-<div class="card">
-<h2>Icono Premium oficial</h2>
-<div class="row">
-<div class="preview-wrap">
-<canvas id="homeIcon" class="preview" width="512" height="512"></canvas>
-<p class="tiny">Puente dorado · Azul noche · BRIDGE</p>
-</div>
-<div>
-<p>Identidad visual Premium de BRIDGE CONTROL CENTER OFFLINE PRO.</p>
-<button onclick="go('icon')">Personalizar icono</button>
-<button class="secondary" onclick="go('apk')">Preparar APK</button>
-</div>
-</div>
-</div>
-
-<div class="card">
-<h2>Flujo para crear tu APK</h2>
-<ol>
-<li>Diseña tu icono en Icon Studio Premium.</li>
-<li>Genera el ZIP de recursos Android.</li>
-<li>Descomprime el ZIP.</li>
-<li>Copia su carpeta res en app/src/main/res/.</li>
-<li>Comprueba el AndroidManifest.xml.</li>
-<li>Ejecuta Build Android APK en GitHub Actions.</li>
-</ol>
-</div>
-</section>
-
-<section class="page" id="projects">
-<h1>Proyectos</h1><p class="sub">Almacenamiento local de proyectos.</p>
-<div class="card">
-<div class="row">
-<input id="projectName" placeholder="Nombre del proyecto">
-<button onclick="saveProject()">Guardar proyecto actual</button>
-</div>
-<div id="projectList"></div>
-</div>
-</section>
-
-<section class="page" id="editor">
-<h1>Editor HTML PRO</h1>
-<p class="sub">Editor de un solo archivo, vista previa, versiones y exportación.</p>
-<div class="card">
-<div class="row">
-<input id="htmlName" value="index.html">
-<span id="charCount" class="tiny">0 / 1.000.000</span>
-</div>
-<textarea id="htmlCode" maxlength="1000000" spellcheck="false" style="min-height:390px" placeholder="Pega o escribe aquí tu HTML completo..."></textarea>
-<div class="row">
-<button onclick="saveCurrent()">Guardar</button>
-<button class="secondary" onclick="previewHtml()">Vista previa</button>
-<button class="secondary" onclick="downloadHtml()">Descargar HTML</button>
-<button class="secondary" onclick="openHtmlFile()">Abrir archivo</button>
-<button class="secondary" onclick="saveVersion()">Crear versión</button>
-</div>
-<iframe id="htmlPreview" sandbox="allow-scripts allow-forms"></iframe>
-<div id="versions" class="tiny"></div>
-</div>
-</section>
-
-<section class="page" id="icon">
-<h1>ICON STUDIO PREMIUM</h1>
-<p class="sub">Diseña el icono real de tu aplicación y genera los recursos Android.</p>
-
-<div class="grid">
-<div class="card">
-<h2>Diseñador Premium</h2>
-<label>Nombre de aplicación</label>
-<input id="appLabel" value="BRIDGE CONTROL CENTER OFFLINE PRO">
-<label>Símbolo</label>
-<select id="symbol">
-<option value="bridge">Puente dorado BRIDGE</option>
-<option value="monogram">Monograma B</option>
-<option value="starbridge">Puente + estrella</option>
-<option value="crown">Corona tecnológica</option>
-</select>
-<label>Color de fondo</label>
-<input type="color" id="bgColor" value="#081326">
-<label>Color principal</label>
-<input type="color" id="goldColor" value="#e7bd63">
-<label>Color secundario</label>
-<input type="color" id="gold2Color" value="#fff0bd">
-<label>Letras opcionales</label>
-<input id="iconLetters" maxlength="3" placeholder="BC">
-<button onclick="drawAllIcons()">Actualizar diseño</button>
-<button class="secondary" onclick="resetIcon()">Restaurar Bridge</button>
-<hr>
-<label>Importar imagen propia</label>
-<input type="file" id="iconUpload" accept="image/*">
-<p class="tiny">PNG, JPG o WebP. Se utilizará para el icono principal y sus versiones rasterizadas.</p>
-</div>
-
-<div class="card">
-<h2>Vista previa Premium</h2>
-<div class="preview-wrap">
-<canvas id="iconCanvas" class="preview" width="1024" height="1024"></canvas>
-<p class="tiny">Icono principal · 1024 × 1024</p>
-</div>
-<div class="grid">
-<div class="preview-wrap">
-<canvas id="adaptivePreview" width="220" height="220" style="width:100%;max-width:125px"></canvas>
-<div class="tiny">Adaptativo</div>
-</div>
-<div class="preview-wrap">
-<canvas id="roundPreview" width="220" height="220" style="width:100%;max-width:125px;border-radius:50%"></canvas>
-<div class="tiny">Redondo</div>
-</div>
-</div>
-<button onclick="downloadMainIcon()">Descargar PNG 1024</button>
-<button class="secondary" onclick="downloadSvg()">Descargar SVG</button>
-<button onclick="exportAndroidZip()">EXPORTAR PAQUETE ANDROID ZIP</button>
-<p id="iconStatus" class="tiny">Diseño Premium preparado.</p>
-</div>
-</div>
-
-<div class="card">
-<h2>Contenido del paquete Android</h2>
-<ul>
-<li>Icono normal PNG.</li>
-<li>Icono redondo PNG.</li>
-<li>Icono adaptativo Android.</li>
-<li>Primer plano transparente.</li>
-<li>Background XML.</li>
-<li>XML adaptive icon.</li>
-<li>Carpetas mipmap de cinco densidades.</li>
-<li>Fragmento AndroidManifest.xml.</li>
-<li>Instrucciones para GitHub.</li>
-</ul>
-</div>
-</section>
-
-<section class="page" id="apk">
-<h1>APK Builder Preparation</h1>
-<p class="sub">Preparación de recursos para compilar en GitHub.</p>
-<div class="card">
-<h2>1. Generar paquete de iconos</h2>
-<p>Genera el ZIP desde Icon Studio y descomprímelo.</p>
-<p>Copia el contenido de res dentro de:</p>
-<pre>app/src/main/res/</pre>
-<button onclick="go('icon')">Abrir Icon Studio</button>
-<button class="secondary" onclick="exportAndroidZip()">Generar ZIP</button>
-</div>
-<div class="card">
-<h2>2. AndroidManifest.xml</h2>
-<pre id="manifestSnippet"></pre>
-<button class="secondary" onclick="copyManifest()">Copiar fragmento</button>
-<p class="tiny">Añade estos atributos a la etiqueta application existente.</p>
-</div>
-<div class="card">
-<h2>3. GitHub Actions</h2>
-<ol>
-<li>Sube los recursos a tu repositorio.</li>
-<li>Comprueba el manifiesto.</li>
-<li>Abre Actions.</li>
-<li>Ejecuta Build Android APK.</li>
-<li>Descarga el artefacto o Release.</li>
-</ol>
-<p class="warn">La compilación de la APK se realiza en GitHub Actions.</p>
-</div>
-</section>
-
-<section class="page" id="repair">
-<h1>Reparador y auditor de código</h1>
-<p class="sub">Análisis estático básico.</p>
-<div class="card">
-<textarea id="auditCode" placeholder="Pega aquí código HTML o JavaScript..."></textarea>
-<button onclick="auditCode()">Analizar código</button>
-<button class="secondary" onclick="repairCode()">Aplicar correcciones básicas</button>
-<pre id="auditResult"></pre>
-</div>
-</section>
-
-<section class="page" id="compare">
-<h1>Comparador de código</h1>
-<div class="grid">
-<div class="card"><h2>Versión A</h2><textarea id="compareA"></textarea></div>
-<div class="card"><h2>Versión B</h2><textarea id="compareB"></textarea></div>
-</div>
-<button onclick="compareText()">Comparar versiones</button>
-<pre id="compareResult"></pre>
-</section>
-
-<section class="page" id="split">
-<h1>Divisor y reconstructor</h1>
-<div class="card">
-<label>Contenido</label><textarea id="splitText"></textarea>
-<div class="row">
-<div><label>Caracteres por parte</label><input id="chunkSize" type="number" value="50000" min="1000"></div>
-<button onclick="splitText()">Dividir</button>
-<button class="secondary" onclick="rebuildText()">Reconstruir</button>
-</div>
-<div id="parts"></div>
-<textarea id="rebuilt" placeholder="Resultado reconstruido..."></textarea>
-</div>
-</section>
-
-<section class="page" id="media">
-<h1>Imágenes y multimedia</h1>
-<div class="card">
-<h2>Procesador de imágenes</h2>
-<input type="file" id="imageInput" accept="image/*">
-<div class="row">
-<input id="imgWidth" type="number" value="1024">
-<input id="imgHeight" type="number" value="1024">
-<select id="imgFormat">
-<option value="image/png">PNG</option>
-<option value="image/jpeg">JPEG</option>
-<option value="image/webp">WebP</option>
-</select>
-<button onclick="processImage()">Procesar</button>
-</div>
-<canvas id="imageCanvas" style="max-width:100%;margin-top:12px"></canvas>
-</div>
-<div class="card">
-<h2>Reproductor multimedia local</h2>
-<input type="file" id="mediaInput" accept="audio/*,video/*">
-<div id="mediaPlayer"></div>
-</div>
-</section>
-
-<section class="page" id="pdf">
-<h1>PDF Master</h1>
-<div class="card">
-<p>Prepara documentos e imprímelos como PDF.</p>
-<textarea id="pdfText" placeholder="Escribe el contenido del documento..."></textarea>
-<button onclick="printPdf()">Preparar PDF</button>
-<p class="tiny">Selecciona Guardar como PDF en el diálogo de impresión.</p>
-</div>
-</section>
-
-<section class="page" id="ocr">
-<h1>OCR Inteligente</h1>
-<div class="card">
-<input type="file" id="ocrFile" accept="image/*">
-<button onclick="runOcr()">Reconocer texto</button>
-<pre id="ocrResult">La función depende de que el navegador disponga de TextDetector.</pre>
-</div>
-</section>
-
-<section class="page" id="database">
-<h1>SQL / Database Visualizer</h1>
-<div class="card">
-<textarea id="sqlInput" placeholder="CREATE TABLE usuarios (id INTEGER, nombre TEXT);"></textarea>
-<button onclick="analyzeSql()">Analizar estructura</button>
-<pre id="sqlResult"></pre>
-<p class="tiny">Analizador local de CREATE TABLE simples. No se conecta a Supabase.</p>
-</div>
-</section>
-
-<section class="page" id="backup">
-<h1>Respaldos y versiones</h1>
-<div class="card">
-<button onclick="exportBackup()">Exportar respaldo JSON</button>
-<button class="secondary" onclick="$('backupInput').click()">Importar respaldo</button>
-<input id="backupInput" type="file" accept="application/json" class="hidden">
-<p id="backupStatus" class="tiny"></p>
-</div>
-</section>
-
-<section class="page" id="settings">
-<h1>Ajustes</h1>
-<div class="card">
-<h2>Funcionamiento local</h2>
-<p>Los proyectos y versiones se guardan en IndexedDB del navegador.</p>
-<p>El editor limita cada archivo a un millón de caracteres. La capacidad real depende de la memoria y cuota de almacenamiento del dispositivo.</p>
-<p>La IA generativa, OCR avanzado, compilación APK y conexión a bases de datos reales requieren herramientas externas.</p>
-<p>El auditor es estático y no sustituye una auditoría profesional.</p>
-</div>
-</section>
-
-</main>
-</div>
-
-<footer>BRIDGE CONTROL CENTER OFFLINE PRO · PREMIUM ANDROID TOOLKIT</footer>
+<div class="toast" id="toast"></div>
 
 <script>
-"use strict";
-
-/* NAVEGACIÓN */
-function go(page){
- const target=document.getElementById(page);
- if(!target||!target.classList.contains("page")){
-  console.error("Pestaña no encontrada:",page);
-  return;
- }
- document.querySelectorAll("main .page").forEach(s=>s.classList.remove("active"));
- document.querySelectorAll("#nav button[data-page]").forEach(b=>{
-  b.classList.toggle("active",b.dataset.page===page);
- });
- target.classList.add("active");
- if(page==="projects")listProjects();
- if(page==="apk")updateManifest();
- window.scrollTo(0,0);
-}
-$("nav").addEventListener("click",function(event){
- const button=event.target.closest("button[data-page]");
- if(!button)return;
- event.preventDefault();
- go(button.dataset.page);
-});
-
-/* UTILIDADES */
+/* ============ CONFIG ============ */
+const LANG_NAMES={es:"Español",ru:"Русский",en:"English"};
+const LANG_CODES={es:"es-ES",ru:"ru-RU",en:"en-US"};
 const $=id=>document.getElementById(id);
-let db=null,currentProject=null,importedIcon=null,chunks=[];
 
-function downloadBlob(blob,name){
- const url=URL.createObjectURL(blob);
- const a=document.createElement("a");
- a.href=url;a.download=name;
- document.body.appendChild(a);a.click();a.remove();
- setTimeout(()=>URL.revokeObjectURL(url),2000);
-}
-function req(request){
- return new Promise((resolve,reject)=>{
-  request.onsuccess=()=>resolve(request.result);
-  request.onerror=()=>reject(request.error);
- });
-}
+/* ============ PACKS OFFLINE ============
+   Cada entrada: frase/palabra en cualquiera de los 3 idiomas + pronunciación rusa transliterada + significados */
+const PACK_DATA=[
+/* Saludos y cortesía */
+{es:"hola",ru:"привет",en:"hello",pron:"privét",meanings:["saludo informal entre conocidos"]},
+{es:"buenos días",ru:"доброе утро",en:"good morning",pron:"dóbraye útra"},
+{es:"buenas tardes",ru:"добрый день",en:"good afternoon",pron:"dóbryy den'"},
+{es:"buenas noches",ru:"добрый вечер",en:"good evening",pron:"dóbryy vécher"},
+{es:"adiós",ru:"до свидания",en:"goodbye",pron:"da svidániya"},
+{es:"hasta luego",ru:"до встречи",en:"see you later",pron:"da vstréchi"},
+{es:"por favor",ru:"пожалуйста",en:"please",pron:"pazhálusta"},
+{es:"gracias",ru:"спасибо",en:"thank you",pron:"spasíba",meanings:["agradecimiento"]},
+{es:"de nada",ru:"пожалуйста",en:"you're welcome",pron:"pazhálusta"},
+{es:"disculpe",ru:"извините",en:"excuse me",pron:"izviníte"},
+{es:"perdón",ru:"простите",en:"sorry",pron:"prastíte"},
+{es:"sí",ru:"да",en:"yes",pron:"da"},
+{es:"no",ru:"нет",en:"no",pron:"nyet"},
+{es:"bueno",ru:"хорошо",en:"good / okay",pron:"jarashó",meanings:["algo de buena calidad","expresión de acuerdo"]},
+{es:"malo",ru:"плохо",en:"bad",pron:"plója"},
+/* Presentaciones */
+{es:"me llamo",ru:"меня зовут",en:"my name is",pron:"minyá zavút"},
+{es:"¿cómo te llamas?",ru:"как тебя зовут?",en:"what is your name?",pron:"kak tibyá zavút"},
+{es:"¿cómo estás?",ru:"как дела?",en:"how are you?",pron:"kak delá"},
+{es:"bien, gracias",ru:"хорошо, спасибо",en:"fine, thanks",pron:"jarashó, spasíba"},
+{es:"mucho gusto",ru:"очень приятно",en:"nice to meet you",pron:"óchin' priyátna"},
+{es:"soy de cuba",ru:"я из кубы",en:"I am from Cuba",pron:"ya iz kuby"},
+{es:"no entiendo",ru:"я не понимаю",en:"I don't understand",pron:"ya nyé panimáyu"},
+{es:"¿hablas español?",ru:"ты говоришь по-испански?",en:"do you speak Spanish?",pron:"ty gavarísh pa-ispanski"},
+{es:"¿hablas ruso?",ru:"ты говоришь по-русски?",en:"do you speak Russian?",pron:"ty gavarísh pa-rúski"},
+{es:"¿hablas inglés?",ru:"ты говоришь по-английски?",en:"do you speak English?",pron:"ty gavarísh pa-aglíyski"},
+{es:"habla más despacio",ru:"говорите медленнее",en:"speak more slowly",pron:"gavaríte médlinneye"},
+{es:"repita, por favor",ru:"повторите, пожалуйста",en:"repeat, please",pron:"pavtaríte, pazhálusta"},
+{es:"¿puedes ayudarme?",ru:"можешь мне помочь?",en:"can you help me?",pron:"mózhesh mné pamóch'"},
+/* Básicos de viaje */
+{es:"¿cuánto cuesta?",ru:"сколько стоит?",en:"how much does it cost?",pron:"skólka stóit"},
+{es:"¿dónde está el baño?",ru:"где туалет?",en:"where is the toilet?",pron:"gdye tualét"},
+{es:"¿dónde está?",ru:"где находится?",en:"where is it?",pron:"gdye nakhóditsa"},
+{es:"izquierda",ru:"налево",en:"left",pron:"naléva",meanings:["dirección hacia el lado izquierdo"]},
+{es:"derecha",ru:"направо",en:"right",pron:"napráva",meanings:["dirección hacia el lado derecho"]},
+{es:"recto",ru:"прямо",en:"straight ahead",pron:"pryáma"},
+{es:"cerca",ru:"близко",en:"near",pron:"blízka"},
+{es:"lejos",ru:"далеко",en:"far",pron:"dalikó"},
+{es:"aquí",ru:"здесь",en:"here",pron:"zdyés'"},
+{es:"allí",ru:"там",en:"there",pron:"tam"},
+{es:"ahora",ru:"сейчас",en:"now",pron:"sichás"},
+{es:"hoy",ru:"сегодня",en:"today",pron:"sivódnya"},
+{es:"mañana",ru:"завтра",en:"tomorrow",pron:"závtra",meanings:["el día siguiente","primera parte del día"]},
+{es:"ayer",ru:"вчера",en:"yesterday",pron:"vchirá"},
+{es:"¿qué hora es?",ru:"который час?",en:"what time is it?",pron:"kátoryy chás"},
+{es:"tengo hambre",ru:"я голоден",en:"I am hungry",pron:"ya góladin"},
+{es:"tengo sed",ru:"я хочу пить",en:"I am thirsty",pron:"ya kachú pit'"},
+{es:"agua",ru:"вода",en:"water",pron:"vadá",meanings:["líquido potable"]},
+{es:"comida",ru:"еда",en:"food",pron:"yedá"},
+{es:"la cuenta",ru:"счёт",en:"the bill",pron:"schyot"},
+{es:"taxi",ru:"такси",en:"taxi",pron:"taksí"},
+{es:"aeropuerto",ru:"аэропорт",en:"airport",pron:"aerapárt"},
+{es:"estación",ru:"вокзал",en:"station",pron:"vagzál"},
+{es:"billete",ru:"билет",en:"ticket",pron:"bilét",meanings:["documento de viaje","boleto"]},
+{es:"hotel",ru:"отель",en:"hotel",pron:"atél'"},
+{es:"hospital",ru:"больница",en:"hospital",pron:"bal'nítsa"},
+{es:"policía",ru:"полиция",en:"police",pron:"palítsiya"},
+{es:"pasaporte",ru:"паспорт",en:"passport",pron:"páspart"},
+{es:"dinero",ru:"деньги",en:"money",pron:"dén'gi"},
+{es:"teléfono",ru:"телефон",en:"phone",pron:"tilifón"},
+/* Números */
+{es:"uno",ru:"один",en:"one",pron:"adín"},
+{es:"dos",ru:"два",en:"two",pron:"dvá"},
+{es:"tres",ru:"три",en:"three",pron:"tri"},
+{es:"cuatro",ru:"четыре",en:"four",pron:"chitýri"},
+{es:"cinco",ru:"пять",en:"five",pron:"pyát'"},
+{es:"seis",ru:"шесть",en:"six",pron:"shest'"},
+{es:"siete",ru:"семь",en:"seven",pron:"syem'"},
+{es:"ocho",ru:"восемь",en:"eight",pron:"vós'im"},
+{es:"nueve",ru:"девять",en:"nine",pron:"dyévit'"},
+{es:"diez",ru:"десять",en:"ten",pron:"dyésit'"},
+{es:"cero",ru:"ноль",en:"zero",pron:"nol'"},
+{es:"cien",ru:"сто",en:"hundred",pron:"sto"},
+{es:"mil",ru:"тысяча",en:"thousand",pron:"týsyacha"},
+/* Palabras de negocios (tu actividad) */
+{es:"cliente",ru:"клиент",en:"client",pron:"kliyént",meanings:["persona que compra o contrata un servicio"]},
+{es:"viaje",ru:"поездка",en:"trip",pron:"payóstka",meanings:["traslado de un lugar a otro"]},
+{es:"pasajero",ru:"пассажир",en:"passenger",pron:"pasazhír"},
+{es:"paquete",ru:"посылка",en:"package",pron:"pasýlka",meanings:["objeto enviado o entregado"]},
+{es:"entrega",ru:"доставка",en:"delivery",pron:"dastávka",meanings:["acto de llevar algo a su destino"]},
+{es:"precio",ru:"цена",en:"price",pron:"tsená",meanings:["valor monetario de algo"]},
+{es:"pago",ru:"оплата",en:"payment",pron:"apláta"},
+{es:"trabajo",ru:"работа",en:"work / job",pron:"rabóta",meanings:["actividad laboral","tarea por hacer"]},
+{es:"mañana temprano",ru:"завтра рано утром",en:"tomorrow early morning",pron:"závtra rána útram"},
+{es:"¿a qué hora?",ru:"во сколько?",en:"at what time?",pron:"va skól'ka"},
+{es:"estoy en camino",ru:"я в пути",en:"I am on my way",pron:"ya f putí"},
+{es:"llegué",ru:"я приехал",en:"I have arrived",pron:"ya priyékal"},
+{es:"espera aquí",ru:"жди здесь",en:"wait here",pron:"zhdi zdyes'"},
+{es:"dirección",ru:"адрес",en:"address",pron:"ádris"},
+{es:"puerta",ru:"дверь",en:"door",pron:"dvyer'"},
+{es:"llave",ru:"ключ",en:"key",pron:"klyuch"},
+/* Emociones y social */
+{es:"te quiero",ru:"я люблю тебя",en:"I love you",pron:"ya lyublyú tibyá"},
+{es:"te extraño",ru:"я скучаю по тебе",en:"I miss you",pron:"ya skucháyu pa tibyé"},
+{es:"feliz",ru:"счастливый",en:"happy",pron:"shchlíviyy",meanings:["que siente alegría"]},
+{es:"triste",ru:"грустный",en:"sad",pron:"grúsnyy"},
+{es:"amigo",ru:"друг",en:"friend",pron:"drúk"},
+{es:"familia",ru:"семья",en:"family",pron:"sim'yá"},
+{es:"qué bonito",ru:"как красиво",en:"how beautiful",pron:"kak krasíva"},
+{es:"feliz cumpleaños",ru:"с днём рождения",en:"happy birthday",pron:"s dnyóm razhdéniya"},
+{es:"feliz año nuevo",ru:"с новым годом",en:"happy new year",pron:"s nóvym gódam"},
+{es:"buen provecho",ru:"приятного аппетита",en:"enjoy your meal",pron:"priyátnava apitíta"},
+{es:"buenas noches (al dormir)",ru:"спокойной ночи",en:"good night",pron:"spakóynay nóchi"},
+{es:"cuidate",ru:"береги себя",en:"take care",pron:"birigí sibyá"},
+{es:"te ayudo",ru:"я помогу тебе",en:"I will help you",pron:"ya pamagú tibyé"},
+{es:"lo siento",ru:"мне жаль",en:"I'm sorry",pron:"mnye zhál'"},
+{es:"no pasa nada",ru:"ничего страшного",en:"it's okay / no problem",pron:"nichivó stráshnava"},
+{es:"de acuerdo",ru:"договорились",en:"agreed / deal",pron:"dagavarílis'"},
+{es:"espera un momento",ru:"подожди минуту",en:"wait a moment",pron:"padazhdí mínutu"},
+{es:"ya voy",ru:"уже иду",en:"I'm coming",pron:"uzhé idú"},
+{es:"llámame",ru:"позвони мне",en:"call me",pron:"pazvaní mnye"},
+{es:"escríbeme",ru:"напиши мне",en:"write to me",pron:"napishí mnye"},
+{es:"¿dónde estás?",ru:"где ты?",en:"where are you?",pron:"gdye ty"},
+{es:"estoy aquí",ru:"я здесь",en:"I am here",pron:"ya zdyes'"},
+{es:"quédate conmigo",ru:"останься со мной",en:"stay with me",pron:"astánsya sa mnoy"},
+{es:"vamos",ru:"пойдём",en:"let's go",pron:"paydyóm"},
+{es:"parada",ru:"остановка",en:"stop (bus stop)",pron:"astanówka",meanings:["lugar donde se detiene el transporte"]},
+{es:"peligro",ru:"опасность",en:"danger",pron:"ópasnast'"},
+{es:"ayuda",ru:"помощь",en:"help",pron:"pómach'",meanings:["asistencia o socorro"]},
+{es:"fuego",ru:"огонь",en:"fire",pron:"agón'"},
+{es:"emergencia",ru:"экстренный случай",en:"emergency",pron:"ekstrénnyy slúchay"},
+{es:"médico",ru:"врач",en:"doctor",pron:"vrach"},
+{es:"farmacia",ru:"аптека",en:"pharmacy",pron:"aptéka"},
+{es:"dolor",ru:"боль",en:"pain",pron:"bol'",meanings:["sensación física desagradable"]},
+{es:"estoy enfermo",ru:"я болен",en:"I am sick",pron:"ya bólin"},
+{es:"frío",ru:"холодно",en:"cold",pron:"jóladna"},
+{es:"calor",ru:"жарко",en:"hot",pron:"zhárka"},
+{es:"lluvia",ru:"дождь",en:"rain",pron:"dosht'"},
+{es:"sol",ru:"солнце",en:"sun",pron:"sóntsa"},
+{es:"playa",ru:"пляж",en:"beach",pron:"plyash"},
+{es:"calle",ru:"улица",en:"street",pron:"úlitsa"},
+{es:"mercado",ru:"рынок",en:"market",pron:"rýnak"},
+{es:"tienda",ru:"магазин",en:"shop",pron:"magazín"},
+{es:"pan",ru:"хлеб",en:"bread",pron:"khlip"},
+{es:"leche",ru:"молоко",en:"milk",pron:"malakó"},
+{es:"café",ru:"кофе",en:"coffee",pron:"kófi"},
+{es:"té",ru:"чай",en:"tea",pron:"chay"},
+{es:"cerveza",ru:"пиво",en:"beer",pron:"píva"},
+{es:"vino",ru:"вино",en:"wine",pron:"vinó"},
+{es:"frutas",ru:"фрукты",en:"fruits",pron:"frúkty"},
+{es:"pollo",ru:"курица",en:"chicken",pron:"kúritsa"},
+{es:"carne",ru:"мясо",en:"meat",pron:"myása"},
+{es:"pescado",ru:"рыба",en:"fish",pron:"rýba"},
+{es:"arroz",ru:"рис",en:"rice",pron:"ris"},
+{es:"queso",ru:"сыр",en:"cheese",pron:"syr"},
+{es:"azúcar",ru:"сахар",en:"sugar",pron:"sákar"},
+{es:"sal",ru:"соль",en:"salt",pron:"sol'"},
+{es:"abierto",ru:"открыто",en:"open",pron:"atkrýta"},
+{es:"cerrado",ru:"закрыто",en:"closed",pron:"zakrýta"},
+{es:"gratis",ru:"бесплатно",en:"free (no cost)",pron:"bisplátna"},
+{es:"grande",ru:"большой",en:"big",pron:"bal'shóy"},
+{es:"pequeño",ru:"маленький",en:"small",pron:"málinkiy"},
+{es:"rápido",ru:"быстро",en:"fast",pron:"býstra"},
+{es:"lento",ru:"медленно",en:"slow",pron:"myédlinna"},
+{es:"caro",ru:"дорого",en:"expensive",pron:"dóraga"},
+{es:"barato",ru:"дешево",en:"cheap",pron:"dyésheva"},
+{es:"nuevo",ru:"новый",en:"new",pron:"nóvy"},
+{es:"viejo",ru:"старый",en:"old",pron:"stáryy"},
+{es:"bonito",ru:"красивый",en:"beautiful",pron:"rasíviyy"},
+{es:"importante",ru:"важно",en:"important",pron:"vázhlätta"},
+{es:"posible",ru:"возможно",en:"possible / maybe",pron:"vazmózhna"},
+{es:"imposible",ru:"невозможно",en:"impossible",pron:"nivazmózhna"},
+{es:"claro",ru:"конечно",en:"of course",pron:"kanéchna"},
+{es:"tal vez",ru:"может быть",en:"maybe",pron:"mózhit byt'"},
+{es:"nunca",ru:"никогда",en:"never",pron:"nikagdá"},
+{es:"siempre",ru:"всегда",en:"always",pron:"fsigdá"},
+{es:"mucho",ru:"много",en:"a lot",pron:"mnóga"},
+{es:"poco",ru:"мало",en:"a little",pron:"mála"},
+{es:"todo",ru:"всё",en:"everything",pron:"fsyó"},
+{es:"nada",ru:"ничего",en:"nothing",pron:"nichivó"},
+{es:"quién",ru:"кто",en:"who",pron:"kto"},
+{es:"qué",ru:"что",en:"what",pron:"shto"},
+{es:"cuándo",ru:"когда",en:"when",pron:"kagdá"},
+{es:"por qué",ru:"почему",en:"why",pron:"pachimú"},
+{es:"cómo",ru:"как",en:"how",pron:"kak"},
+{es:"gato",ru:"кот",en:"cat",pron:"kot"},
+{es:"perro",ru:"собака",en:"dog",pron:"sabáka"},
+{es:"casa",ru:"дом",en:"house / home",pron:"dom"},
+{es:"coche",ru:"машина",en:"car",pron:"mashína"},
+{es:"avión",ru:"самолёт",en:"airplane",pron:"samalyót"},
+{es:"barco",ru:"корабль",en:"ship",pron:"krábl'"},
+{es:"camino",ru:"дорога",en:"road",pron:"dóróga",meanings:["vía por donde se transita"]},
+{es:"puente",ru:"мост",en:"bridge",pron:"most",meanings:["estructura que une dos orillas"]},
+{es:"ciudad",ru:"город",en:"city",pron:"górad"},
+{es:"país",ru:"страна",en:"country",pron:"straná"},
+{es:"idioma",ru:"язык",en:"language",pron:"yazýk",meanings:["sistema de comunicación verbal"]},
+{es:"palabra",ru:"слово",en:"word",pron:"slóva"},
+{es:"libro",ru:"книга",en:"book",pron:"kníga"},
+{es:"música",ru:"музыка",en:"music",pron:"múzyka"},
+{es:"foto",ru:"фото",en:"photo",pron:"fóta"},
+{es:"regalo",ru:"подарок",en:"gift",pron:"padárák"},
+{es:"feliz navidad",ru:"с рождеством",en:"merry christmas",pron:"s razhdistvóm"},
+{es:"te deseo suerte",ru:"желаю тебе удачи",en:"I wish you luck",pron:"zhiláyu tibyé udáchi"},
+{es:"éxitos y bendiciones",ru:"успехов и благословений",en:"success and blessings",pron:"uspékhav i blaslavéniy"},
+{es:"buenos días, mi amor",ru:"доброе утро, любимый",en:"good morning, my love",pron:"dóbraye útra, lyubímyy"},
+{es:"buenas noches, mi amor",ru:"спокойной ночи, любимый",en:"good night, my love",pron:"spakóynay nóchi, lyubímyy"}
+];
 
-/* INDEXEDDB */
-function openDB(){
- return new Promise((resolve,reject)=>{
-  const request=indexedDB.open("BridgeControlCenterDB",1);
-  request.onupgradeneeded=()=>{
-   const d=request.result;
-   if(!d.objectStoreNames.contains("projects"))d.createObjectStore("projects",{keyPath:"id"});
-   if(!d.objectStoreNames.contains("versions"))d.createObjectStore("versions",{keyPath:"id",autoIncrement:true});
-  };
-  request.onsuccess=()=>resolve(request.result);
-  request.onerror=()=>reject(request.error);
- });
-}
-function store(name,mode="readonly"){
- return db.transaction(name,mode).objectStore(name);
-}
-async function saveProject(){
- if(!db)return alert("Almacenamiento no disponible.");
- const name=$("projectName").value.trim()||$("htmlName").value||"Proyecto";
- const project={
-  id:currentProject||crypto.randomUUID(),
-  name,filename:$("htmlName").value,
-  code:$("htmlCode").value,updated:Date.now()
- };
- await req(store("projects","readwrite").put(project));
- currentProject=project.id;
- $("dbStatus").textContent="Proyecto guardado";
- listProjects();
-}
-async function listProjects(){
- if(!db)return;
- const all=await req(store("projects").getAll());
- $("projectList").innerHTML="";
- all.sort((a,b)=>b.updated-a.updated).forEach(project=>{
-  const div=document.createElement("div");div.className="row";
-  const name=document.createElement("span");name.textContent=project.name;
-  const open=document.createElement("button");open.textContent="Abrir";
-  open.onclick=()=>{
-   currentProject=project.id;
-   $("projectName").value=project.name;
-   $("htmlName").value=project.filename;
-   $("htmlCode").value=project.code;
-   countChars();go("editor");
-  };
-  const remove=document.createElement("button");
-  remove.className="danger";remove.textContent="Eliminar";
-  remove.onclick=async()=>{
-   if(confirm("¿Eliminar este proyecto?")){
-    await req(store("projects","readwrite").delete(project.id));
-    listProjects();
-   }
-  };
-  div.append(name,open,remove);$("projectList").append(div);
- });
-}
-
-/* EDITOR */
-function countChars(){
- $("charCount").textContent=$("htmlCode").value.length.toLocaleString()+" / 1.000.000";
-}
-$("htmlCode").addEventListener("input",countChars);
-async function saveCurrent(){await saveProject();}
-async function saveVersion(){
- if(!db)return;
- await req(store("versions","readwrite").add({
-  project:currentProject||"sin-proyecto",
-  filename:$("htmlName").value,code:$("htmlCode").value,created:Date.now()
- }));
- $("versions").textContent="Versión guardada correctamente.";
-}
-function previewHtml(){$("htmlPreview").srcdoc=$("htmlCode").value;}
-function downloadHtml(){
- downloadBlob(
-  new Blob([$ ("htmlCode").value],{type:"text/html;charset=utf-8"}),
-  $("htmlName").value||"index.html"
- );
-}
-function openHtmlFile(){
- const input=document.createElement("input");
- input.type="file";input.accept=".html,.htm,.txt";
- input.onchange=async()=>{
-  const file=input.files[0];if(!file)return;
-  if(file.size>15000000)return alert("Archivo demasiado grande.");
-  $("htmlCode").value=await file.text();
-  $("htmlName").value=file.name;countChars();
- };
- input.click();
-}
-
-/* ICON STUDIO PREMIUM */
-function lighten(hex,amount){
- const n=parseInt(hex.slice(1),16);
- const r=Math.min(255,(n>>16)+amount);
- const g=Math.min(255,((n>>8)&255)+amount);
- const b=Math.min(255,(n&255)+amount);
- return `rgb(${r},${g},${b})`;
-}
-function star(ctx,x,y,outer,inner){
- ctx.beginPath();
- for(let k=0;k<10;k++){
-  const angle=-Math.PI/2+k*Math.PI/5;
-  const radius=k%2?inner:outer;
-  const px=x+Math.cos(angle)*radius,py=y+Math.sin(angle)*radius;
-  if(k===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);
- }
- ctx.closePath();ctx.fill();
-}
-function premiumGradient(ctx,x1,y1,x2,y2,stops){
- const g=ctx.createLinearGradient(x1,y1,x2,y2);
- stops.forEach(s=>g.addColorStop(s[0],s[1]));
- return g;
-}
-
-/* Motor gráfico Premium */
-function premiumBridgeArtwork(ctx,size,transparent=false,round=false){
- const bg=$("bgColor").value;
- const gold=$("goldColor").value;
- const light=$("gold2Color").value;
- const symbol=$("symbol").value;
- const letters=$("iconLetters").value;
-
- ctx.clearRect(0,0,size,size);
-
- if(!transparent){
-  ctx.fillStyle=premiumGradient(ctx,0,0,size,size,[
-   [0,lighten(bg,24)],[.42,bg],[1,"#020711"]
-  ]);
-  if(round){
-   ctx.beginPath();ctx.arc(size/2,size/2,size/2,0,Math.PI*2);ctx.fill();
-  }else ctx.fillRect(0,0,size,size);
-
-  const glow=ctx.createRadialGradient(size*.5,size*.4,size*.02,size*.5,size*.48,size*.65);
-  glow.addColorStop(0,"#e7bd6333");glow.addColorStop(1,"#e7bd6300");
-  ctx.fillStyle=glow;ctx.fillRect(0,0,size,size);
- }
-
- ctx.save();
- if(round){
-  ctx.beginPath();ctx.arc(size/2,size/2,size*.49,0,Math.PI*2);ctx.clip();
- }
- ctx.translate(size/2,size/2);
- ctx.scale(size/512,size/512);
-
- const metallic=premiumGradient(ctx,0,-200,0,210,[
-  [0,light],[.22,"#f7d98b"],[.48,gold],[.72,"#9d6928"],[1,light]
- ]);
- ctx.lineCap="round";ctx.lineJoin="round";
-
- if(!transparent){
-  ctx.shadowBlur=0;ctx.strokeStyle="#d7ae5e";ctx.lineWidth=5;
-  ctx.strokeRect(-232,-232,464,464);
-  ctx.strokeStyle="#fff0bd55";ctx.lineWidth=1.5;
-  ctx.strokeRect(-220,-220,440,440);
- }
-
- ctx.strokeStyle=metallic;ctx.fillStyle=metallic;
- ctx.lineWidth=15;ctx.shadowColor=gold;ctx.shadowBlur=transparent?0:12;
-
- if(symbol==="monogram"){
-  ctx.font="bold 300px Georgia";ctx.textAlign="center";
-  ctx.textBaseline="middle";ctx.fillText("B",0,10);
- }else if(symbol==="crown"){
-  ctx.beginPath();
-  ctx.moveTo(-170,80);ctx.lineTo(-145,-105);ctx.lineTo(-45,-15);
-  ctx.lineTo(0,-150);ctx.lineTo(48,-15);ctx.lineTo(145,-105);
-  ctx.lineTo(170,80);ctx.closePath();ctx.stroke();
-  ctx.beginPath();ctx.moveTo(-165,110);ctx.lineTo(165,110);ctx.stroke();
- }else{
-  if(!transparent){
-   ctx.shadowBlur=20;ctx.strokeStyle="#e7bd6344";ctx.lineWidth=30;
-   ctx.beginPath();ctx.moveTo(-190,100);
-   ctx.bezierCurveTo(-150,-155,150,-155,190,100);ctx.stroke();
-  }
-  ctx.shadowColor=gold;ctx.shadowBlur=transparent?0:12;
-  ctx.strokeStyle=metallic;ctx.lineWidth=19;
-  ctx.beginPath();ctx.moveTo(-190,100);
-  ctx.bezierCurveTo(-145,-155,145,-155,190,100);ctx.stroke();
-
-  ctx.lineWidth=11;
-  [-145,-80,0,80,145].forEach((x,i)=>{
-   const y=70-Math.sin(i/4*Math.PI)*185;
-   ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x,112);ctx.stroke();
+/* Índice por idioma → lista de formas */
+function buildIndex(){
+ const idx={es:new Map(),ru:new Map(),en:new Map()};
+ PACK_DATA.forEach((e,i)=>{
+  ["es","ru","en"].forEach(l=>{
+   const key=String(e[l]||"").toLowerCase().trim();
+   if(key)idx[l].set(key,i);
   });
-
-  ctx.lineWidth=20;ctx.beginPath();
-  ctx.moveTo(-155,-15);ctx.lineTo(-155,130);
-  ctx.moveTo(155,-15);ctx.lineTo(155,130);ctx.stroke();
-
-  ctx.shadowBlur=transparent?0:10;ctx.fillStyle=metallic;
-  ctx.beginPath();ctx.moveTo(-205,112);ctx.lineTo(205,112);
-  ctx.lineTo(185,157);ctx.lineTo(-185,157);ctx.closePath();ctx.fill();
-
-  ctx.strokeStyle=light;ctx.lineWidth=4;
-  ctx.beginPath();ctx.moveTo(-180,175);ctx.lineTo(180,175);ctx.stroke();
-
-  if(symbol==="starbridge"){
-   ctx.shadowBlur=0;ctx.fillStyle=light;star(ctx,0,-205,28,12);
-  }
- }
-
- if(symbol==="bridge"||symbol==="starbridge"){
-  ctx.shadowBlur=transparent?0:8;ctx.fillStyle=metallic;
-  star(ctx,0,-205,25,11);
- }
-
- if(!transparent){
-  ctx.shadowBlur=0;ctx.fillStyle=light;
-  ctx.font="bold 43px Georgia";ctx.textAlign="center";ctx.textBaseline="middle";
-  ctx.fillText("BRIDGE",0,225);
-  ctx.strokeStyle=gold;ctx.lineWidth=2;
-  ctx.beginPath();ctx.moveTo(-105,253);ctx.lineTo(105,253);ctx.stroke();
- }
-
- if(letters&&!transparent){
-  ctx.shadowBlur=0;ctx.fillStyle=light;
-  ctx.font="bold 25px Arial";ctx.textAlign="center";
-  ctx.fillText(letters,0,190);
- }
- ctx.restore();
-}
-function drawBridge(ctx,size,transparent=false){
- premiumBridgeArtwork(ctx,size,transparent,false);
-}
-function drawAdaptiveForeground(ctx,size){
- premiumBridgeArtwork(ctx,size,true,false);
-}
-function drawAllIcons(){
- drawBridge($("iconCanvas").getContext("2d"),1024);
- drawBridge($("adaptivePreview").getContext("2d"),220);
- premiumBridgeArtwork($("roundPreview").getContext("2d"),220,false,true);
- premiumBridgeArtwork($("miniLogo").getContext("2d"),256,false,true);
- drawBridge($("homeIcon").getContext("2d"),512);
- $("iconStatus").textContent="BRIDGE PREMIUM actualizado. Diseño preparado para exportar.";
-}
-function resetIcon(){
- $("symbol").value="bridge";$("bgColor").value="#081326";
- $("goldColor").value="#e7bd63";$("gold2Color").value="#fff0bd";
- $("iconLetters").value="";importedIcon=null;$("iconUpload").value="";
- drawAllIcons();
-}
-["symbol","bgColor","goldColor","gold2Color","iconLetters"].forEach(id=>{
- $(id).addEventListener("input",drawAllIcons);
-});
-$("iconUpload").addEventListener("change",event=>{
- const file=event.target.files[0];if(!file)return;
- const url=URL.createObjectURL(file),image=new Image();
- image.onload=()=>{
-  importedIcon=image;
-  const canvas=$("iconCanvas"),ctx=canvas.getContext("2d");
-  ctx.clearRect(0,0,1024,1024);ctx.drawImage(image,0,0,1024,1024);
-  $("iconStatus").textContent="Imagen importada para el icono principal. El primer plano adaptativo conserva el diseño BRIDGE.";
-  URL.revokeObjectURL(url);
- };
- image.onerror=()=>{URL.revokeObjectURL(url);alert("No se pudo abrir la imagen.");};
- image.src=url;
-});
-function getMainCanvas(){
- if(!importedIcon)return $("iconCanvas");
- const canvas=document.createElement("canvas");
- canvas.width=1024;canvas.height=1024;
- canvas.getContext("2d").drawImage(importedIcon,0,0,1024,1024);
- return canvas;
-}
-function downloadMainIcon(){
- getMainCanvas().toBlob(blob=>downloadBlob(blob,"ic_launcher_1024.png"),"image/png");
-}
-function downloadSvg(){
- const bg=$("bgColor").value,gold=$("goldColor").value,light=$("gold2Color").value;
- const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
- <defs>
- <linearGradient id="b" x2="1" y2="1"><stop stop-color="${lighten(bg,24)}"/><stop offset="1" stop-color="${bg}"/></linearGradient>
- <linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${light}"/><stop offset=".5" stop-color="${gold}"/><stop offset="1" stop-color="#9d6928"/></linearGradient>
- </defs>
- <rect width="512" height="512" rx="80" fill="url(#b)"/>
- <rect x="18" y="18" width="476" height="476" rx="65" fill="none" stroke="${gold}" stroke-width="4"/>
- <g fill="none" stroke="url(#g)" stroke-width="15" stroke-linecap="round">
- <path d="M66 340H446 M92 310C135 65 377 65 420 310 M120 285V340 M190 190V340 M256 150V340 M322 190V340 M392 285V340"/>
- </g>
- <path d="M150 340H362L350 370H162Z" fill="url(#g)"/>
- <path d="M256 70L267 98L296 100L274 119L280 148L256 132L232 148L238 119L216 100L245 98Z" fill="url(#g)"/>
- <text x="256" y="445" text-anchor="middle" fill="${light}" font-family="Georgia" font-size="40" font-weight="bold">BRIDGE</text>
- </svg>`;
- downloadBlob(new Blob([svg],{type:"image/svg+xml"}),"bridge-control-center-premium.svg");
-}
-function makeCanvas(size,draw){
- const canvas=document.createElement("canvas");
- canvas.width=size;canvas.height=size;
- draw(canvas.getContext("2d"),size);
- return canvas;
-}
-function canvasBlob(canvas){
- return new Promise((resolve,reject)=>{
-  canvas.toBlob(blob=>blob?resolve(blob):reject(new Error("No se pudo crear PNG")),"image/png");
  });
+ return idx;
 }
+const PACK_INDEX=buildIndex();
+const PACK_SIZE=PACK_DATA.length;
 
-/* GENERADOR ZIP */
-function crc32(data){
- let c=~0;
- for(const byte of data){
-  c^=byte;
-  for(let k=0;k<8;k++)c=(c>>>1)^((c&1)?0xedb88320:0);
- }
- return (~c)>>>0;
+/* ============ ESTADO ============ */
+let downloaded=new Set(JSON.parse(localStorage.getItem("ybh_packs")||'["es","ru","en"]'));
+let history=JSON.parse(localStorage.getItem("ybh_history")||"[]");
+let lastTranslation=null;
+let recog=null, micOn=false, micPaused=false;
+let currentVoice=null;
+
+/* ============ UI BASE ============ */
+function showToast(m){const t=$("toast");t.textContent=m;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2600)}
+function toggleTheme(){
+ const l=document.body.dataset.theme==="light"?"dark":"light";
+ document.body.dataset.theme=l;localStorage.setItem("ybh_theme",l);
+ $("themeBtn").innerHTML=l==="light"
+  ?'<svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M19.1 4.9l-1.8 1.8M6.7 17.3l-1.8 1.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'
+  :'<svg class="icon" viewBox="0 0 24 24"><path d="M20 14A8.5 8.5 0 0 1 10 4a8.5 8.5 0 1 0 10 10z" fill="currentColor"/></svg>';
 }
-function u16(n){return[n&255,(n>>>8)&255]}
-function u32(n){return[n&255,(n>>>8)&255,(n>>>16)&255,(n>>>24)&255]}
-async function zipStore(files){
- const locals=[],centrals=[];let offset=0;
- for(const file of files){
-  const name=new TextEncoder().encode(file.name);
-  const data=typeof file.data==="string"?new TextEncoder().encode(file.data):new Uint8Array(file.data);
-  const crc=crc32(data);
-  const local=new Uint8Array([
-   ...u32(0x04034b50),...u16(20),...u16(0),...u16(0),
-   ...u16(0),...u16(0),...u32(crc),...u32(data.length),
-   ...u32(data.length),...u16(name.length),...u16(0),...name,...data
-  ]);
-  locals.push(local);
-  const central=new Uint8Array([
-   ...u32(0x02014b50),...u16(20),...u16(20),...u16(0),
-   ...u16(0),...u16(0),...u16(0),...u32(crc),
-   ...u32(data.length),...u32(data.length),...u16(name.length),
-   ...u16(0),...u16(0),...u16(0),...u16(0),...u32(0),...u32(offset),...name
-  ]);
-  centrals.push(central);offset+=local.length;
- }
- const centralSize=centrals.reduce((a,b)=>a+b.length,0);
- const end=new Uint8Array([
-  ...u32(0x06054b50),...u16(0),...u16(0),
-  ...u16(files.length),...u16(files.length),
-  ...u32(centralSize),...u32(offset),...u16(0)
- ]);
- return new Blob([...locals,...centrals,end],{type:"application/zip"});
-}
-async function exportAndroidZip(){
+toggleTheme();document.body.dataset.theme=localStorage.getItem("ybh_theme")||"dark";toggleTheme();if(localStorage.getItem("ybh_theme")==="dark")toggleTheme();
+
+/* ============ MANIFIESTO PARA APK ============ */
+(function(){
  try{
-  $("iconStatus").textContent="Generando archivos Android...";
-  const files=[],main=getMainCanvas();
-  const label=$("appLabel").value.trim()||"Bridge Control Center";
-  const sizes={mdpi:48,hdpi:72,xhdpi:96,xxhdpi:144,xxxhdpi:192};
+  const icon="data:image/svg+xml,"+encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='110' fill='#e8b84d'/><path d='M96 320c0-90 72-160 160-160s160 70 160 160' fill='none' stroke='#111' stroke-width='40' stroke-linecap='round'/><rect x='76' y='310' width='360' height='26' rx='13' fill='#111'/><rect x='150' y='250' width='212' height='18' rx='9' fill='#111'/></svg>");
+  const m={name:"Your Bridge Home",short_name:"BridgeHome",start_url:".",scope:".",display:"standalone",background_color:"#0f172a",theme_color:"#0f172a",description:"Traductor Your Bridge Home — Admin: Daynel",icons:[{src:icon,sizes:"any",type:"image/svg+xml",purpose:"any"}]};
+  $("appManifest").href="data:application/manifest+json,"+encodeURIComponent(JSON.stringify(m));
+ }catch(e){}
+})();
 
-  for(const [density,size] of Object.entries(sizes)){
-   const normal=makeCanvas(size,ctx=>ctx.drawImage(main,0,0,size,size));
-   const normalBlob=await canvasBlob(normal);
-   files.push({
-    name:`android-icons/res/mipmap-${density}/ic_launcher.png`,
-    data:new Uint8Array(await normalBlob.arrayBuffer())
-   });
+/* ============ TRANSLITERACIÓN RUSA ============ */
+const RU_MAP={"а":"a","б":"b","в":"v","г":"g","д":"d","е":"ye","ё":"yo","ж":"zh","з":"z","и":"i","й":"y","к":"k","л":"l","м":"m","н":"n","о":"o","п":"p","р":"r","с":"s","т":"t","у":"u","ф":"f","х":"kh","ц":"ts","ч":"ch","ш":"sh","щ":"shch","ъ":"","ы":"y","ь":"","э":"e","ю":"yu","я":"ya"};
+function translitRu(t){return String(t).toLowerCase().split("").map(c=>RU_MAP[c]!==undefined?RU_MAP[c]:c).join("")}
 
-   const round=makeCanvas(size,ctx=>{
-    ctx.save();ctx.beginPath();ctx.arc(size/2,size/2,size/2,0,Math.PI*2);
-    ctx.clip();ctx.drawImage(main,0,0,size,size);ctx.restore();
-   });
-   const roundBlob=await canvasBlob(round);
-   files.push({
-    name:`android-icons/res/mipmap-${density}/ic_launcher_round.png`,
-    data:new Uint8Array(await roundBlob.arrayBuffer())
-   });
+/* ============ TRADUCCIÓN ============ */
+function normalize(s){return String(s).toLowerCase().trim().replace(/[¿?¡!.,;:]/g,"").replace(/\s+/g," ")}
+
+async function translateText(){
+ const src=$("srcLang").value, dst=$("dstLang").value;
+ const raw=$("inputText").value.trim();
+ if(!raw){showToast("Escribe algo para traducir.");return}
+ if(src===dst){showToast("Elige idiomas distintos.");return}
+ $("resultBox").innerHTML='<span class="empty">Traduciendo…</span>';
+ $("meaningsBox").innerHTML="";
+
+ const out=await doTranslate(raw,src,dst);
+ renderResult(out,src,dst,raw);
+ saveHistory(raw,out.text,src,dst);
+}
+
+async function doTranslate(raw,src,dst){
+ const key=normalize(raw);
+
+ /* 1. Frase exacta en el pack */
+ const exact=PACK_INDEX[src].get(key);
+ if(exact!==undefined && PACK_DATA[exact][dst]){
+  return {text:PACK_DATA[exact][dst],pron:dst==="ru"?PACK_DATA[exact].pron||translitRu(PACK_DATA[exact][dst]):null,mode:"offline",entry:PACK_DATA[exact]};
+ }
+
+ /* 2. Palabra a palabra (si el pack está descargado para ambos) */
+ if(downloaded.has(src)&&downloaded.has(dst)){
+  const words=raw.split(/\s+/);
+  const outWords=[];let found=0;
+  for(const w of words){
+   const k=normalize(w);
+   const e=PACK_INDEX[src].get(k);
+   if(e!==undefined && PACK_DATA[e][dst]){outWords.push(PACK_DATA[e][dst].split(" / ")[0]);found++}
+   else outWords.push(w);
   }
-
-  const foreground=makeCanvas(432,ctx=>drawAdaptiveForeground(ctx,432));
-  const foregroundBlob=await canvasBlob(foreground);
-  files.push({
-   name:"android-icons/res/drawable/ic_launcher_foreground.png",
-   data:new Uint8Array(await foregroundBlob.arrayBuffer())
-  });
-
-  const background=$("bgColor").value;
-  files.push({
-   name:"android-icons/res/values/ic_launcher_background.xml",
-   data:`<?xml version="1.0" encoding="utf-8"?>
-<resources><color name="ic_launcher_background">${background}</color></resources>`
-  });
-
-  const adaptive=`<?xml version="1.0" encoding="utf-8"?>
-<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-<background android:drawable="@color/ic_launcher_background"/>
-<foreground android:drawable="@drawable/ic_launcher_foreground"/>
-</adaptive-icon>`;
-
-  files.push({name:"android-icons/res/mipmap-anydpi-v26/ic_launcher.xml",data:adaptive});
-  files.push({name:"android-icons/res/mipmap-anydpi-v26/ic_launcher_round.xml",data:adaptive});
-
-  const safeLabel=label.replace(/&/g,"&amp;").replace(/"/g,"&quot;");
-  files.push({
-   name:"android-icons/AndroidManifest-application-snippet.xml",
-   data:`<!-- Añade estos atributos a la etiqueta application existente -->
-android:label="${safeLabel}"
-android:icon="@mipmap/ic_launcher"
-android:roundIcon="@mipmap/ic_launcher_round"`
-  });
-  files.push({
-   name:"android-icons/INSTRUCCIONES.txt",
-   data:`BRIDGE CONTROL CENTER OFFLINE PRO - ANDROID ICON PACK
-
-1. Descomprime este ZIP.
-2. Copia el contenido de android-icons/res/ dentro de app/src/main/res/.
-3. En AndroidManifest.xml, dentro de <application>, usa:
-   android:icon="@mipmap/ic_launcher"
-   android:roundIcon="@mipmap/ic_launcher_round"
-   android:label="${label}"
-4. Conserva los demás atributos y etiquetas de tu manifiesto.
-5. Sube los cambios a GitHub.
-6. Ejecuta Actions > Build Android APK.
-7. Descarga e instala la APK.
-
-Adaptive icons requieren Android 8.0 o superior.
-Los PNG mipmap sirven como recursos de compatibilidad.
-Este ZIP contiene recursos Android, no una APK compilada.`
-  });
-
-  const zip=await zipStore(files);
-  downloadBlob(zip,"BRIDGE_CONTROL_CENTER_ANDROID_ICON_PACK.zip");
-  $("iconStatus").textContent=`ZIP generado: ${files.length} archivos. Copia res/ a app/src/main/res/.`;
- }catch(error){
-  $("iconStatus").textContent="Error al generar ZIP: "+error.message;
-  console.error(error);
+  if(found>0&&found===words.filter(w=>w.length>1).length||found>=Math.max(1,words.length-1)){
+   return {text:outWords.join(" "),pron:dst==="ru"?translitRu(outWords.join(" ")):null,mode:"offline",entry:null};
+  }
  }
-}
-function updateManifest(){
- if(!$("manifestSnippet"))return;
- const label=$("appLabel").value.replace(/&/g,"&amp;").replace(/"/g,"&quot;");
- $("manifestSnippet").textContent=
- `android:label="${label}"
-android:icon="@mipmap/ic_launcher"
-android:roundIcon="@mipmap/ic_launcher_round"`;
-}
-function copyManifest(){
- const text=$("manifestSnippet").textContent;
- if(navigator.clipboard&&navigator.clipboard.writeText){
-  navigator.clipboard.writeText(text).then(()=>alert("Fragmento copiado."))
-   .catch(()=>alert("Selecciona y copia el fragmento manualmente."));
- }else alert("Selecciona y copia el fragmento manualmente.");
-}
 
-/* AUDITOR */
-function auditCode(){
- const code=$("auditCode").value,issues=[];
- const tests=[
-  ["Uso de eval()",/\beval\s*\(/i],
-  ["Uso de document.write",/document\.write/i],
-  ["Uso de innerHTML",/\.innerHTML\s*=/i],
-  ["Script externo",/<script[^>]+src=/i],
-  ["Imagen sin atributo alt",/<img(?![^>]*\balt=)[^>]*>/i],
-  ["Posible clave o contraseña expuesta",/(api[_-]?key|secret|password)\s*[:=]\s*['"][^'"]{8,}/i]
- ];
- tests.forEach(([name,regex])=>{if(regex.test(code))issues.push("• "+name);});
- const opens=(code.match(/<([a-z][a-z0-9]*)\b(?![^>]*\/\s*>)[^>]*>/gi)||[]).length;
- const closes=(code.match(/<\/([a-z][a-z0-9]*)\s*>/gi)||[]).length;
- issues.push(`Etiquetas de apertura aproximadas: ${opens}. Cierres: ${closes}.`);
- $("auditResult").textContent=issues.join("\n");
-}
-function repairCode(){
- let code=$("auditCode").value;
- code=code.replace(/<img(?![^>]*\balt=)([^>]*)>/gi,'<img alt=""$1>');
- code=code.replace(/\s+onerror\s*=\s*("[^"]*"|'[^']*')/gi,"");
- $("auditCode").value=code;
- $("auditResult").textContent="Correcciones básicas aplicadas. Revisa el resultado.";
-}
-
-/* COMPARADOR */
-function compareText(){
- const a=$("compareA").value.split("\n"),b=$("compareB").value.split("\n");
- const output=[],total=Math.max(a.length,b.length);
- for(let i=0;i<total;i++){
-  if(a[i]!==b[i])output.push(`Línea ${i+1}\nA: ${a[i]??"[sin línea]"}\nB: ${b[i]??"[sin línea]"}`);
+ /* 3. Online (MyMemory, gratuito, sin clave) */
+ if(navigator.onLine){
+  try{
+   const r=await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(raw)}&langpair=${src}|${dst}`);
+   const j=await r.json();
+   const t=j?.responseData?.translatedText;
+   if(t){return {text:t,pron:dst==="ru"?translitRu(t):null,mode:"online",entry:null}}
+  }catch(e){}
+  return {text:"⚠ Sin conexión con el servicio de traducción. Prueba con una frase del diccionario offline o revisa tu internet.",mode:"error",entry:null};
  }
- $("compareResult").textContent=output.length?output.join("\n\n"):"No se encontraron diferencias.";
+ return {text:"⚠ Sin internet y no encontré esta frase en el pack offline. Descarga los packs y usa frases comunes, o conéctate para traducción libre.",mode:"error",entry:null};
 }
 
-/* DIVISOR */
-function splitText(){
- const text=$("splitText").value,size=Math.max(1000,Number($("chunkSize").value)||50000);
- chunks=[];
- for(let i=0;i<text.length;i+=size)chunks.push(text.slice(i,i+size));
- $("parts").innerHTML="";
- chunks.forEach((part,index)=>{
-  const label=document.createElement("label");
-  label.textContent=`Parte ${index+1}/${chunks.length}`;
-  const textarea=document.createElement("textarea");
-  textarea.value=part;textarea.readOnly=true;textarea.rows=4;
-  $("parts").append(label,textarea);
- });
-}
-function rebuildText(){
- const boxes=$("parts").querySelectorAll("textarea");
- $("rebuilt").value=boxes.length?[...boxes].map(b=>b.value).join(""):chunks.join("");
+function renderResult(out,src,dst,raw){
+ const tag=out.mode==="offline"?'<span class="tag offline">OFFLINE</span>':out.mode==="online"?'<span class="tag online">ONLINE</span>':"";
+ let html=escapeHTML(out.text)+tag;
+ if(out.pron)html+=`<div class="pron">🔊 Se pronuncia: ${escapeHTML(out.pron)}</div>`;
+ $("resultBox").innerHTML=html;
+ $("voiceTools").style.display=out.mode==="error"?"none":"flex";
+ lastTranslation={text:out.text,lang:dst};
+
+ /* Significados */
+ if(out.entry&&out.entry.meanings&&out.entry.meanings.length){
+  $("meaningsBox").innerHTML=`<div class="meanings"><h4>Significados</h4><ul>${out.entry.meanings.map(m=>`<li>• ${escapeHTML(m)}</li>`).join("")}</ul></div>`;
+ }else if(out.entry){
+  const orig=out.entry[src]||raw;
+  const other=["es","ru","en"].filter(l=>l!==src&&l!==dst)
+   .map(l=>out.entry[l]?`<li>• En ${LANG_NAMES[l]}: ${escapeHTML(out.entry[l])}</li>`:"").join("");
+  $("meaningsBox").innerHTML=other?`<div class="meanings"><h4>Significados</h4><ul>${other}</ul></div>`:"";
+ }else{$("meaningsBox").innerHTML=""}
 }
 
-/* IMÁGENES */
-function processImage(){
- const file=$("imageInput").files[0];
- if(!file)return alert("Selecciona una imagen.");
- const url=URL.createObjectURL(file),image=new Image();
- image.onload=()=>{
-  const canvas=$("imageCanvas");
-  const width=Number($("imgWidth").value)||image.width;
-  const height=Number($("imgHeight").value)||image.height;
-  canvas.width=width;canvas.height=height;
-  canvas.getContext("2d").drawImage(image,0,0,width,height);
-  canvas.toBlob(blob=>{
-   downloadBlob(blob,"imagen-procesada."+$("imgFormat").value.split("/")[1]);
-  },$("imgFormat").value,.92);
-  URL.revokeObjectURL(url);
+function escapeHTML(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]))}
+
+/* ============ VOZ (TTS) ============ */
+function pickVoice(lang){
+ const vs=speechSynthesis.getVoices();
+ return vs.find(v=>v.lang.toLowerCase().startsWith(lang))
+     || vs.find(v=>v.lang.toLowerCase().split("-")[0]===lang)
+     || null;
+}
+function speak(){
+ if(!lastTranslation)return;
+ speechSynthesis.cancel();
+ const u=new SpeechSynthesisUtterance(lastTranslation.text);
+ u.lang=LANG_CODES[lastTranslation.lang];
+ currentVoice=pickVoice(lastTranslation.lang);
+ if(currentVoice)u.voice=currentVoice;
+ u.rate=0.9;
+ speechSynthesis.speak(u);
+}
+function voicePause(){speechSynthesis.pause();showToast("Voz en pausa.")}
+function voiceResume(){speechSynthesis.resume();showToast("Voz continuada.")}
+function voiceStop(){speechSynthesis.cancel()}
+speechSynthesis.onvoiceschanged=()=>{};
+
+/* ============ MICRÓFONO CON PAUSA ============ */
+function toggleMic(){
+ if(micOn){pauseMic();return}
+ startMic();
+}
+function startMic(){
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){showToast("Tu navegador no soporta reconocimiento de voz. Usa Chrome.");return}
+ recog=new SR();
+ recog.lang=LANG_CODES[$("srcLang").value];
+ recog.continuous=true;recog.interimResults=false;
+ recog.onresult=e=>{
+  let t="";
+  for(let i=e.resultIndex;i<e.results.length;i++)if(e.results[i].isFinal)t+=e.results[i][0].transcript+" ";
+  if(t.trim()){$("inputText").value=($("inputText").value+" "+t.trim()).trim()}
  };
- image.onerror=()=>URL.revokeObjectURL(url);
- image.src=url;
+ recog.onend=()=>{if(micOn&&!micPaused)try{recog.start()}catch(e){}};
+ recog.onerror=ev=>{if(ev.error==="not-allowed"){showToast("Concede permiso al micrófono.");stopMic()}};
+ try{recog.start();micOn=true;micPaused=false;updateMicUI();showToast("Escuchando… pulsa Pausar para detenerte.")}catch(e){}
 }
-$("mediaInput").addEventListener("change",event=>{
- const file=event.target.files[0];if(!file)return;
- const url=URL.createObjectURL(file);
- const tag=file.type.startsWith("video")?"video":"audio";
- const element=document.createElement(tag);
- element.controls=true;element.src=url;element.style.width="100%";
- $("mediaPlayer").replaceChildren(element);
-});
-
-/* PDF */
-function printPdf(){
- const win=window.open("","_blank");
- if(!win)return alert("Permite ventanas emergentes.");
- const content=$("pdfText").value.replace(/[&<>"]/g,char=>({
-  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"
- }[char])).replace(/\n/g,"<br>");
- win.document.write(`<html><head><title>Documento</title><style>body{font:14px Arial;padding:35px;line-height:1.6}</style></head><body>${content}</body></html>`);
- win.document.close();win.focus();win.print();
+function pauseMic(){micPaused=true;try{recog.stop()}catch(e){}updateMicUI();showToast("Pausado. Pulsa Continuar para seguir.")}
+function resumeMic(){if(!recog)return;micPaused=false;try{recog.start()}catch(e){}updateMicUI()}
+function stopMic(){micOn=false;micPaused=false;try{recog&&recog.stop()}catch(e){}updateMicUI()}
+function updateMicUI(){
+ $("micDot").className="mic-dot"+(micOn?(micPaused?" paused":" live"):"");
+ $("micState").textContent=micOn?(micPaused?"Micrófono en pausa — puedes continuar":"Escuchando…"):"Micrófono inactivo";
+ $("micLabel").textContent=micOn?(micPaused?"Continuar":"Pausar"):"Hablar";
+ $("micBtn").classList.toggle("green",micOn&&!micPaused);
+ $("micBtn").classList.toggle("red",micOn&&micPaused);
 }
+/* Redirigir toggle: si pausado → continuar */
+const _origToggle=toggleMic;
+toggleMic=function(){if(micOn&&micPaused){resumeMic();return}_origToggle()};
 
-/* OCR */
-async function runOcr(){
- const file=$("ocrFile").files[0];
- if(!file)return alert("Selecciona una imagen.");
- if(!("TextDetector" in window)){
-  $("ocrResult").textContent="Este navegador no dispone de TextDetector. Para OCR real debes integrar un motor OCR compatible, por ejemplo Tesseract.js.";
-  return;
- }
- try{
-  const bitmap=await createImageBitmap(file);
-  const detector=new TextDetector();
-  const results=await detector.detect(bitmap);
-  $("ocrResult").textContent=results.map(r=>r.rawValue).join("\n")||"No se detectó texto.";
- }catch(error){$("ocrResult").textContent="Error OCR: "+error.message;}
+/* ============ PACKS ============ */
+function renderPacks(){
+ const info={es:{flag:"🇪🇸",name:"Español"},ru:{flag:"🇷🇺",name:"Русский"},en:{flag:"🇬🇧",name:"English"}};
+ $("packList").innerHTML=Object.keys(info).map(l=>{
+  const dl=downloaded.has(l);
+  return `<div class="pack"><span class="flag">${info[l].flag}</span>
+   <div><strong>Pack ${info[l].name}</strong><small>${PACK_SIZE} frases y palabras · voz ${dl?"instalada en el sistema si existe":"requiere descarga del sistema"}</small></div>
+   ${dl?'<button class="btn green" disabled>✓ Descargado</button>':`<button class="btn" onclick="downloadPack('${l}')">Descargar</button>`}</div>`;
+ }).join("");
+}
+function downloadPack(l){
+ downloaded.add(l);
+ localStorage.setItem("ybh_packs",JSON.stringify([...downloaded]));
+ renderPacks();
+ showToast(`Pack ${LANG_NAMES[l]} descargado (${PACK_SIZE} entradas). Instala la voz desde Ajustes → Síntesis de voz para escucharlo sin internet.`);
 }
 
-/* SQL */
-function analyzeSql(){
- const sql=$("sqlInput").value;
- const regex=/CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?([\w"]+)\s*\(([\s\S]*?)\)\s*;/gi;
- let match;const output=[];
- while((match=regex.exec(sql))){
-  output.push("TABLA: "+match[1]);
-  match[2].split(",").forEach(column=>output.push("  • "+column.trim()));
- }
- $("sqlResult").textContent=output.join("\n")||"No se encontraron sentencias CREATE TABLE simples.";
+/* ============ HISTORIAL ============ */
+function saveHistory(raw,out,src,dst){
+ history.unshift({q:raw,a:out,src,dst,at:new Date().toLocaleString()});
+ history=history.slice(0,40);
+ localStorage.setItem("ybh_history",JSON.stringify(history));
+ renderHistory();
 }
+function renderHistory(){
+ if(!history.length){$("historyList").innerHTML='<div class="empty">Sin traducciones todavía.</div>';return}
+ $("historyList").innerHTML=history.map((h,i)=>
+  `<div class="history-item" onclick="restore(${i})"><strong>${escapeHTML(h.q)}</strong> → ${escapeHTML(h.a)} <span class="tag ${h.modeTag||""}" style="display:none"></span><small>${LANG_CODES[h.src]} → ${LANG_CODES[h.dst]} · ${h.at}</small></div>`).join("");
+}
+function restore(i){
+ const h=history[i];
+ $("srcLang").value=h.src;$("dstLang").value=h.dst;$("inputText").value=h.q;
+ $("resultBox").textContent=h.a;$("voiceTools").style.display="flex";
+ lastTranslation={text:h.a,lang:h.dst};
+}
+function clearHistory(){history=[];localStorage.removeItem("ybh_history");renderHistory();showToast("Historial vaciado.")}
 
-/* RESPALDOS */
-async function exportBackup(){
- if(!db)return alert("Almacenamiento no disponible.");
- const projects=await req(store("projects").getAll());
- const versions=await req(store("versions").getAll());
- const backup={app:"BRIDGE CONTROL CENTER OFFLINE PRO",date:new Date().toISOString(),projects,versions};
- downloadBlob(new Blob([JSON.stringify(backup,null,2)],{type:"application/json"}),"bridge-control-backup.json");
- $("backupStatus").textContent="Respaldo exportado.";
+/* ============ UTILIDADES ============ */
+function swapLangs(){const s=$("srcLang").value;$("srcLang").value=$("dstLang").value;$("dstLang").value=s}
+function copyResult(){
+ if(!lastTranslation){showToast("Nada que copiar.");return}
+ navigator.clipboard?.writeText(lastTranslation.text).then(()=>showToast("Copiado.")).catch(()=>showToast("No se pudo copiar."));
 }
-$("backupInput").addEventListener("change",async event=>{
- const file=event.target.files[0];if(!file)return;
- try{
-  const backup=JSON.parse(await file.text());
-  for(const project of backup.projects||[])await req(store("projects","readwrite").put(project));
-  for(const version of backup.versions||[]){
-   const copy={...version};delete copy.id;
-   await req(store("versions","readwrite").add(copy));
-  }
-  $("backupStatus").textContent="Respaldo importado correctamente.";
- }catch(error){$("backupStatus").textContent="Error: "+error.message;}
-});
+function clearAll(){$("inputText").value="";$("resultBox").innerHTML='<span class="empty">La traducción aparecerá aquí.</span>';$("meaningsBox").innerHTML="";$("voiceTools").style.display="none";lastTranslation=null;stopMic()}
 
-/* INICIALIZACIÓN */
-async function init(){
- try{
-  db=await openDB();
-  $("dbStatus").textContent="IndexedDB conectado";
- }catch(error){
-  $("dbStatus").textContent="Almacenamiento no disponible";
- }
- drawAllIcons();updateManifest();countChars();
- $("appLabel").addEventListener("input",updateManifest);
-}
-init();
+/* Arranque */
+renderPacks();renderHistory();
 </script>
 </body>
 </html>
