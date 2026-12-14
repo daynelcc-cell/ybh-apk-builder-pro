@@ -1,629 +1,306 @@
-<!DOCTYPE HTML>
+<!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#0f172a">
-<title>Your Bridge Home — Traductor</title>
-<link rel="manifest" href="./manifest.json">
+<title>YBH Studio — Generador de APK</title>
 <style>
 :root{
  --bg:#0f172a;--panel:#161f33;--panel2:#0e1424;--gold:#e8b84d;--gold-dim:#9c6a19;
- --gold-light:#ffd978;--line:#2a334d;--text:#f4f6fb;--muted:#9baac0;
- --danger:#ff647c;--green:#25d366;--blue:#4f8cff;--radius:20px;
- --shadow:0 20px 40px rgba(3,8,19,.5);
-}
-body[data-theme="light"]{
- --bg:#f7f9fc;--panel:#fff;--panel2:#eef1f7;--gold:#c99022;--gold-dim:#8a6210;
- --gold-light:#f0e6c8;--line:#d9dfeb;--text:#1d2735;--muted:#5d6b80;
- --shadow:0 10px 25px rgba(30,40,70,.12);
+ --line:#2a334d;--text:#f4f6fb;--muted:#9baac0;--green:#25d366;--blue:#4f8cff;
+ --danger:#ff647c;--radius:18px;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,Arial,sans-serif;transition:background .3s,color .3s}
+body{margin:0;background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,Arial,sans-serif}
 button{cursor:pointer;transition:all .2s;font:inherit}
-input,select,textarea{font:inherit}
-.wrap{max-width:760px;margin:0 auto;padding:16px 14px 90px}
-header{display:flex;align-items:center;gap:12px;padding:18px 4px 6px}
-.logo{width:48px;height:48px;border-radius:15px;background:linear-gradient(135deg,var(--gold),var(--gold-dim));display:grid;place-items:center;box-shadow:0 6px 18px rgba(232,184,77,.35)}
-.logo svg{width:28px;height:28px}
-.brand strong{display:block;font-size:16px;letter-spacing:.4px}
-.brand small{color:var(--gold);font-size:10px;letter-spacing:2px}
-.card{background:linear-gradient(145deg,var(--panel),var(--panel2));border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);margin-top:14px}
-.lang-row{display:grid;grid-template-columns:1fr 48px 1fr;gap:8px;align-items:center}
-select{width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--text);padding:12px;border-radius:13px;outline:none;font-size:14px}
-select:focus{border-color:var(--gold)}
-.swap-btn{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--panel2);color:var(--gold);display:grid;place-items:center}
-.swap-btn:hover{border-color:var(--gold);transform:rotate(180deg)}
-textarea{width:100%;min-height:110px;background:var(--panel2);border:1px solid var(--line);color:var(--text);padding:14px;border-radius:14px;outline:none;resize:vertical;font-size:15px;line-height:1.6}
-textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(232,184,77,.15)}
-.result{margin-top:12px;min-height:70px;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:14px;font-size:16px;line-height:1.6;white-space:pre-wrap}
-.result.loading{opacity:.55}
-.pron{color:var(--gold);font-size:13px;font-style:italic;margin-top:8px}
-.live-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);margin-right:6px;animation:pulse 1.2s infinite}
-.meanings{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
-.meanings h4{margin:0 0 6px;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
-.meanings li{font-size:13px;margin:4px 0;color:var(--text)}
-.tag{display:inline-block;padding:2px 8px;border-radius:20px;font-size:9px;border:1px solid var(--line);color:var(--muted);margin-left:8px}
-.tag.offline{color:var(--green);border-color:var(--green)}
-.tag.online{color:var(--blue);border-color:var(--blue)}
-.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.btn{border:0;border-radius:14px;padding:12px 18px;background:linear-gradient(135deg,var(--gold),var(--gold-dim));color:#0d1118;font-weight:800;font-size:12px;letter-spacing:.3px;display:inline-flex;align-items:center;gap:8px;box-shadow:0 4px 15px rgba(232,184,77,.3)}
-.btn:hover{transform:translateY(-1px)}
+input,select{font:inherit}
+.wrap{max-width:680px;margin:0 auto;padding:16px 14px 60px}
+header{display:flex;align-items:center;gap:12px;padding:18px 4px 8px}
+.logo{width:48px;height:48px;border-radius:15px;background:linear-gradient(135deg,var(--gold),var(--gold-dim));display:grid;place-items:center;font-size:22px}
+h1{font-size:18px;margin:0}
+header small{color:var(--gold);font-size:10px;letter-spacing:2px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-top:14px}
+.card h2{font-size:13px;margin:0 0 12px;color:var(--gold);text-transform:uppercase;letter-spacing:1.5px;display:flex;align-items:center;gap:8px}
+label{display:block;font-size:12px;color:var(--muted);margin:10px 0 4px}
+input[type=text],input[type=password],input[type=file],textarea{width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--text);padding:11px;border-radius:12px;outline:none;font-size:14px}
+input:focus,textarea:focus{border-color:var(--gold)}
+textarea{min-height:80px;resize:vertical;font-family:monospace;font-size:12px}
+.btn{border:0;border-radius:13px;padding:12px 18px;background:linear-gradient(135deg,var(--gold),var(--gold-dim));color:#0d1118;font-weight:800;font-size:12px;box-shadow:0 4px 15px rgba(232,184,77,.3);margin-top:10px}
 .btn.sec{background:rgba(255,255,255,.06);color:var(--text);border:1px solid var(--line);box-shadow:none}
 .btn.green{background:var(--green);color:#092012;box-shadow:none}
-.btn.red{background:#542638;color:#ffb7c2;box-shadow:none}
 .btn.blue{background:var(--blue);color:#fff;box-shadow:none}
-.btn:disabled{opacity:.45;transform:none;cursor:not-allowed}
-.icon{width:16px;height:16px;fill:currentColor}
-.auto-row{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:12px;color:var(--muted);flex-wrap:wrap}
-.auto-row label{display:flex;align-items:center;gap:7px;cursor:pointer}
-.auto-row input[type=checkbox]{accent-color:var(--gold);width:17px;height:17px}
-.mic-state{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:12px;color:var(--muted)}
-.mic-dot{width:12px;height:12px;border-radius:50%;background:var(--muted)}
-.mic-dot.live{background:var(--green);animation:pulse 1.2s infinite}
-.mic-dot.paused{background:var(--danger)}
-@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(37,211,102,.5)}50%{box-shadow:0 0 0 8px rgba(37,211,102,0)}}
-.packs{display:grid;gap:10px}
-.pack{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--panel2)}
-.pack .flag{font-size:26px}
-.pack strong{font-size:13px;display:block}
-.pack small{color:var(--muted);font-size:11px}
-.pack .btn{margin-left:auto;padding:9px 14px;font-size:11px}
-.history-item{padding:10px;border-bottom:1px solid var(--line);font-size:12px;cursor:pointer}
-.history-item:hover{background:rgba(255,255,255,.04)}
-.history-item small{color:var(--muted);display:block;margin-top:3px}
-.empty{text-align:center;padding:22px;color:var(--muted);font-size:12px}
-h3.sec-title{font-size:13px;margin:0 0 10px;display:flex;align-items:center;gap:8px;color:var(--gold);text-transform:uppercase;letter-spacing:1.5px}
-.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--panel);border:1px solid var(--gold);padding:12px 18px;border-radius:12px;font-size:12px;display:none;z-index:100;max-width:92%;text-align:center;box-shadow:var(--shadow)}
+.btn.red{background:#542638;color:#ffb7c2;box-shadow:none}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row .btn{flex:1;min-width:130px}
+.icon-prev{display:flex;gap:14px;margin-top:10px;align-items:center}
+.icon-prev img{width:64px;height:64px;border-radius:14px;border:1px solid var(--line);background:#000}
+.status{margin-top:10px;font-size:12px;color:var(--muted);min-height:18px}
+.log{margin-top:8px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px;font-size:11px;font-family:monospace;max-height:180px;overflow:auto;white-space:pre-wrap;display:none}
+.run{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--line);border-radius:12px;margin-top:8px;font-size:12px;flex-wrap:wrap}
+.badge{padding:3px 10px;border-radius:20px;font-size:10px;font-weight:700}
+.b-queued{background:#3a3a1f;color:#ffe08a}.b-in_progress{background:#1f2a4a;color:#8ab4ff}
+.b-success{background:#12351f;color:#5ee38a}.b-failure{background:#3d1520;color:#ff8aa0}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid var(--gold);border-top-color:transparent;border-radius:50%;animation:sp 1s linear infinite;vertical-align:-2px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.hint{font-size:11px;color:var(--muted);margin-top:6px;line-height:1.5}
+.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--panel);border:1px solid var(--gold);padding:11px 18px;border-radius:12px;font-size:12px;display:none;z-index:99;max-width:92%}
 .toast.show{display:block}
-footer{text-align:center;color:var(--muted);font-size:10px;padding:22px 0 6px}
-.theme-btn{width:38px;height:38px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--text);display:grid;place-items:center;margin-left:auto}
-@media(max-width:480px){.lang-row{grid-template-columns:1fr 40px 1fr}.btn{padding:11px 14px}}
+hr{border:0;border-top:1px dashed var(--line);margin:14px 0}
+.ok{color:var(--green)}.err{color:var(--danger)}
 </style>
 </head>
 <body>
 <div class="wrap">
- <header>
-  <div class="logo"><svg viewBox="0 0 24 24"><path d="M2 17c0-5 4.5-9 10-9s10 4 10 9" fill="none" stroke="#111" stroke-width="2.4" stroke-linecap="round"/><rect x="1.5" y="16" width="21" height="2.6" rx="1.3" fill="#111"/><rect x="5.5" y="12.2" width="13" height="1.8" rx=".9" fill="#111"/></svg></div>
-  <div class="brand"><strong>YOUR BRIDGE HOME</strong><small>TRADUCTOR · ADMIN: DAYNEL</small></div>
-  <button class="theme-btn" id="themeBtn" title="Tema" onclick="toggleTheme()"></button>
- </header>
+<header>
+ <div class="logo">🌉</div>
+ <div><h1>YBH Studio</h1><small>GENERADOR DE APK · YOUR BRIDGE HOME</small></div>
+</header>
 
- <div class="card">
-  <div class="lang-row">
-   <select id="srcLang" onchange="autoMaybe(true)">
-    <option value="es">🇪🇸 Español</option>
-    <option value="ru">🇷🇺 Русский</option>
-    <option value="en">🇬🇧 English</option>
-   </select>
-   <button class="swap-btn" onclick="swapLangs();autoMaybe(true)" title="Intercambiar"><svg class="icon" viewBox="0 0 24 24"><path d="M7 7h10l-3-3M17 17H7l3 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-   <select id="dstLang" onchange="autoMaybe(true)">
-    <option value="ru">🇷🇺 Русский</option>
-    <option value="es">🇪🇸 Español</option>
-    <option value="en">🇬🇧 English</option>
-   </select>
-  </div>
-  <textarea id="inputText" placeholder="Escribe o habla… la traducción aparece sola mientras escribes" oninput="onType()"></textarea>
-  <div class="auto-row">
-   <label><input type="checkbox" id="autoType" checked onchange="saveSettings()"> Traducción en vivo al escribir</label>
-   <label><input type="checkbox" id="autoVoice" checked onchange="saveSettings()"> Traducir al terminar de hablar</label>
-  </div>
-  <div class="toolbar">
-   <button class="btn" onclick="translateText()"><svg class="icon" viewBox="0 0 24 24"><path d="M3 5h8M7 3v2c0 4-2.5 7-5.5 8M5 8c1.5 3 4 5 7 6M13 20l4.5-11L22 20m-7.8-3h6.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> Traducir</button>
-   <button class="btn sec" id="micBtn" onclick="toggleMic()"><svg class="icon" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> <span id="micLabel">Hablar</span></button>
-   <button class="btn sec" onclick="copyResult()"><svg class="icon" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 4H6a2 2 0 0 0-2 2v10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> Copiar</button>
-   <button class="btn sec" onclick="clearAll()"><svg class="icon" viewBox="0 0 24 24"><path d="M4 7h16M9 7V5h6v2M6 7l1 13h10l1-13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> Limpiar</button>
-  </div>
-  <div class="mic-state">
-   <span class="mic-dot" id="micDot"></span><span id="micState">Micrófono inactivo</span>
-  </div>
-  <div class="result" id="resultBox">
-   <span class="empty">La traducción aparecerá aquí.</span>
-  </div>
-  <div class="toolbar" id="voiceTools" style="display:none">
-   <button class="btn green" onclick="speak()"><svg class="icon" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> Escuchar</button>
-   <button class="btn sec" onclick="voicePause()">⏸ Pausar</button>
-   <button class="btn sec" onclick="voiceResume()">▶ Continuar</button>
-   <button class="btn sec" onclick="voiceStop()">⏹ Detener</button>
-  </div>
-  <div id="meaningsBox"></div>
+<!-- 1. CONEXIÓN -->
+<div class="card">
+ <h2>1 · Conexión con GitHub</h2>
+ <label>Token personal (PAT) — solo lectura no sirve, necesita permiso <b>repo</b> y <b>workflow</b></label>
+ <input type="password" id="token" placeholder="ghp_… o github_pat_…">
+ <div class="row">
+  <div style="flex:1"><label>Usuario / organización</label><input type="text" id="owner" placeholder="tu-usuario"></div>
+  <div style="flex:1"><label>Nombre del repositorio</label><input type="text" id="repo" placeholder="tu-repo"></div>
  </div>
+ <button class="btn" onclick="connect()">Conectar y verificar</button>
+ <div class="status" id="connStatus"></div>
+ <div class="hint">El token se guarda solo en este teléfono (localStorage). Si te pide permisos al crearlo, marca «repo» y «workflow».</div>
+</div>
 
- <div class="card">
-  <h3 class="sec-title"><svg class="icon" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> Diccionarios y voz del teléfono</h3>
-  <p style="font-size:11px;color:var(--muted);margin:0 0 12px">Descarga los diccionarios para traducir sin internet. Para que la voz funcione sin conexión, instala la voz del idioma en tu teléfono con el botón de abajo.</p>
-  <div class="packs" id="packList"></div>
-  <div class="toolbar">
-   <button class="btn blue" onclick="openVoiceSettings()"><svg class="icon" viewBox="0 0 24 24"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zM19 11a7 7 0 0 1-14 0M12 18v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> Activar voz del teléfono</button>
-   <button class="btn sec" onclick="openMicSettings()"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M19.4 15a7.8 7.8 0 0 0 .1-6l-2-.4a6 6 0 0 0-.8-1.4l.7-2a7.8 7.8 0 0 0-5.2-2l-1 1.8a7 7 0 0 0-1.6 0L8.6 3.2a7.8 7.8 0 0 0-5.2 2l.7 2a6 6 0 0 0-.8 1.4l-2 .4a7.8 7.8 0 0 0 0 6l2 .4a6 6 0 0 0 .8 1.4l-.7 2a7.8 7.8 0 0 0 5.2 2l1-1.8a7 7 0 0 0 1.6 0l1 1.8a7.8 7.8 0 0 0 5.2-2l-.7-2a6 6 0 0 0 .8-1.4z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg> Permiso de micrófono</button>
-  </div>
+<!-- 2. NOMBRE E ICONO -->
+<div class="card">
+ <h2>2 · Nombre e icono de la app</h2>
+ <label>Nombre de la aplicación (aparece bajo el icono en el móvil)</label>
+ <input type="text" id="appName" placeholder="Your Bridge Home">
+ <label>Imagen del icono (cualquier tamaño, PNG o JPG — se ajusta solo)</label>
+ <input type="file" id="iconFile" accept="image/*">
+ <div class="icon-prev">
+  <div style="text-align:center"><img id="prev192" alt=""><div style="font-size:10px;color:var(--muted)">192×192</div></div>
+  <div style="text-align:center"><img id="prev512" alt=""><div style="font-size:10px;color:var(--muted)">512×512</div></div>
  </div>
-
- <div class="card">
-  <h3 class="sec-title"><svg class="icon" viewBox="0 0 24 24"><path d="M5 4h14v16H5zM9 4v16M13 8h4M13 12h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> Historial</h3>
-  <div id="historyList"><div class="empty">Sin traducciones todavía.</div></div>
-  <div class="toolbar"><button class="btn red" onclick="clearHistory()"><svg class="icon" viewBox="0 0 24 24"><path d="M4 7h16M9 7V5h6v2M6 7l1 13h10l1-13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> Vaciar historial</button></div>
+ <div class="row">
+  <button class="btn sec" onclick="saveAppName()">Guardar nombre</button>
+  <button class="btn sec" onclick="uploadIcons()">Subir iconos</button>
  </div>
+ <div class="status" id="iconStatus"></div>
+</div>
 
- <footer>YOUR BRIDGE HOME · Admin: Daynel · Funciona con y sin internet</footer>
+<!-- 3. INDEX -->
+<div class="card">
+ <h2>3 · Subir o reemplazar index.html</h2>
+ <label>Archivo index.html de la app (el traductor completo)</label>
+ <input type="file" id="htmlFile" accept=".html,.txt">
+ <button class="btn sec" onclick="uploadHtml()">Subir / reemplazar index.html</button>
+ <div class="status" id="htmlStatus"></div>
+ <div class="hint">Si ya existe uno, se reemplaza automáticamente (el panel busca el SHA por ti).</div>
+</div>
+
+<!-- 4. COMPILAR -->
+<div class="card">
+ <h2>4 · Compilar y descargar</h2>
+ <button class="btn green" onclick="startBuild()">🔨 Compilar APK</button>
+ <button class="btn blue" onclick="checkRuns()">Ver compilaciones</button>
+ <div class="status" id="buildStatus"></div>
+ <div id="runsList"></div>
+ <div class="log" id="logBox"></div>
+</div>
+
+<div style="text-align:center;color:var(--muted);font-size:10px;padding:20px 0">YOUR BRIDGE HOME · Admin: Daynel</div>
 </div>
 <div class="toast" id="toast"></div>
 
 <script>
-/* ============ CONFIG ============ */
-const LANG_NAMES={es:"Español",ru:"Русский",en:"English"};
-const LANG_CODES={es:"es-ES",ru:"ru-RU",en:"en-US"};
 const $=id=>document.getElementById(id);
+const API="https://api.github.com";
+let CFG=JSON.parse(localStorage.getItem("ybh_studio")||'{"token":"","owner":"","repo":""}');
+$("token").value=CFG.token;$("owner").value=CFG.owner;$("repo").value=CFG.repo;
+$("appName").value=localStorage.getItem("ybh_appname")||"Your Bridge Home";
 
-/* ============ DICCIONARIOS OFFLINE ============ */
-const PACK_DATA=[
-{es:"hola",ru:"привет",en:"hello",pron:"privét"},
-{es:"buenos días",ru:"доброе утро",en:"good morning",pron:"dóbraye útra"},
-{es:"buenas tardes",ru:"добрый день",en:"good afternoon",pron:"dóbryy den'"},
-{es:"buenas noches",ru:"добрый вечер",en:"good evening",pron:"dóbryy vécher"},
-{es:"adiós",ru:"до свидания",en:"goodbye",pron:"da svidániya"},
-{es:"hasta luego",ru:"до встречи",en:"see you later",pron:"da vstréchi"},
-{es:"por favor",ru:"пожалуйста",en:"please",pron:"pazhálusta"},
-{es:"gracias",ru:"спасибо",en:"thank you",pron:"spasíba",meanings:["agradecimiento"]},
-{es:"de nada",ru:"пожалуйста",en:"you're welcome",pron:"pazhálusta"},
-{es:"disculpe",ru:"извините",en:"excuse me",pron:"izviníte"},
-{es:"perdón",ru:"простите",en:"sorry",pron:"prastíte"},
-{es:"sí",ru:"да",en:"yes",pron:"da"},
-{es:"no",ru:"нет",en:"no",pron:"nyet"},
-{es:"bueno",ru:"хорошо",en:"good / okay",pron:"jarashó",meanings:["algo de buena calidad","expresión de acuerdo"]},
-{es:"malo",ru:"плохо",en:"bad",pron:"plója"},
-{es:"me llamo",ru:"меня зовут",en:"my name is",pron:"minyá zavút"},
-{es:"¿cómo te llamas?",ru:"как тебя зовут?",en:"what is your name?",pron:"kak tibyá zavút"},
-{es:"¿cómo estás?",ru:"как дела?",en:"how are you?",pron:"kak delá"},
-{es:"bien, gracias",ru:"хорошо, спасибо",en:"fine, thanks",pron:"jarashó, spasíba"},
-{es:"mucho gusto",ru:"очень приятно",en:"nice to meet you",pron:"óchin' priyátna"},
-{es:"soy de cuba",ru:"я из кубы",en:"I am from Cuba",pron:"ya iz kuby"},
-{es:"no entiendo",ru:"я не понимаю",en:"I don't understand",pron:"ya nyé panimáyu"},
-{es:"¿hablas español?",ru:"ты говоришь по-испански?",en:"do you speak Spanish?",pron:"ty gavarísh pa-ispanski"},
-{es:"¿hablas ruso?",ru:"ты говоришь по-русски?",en:"do you speak Russian?",pron:"ty gavarísh pa-rúski"},
-{es:"¿hablas inglés?",ru:"ты говоришь по-английски?",en:"do you speak English?",pron:"ty gavarísh pa-aglíyski"},
-{es:"habla más despacio",ru:"говорите медленнее",en:"speak more slowly",pron:"gavaríte médlinneye"},
-{es:"repita, por favor",ru:"повторите, пожалуйста",en:"repeat, please",pron:"pavtaríte, pazhálusta"},
-{es:"¿puedes ayudarme?",ru:"можешь мне помочь?",en:"can you help me?",pron:"mózhesh mné pamóch'"},
-{es:"¿cuánto cuesta?",ru:"сколько стоит?",en:"how much does it cost?",pron:"skólka stóit"},
-{es:"¿dónde está el baño?",ru:"где туалет?",en:"where is the toilet?",pron:"gdye tualét"},
-{es:"¿dónde está?",ru:"где находится?",en:"where is it?",pron:"gdye nakhóditsa"},
-{es:"izquierda",ru:"налево",en:"left",pron:"naléva",meanings:["dirección hacia el lado izquierdo"]},
-{es:"derecha",ru:"направо",en:"right",pron:"napráva",meanings:["dirección hacia el lado derecho"]},
-{es:"recto",ru:"прямо",en:"straight ahead",pron:"pryáma"},
-{es:"cerca",ru:"близко",en:"near",pron:"blízka"},
-{es:"lejos",ru:"далеко",en:"far",pron:"dalikó"},
-{es:"aquí",ru:"здесь",en:"here",pron:"zdyés'"},
-{es:"allí",ru:"там",en:"there",pron:"tam"},
-{es:"ahora",ru:"сейчас",en:"now",pron:"sichás"},
-{es:"hoy",ru:"сегодня",en:"today",pron:"sivódnya"},
-{es:"mañana",ru:"завтра",en:"tomorrow",pron:"závtra",meanings:["el día siguiente","primera parte del día"]},
-{es:"ayer",ru:"вчера",en:"yesterday",pron:"vchirá"},
-{es:"¿qué hora es?",ru:"который час?",en:"what time is it?",pron:"kátoryy chás"},
-{es:"tengo hambre",ru:"я голоден",en:"I am hungry",pron:"ya góladin"},
-{es:"tengo sed",ru:"я хочу пить",en:"I am thirsty",pron:"ya kachú pit'"},
-{es:"agua",ru:"вода",en:"water",pron:"vadá",meanings:["líquido potable"]},
-{es:"comida",ru:"еда",en:"food",pron:"yedá"},
-{es:"la cuenta",ru:"счёт",en:"the bill",pron:"schyot"},
-{es:"taxi",ru:"такси",en:"taxi",pron:"taksí"},
-{es:"aeropuerto",ru:"аэропорт",en:"airport",pron:"aerapárt"},
-{es:"estación",ru:"вокзал",en:"station",pron:"vagzál"},
-{es:"billete",ru:"билет",en:"ticket",pron:"bilét",meanings:["documento de viaje","boleto"]},
-{es:"hotel",ru:"отель",en:"hotel",pron:"atél'"},
-{es:"hospital",ru:"больница",en:"hospital",pron:"bal'nítsa"},
-{es:"policía",ru:"полиция",en:"police",pron:"palítsiya"},
-{es:"pasaporte",ru:"паспорт",en:"passport",pron:"páspart"},
-{es:"dinero",ru:"деньги",en:"money",pron:"dén'gi"},
-{es:"teléfono",ru:"телефон",en:"phone",pron:"tilifón"},
-{es:"uno",ru:"один",en:"one",pron:"adín"},
-{es:"dos",ru:"два",en:"two",pron:"dvá"},
-{es:"tres",ru:"три",en:"three",pron:"tri"},
-{es:"cuatro",ru:"четыре",en:"four",pron:"chitýri"},
-{es:"cinco",ru:"пять",en:"five",pron:"pyát'"},
-{es:"seis",ru:"шесть",en:"six",pron:"shest'"},
-{es:"siete",ru:"семь",en:"seven",pron:"syem'"},
-{es:"ocho",ru:"восемь",en:"eight",pron:"vós'im"},
-{es:"nueve",ru:"девять",en:"nine",pron:"dyévit'"},
-{es:"diez",ru:"десять",en:"ten",pron:"dyésit'"},
-{es:"cero",ru:"ноль",en:"zero",pron:"nol'"},
-{es:"cien",ru:"сто",en:"hundred",pron:"sto"},
-{es:"mil",ru:"тысяча",en:"thousand",pron:"týsyacha"},
-{es:"cliente",ru:"клиент",en:"client",pron:"kliyént",meanings:["persona que compra o contrata un servicio"]},
-{es:"viaje",ru:"поездка",en:"trip",pron:"payóstka",meanings:["traslado de un lugar a otro"]},
-{es:"pasajero",ru:"пассажир",en:"passenger",pron:"pasazhír"},
-{es:"paquete",ru:"посылка",en:"package",pron:"pasýlka",meanings:["objeto enviado o entregado"]},
-{es:"entrega",ru:"доставка",en:"delivery",pron:"dastávka",meanings:["acto de llevar algo a su destino"]},
-{es:"precio",ru:"цена",en:"price",pron:"tsená",meanings:["valor monetario de algo"]},
-{es:"pago",ru:"оплата",en:"payment",pron:"apláta"},
-{es:"trabajo",ru:"работа",en:"work / job",pron:"rabóta",meanings:["actividad laboral","tarea por hacer"]},
-{es:"¿a qué hora?",ru:"во сколько?",en:"at what time?",pron:"va skól'ka"},
-{es:"estoy en camino",ru:"я в пути",en:"I am on my way",pron:"ya f putí"},
-{es:"llegué",ru:"я приехал",en:"I have arrived",pron:"ya priyékal"},
-{es:"espera aquí",ru:"жди здесь",en:"wait here",pron:"zhdi zdyes'"},
-{es:"dirección",ru:"адрес",en:"address",pron:"ádris"},
-{es:"puerta",ru:"дверь",en:"door",pron:"dvyer'"},
-{es:"llave",ru:"ключ",en:"key",pron:"klyuch"},
-{es:"te quiero",ru:"я люблю тебя",en:"I love you",pron:"ya lyublyú tibyá"},
-{es:"te extraño",ru:"я скучаю по тебе",en:"I miss you",pron:"ya skucháyu pa tibyé"},
-{es:"feliz",ru:"счастливый",en:"happy",pron:"shchlíviyy",meanings:["que siente alegría"]},
-{es:"triste",ru:"грустный",en:"sad",pron:"grúsnyy"},
-{es:"amigo",ru:"друг",en:"friend",pron:"drúk"},
-{es:"familia",ru:"семья",en:"family",pron:"sim'yá"},
-{es:"qué bonito",ru:"как красиво",en:"how beautiful",pron:"kak krasíva"},
-{es:"feliz cumpleaños",ru:"с днём рождения",en:"happy birthday",pron:"s dnyóm razhdéniya"},
-{es:"feliz año nuevo",ru:"с новым годом",en:"happy new year",pron:"s nóvym gódam"},
-{es:"buen provecho",ru:"приятного аппетита",en:"enjoy your meal",pron:"priyátnava apitíta"},
-{es:"buenas noches (al dormir)",ru:"спокойной ночи",en:"good night",pron:"spakóynay nóchi"},
-{es:"cuídate",ru:"береги себя",en:"take care",pron:"birigí sibyá"},
-{es:"te ayudo",ru:"я помогу тебе",en:"I will help you",pron:"ya pamagú tibyé"},
-{es:"lo siento",ru:"мне жаль",en:"I'm sorry",pron:"mnye zhál'"},
-{es:"no pasa nada",ru:"ничего страшного",en:"it's okay / no problem",pron:"nichivó stráshnava"},
-{es:"de acuerdo",ru:"договорились",en:"agreed / deal",pron:"dagavarílis'"},
-{es:"espera un momento",ru:"подожди минуту",en:"wait a moment",pron:"padazhdí mínutu"},
-{es:"ya voy",ru:"уже иду",en:"I'm coming",pron:"uzhé idú"},
-{es:"llámame",ru:"позвони мне",en:"call me",pron:"pazvaní mnye"},
-{es:"escríbeme",ru:"напиши мне",en:"write to me",pron:"napishí mnye"},
-{es:"¿dónde estás?",ru:"где ты?",en:"where are you?",pron:"gdye ty"},
-{es:"estoy aquí",ru:"я здесь",en:"I am here",pron:"ya zdyes'"},
-{es:"vamos",ru:"пойдём",en:"let's go",pron:"paydyóm"},
-{es:"parada",ru:"остановка",en:"stop (bus stop)",pron:"astanówka",meanings:["lugar donde se detiene el transporte"]},
-{es:"peligro",ru:"опасность",en:"danger",pron:"ópasnast'"},
-{es:"ayuda",ru:"помощь",en:"help",pron:"pómach'",meanings:["asistencia o socorro"]},
-{es:"fuego",ru:"огонь",en:"fire",pron:"agón'"},
-{es:"emergencia",ru:"экстренный случай",en:"emergency",pron:"ekstrénnyy slúchay"},
-{es:"médico",ru:"врач",en:"doctor",pron:"vrach"},
-{es:"farmacia",ru:"аптека",en:"pharmacy",pron:"aptéka"},
-{es:"dolor",ru:"боль",en:"pain",pron:"bol'",meanings:["sensación física desagradable"]},
-{es:"estoy enfermo",ru:"я болен",en:"I am sick",pron:"ya bólin"},
-{es:"frío",ru:"холодно",en:"cold",pron:"jóladna"},
-{es:"calor",ru:"жарко",en:"hot",pron:"zhárka"},
-{es:"lluvia",ru:"дождь",en:"rain",pron:"dosht'"},
-{es:"sol",ru:"солнце",en:"sun",pron:"sóntsa"},
-{es:"playa",ru:"пляж",en:"beach",pron:"plyash"},
-{es:"calle",ru:"улица",en:"street",pron:"úlitsa"},
-{es:"mercado",ru:"рынок",en:"market",pron:"rýnak"},
-{es:"tienda",ru:"магазин",en:"shop",pron:"magazín"},
-{es:"pan",ru:"хлеб",en:"bread",pron:"khlip"},
-{es:"leche",ru:"молоко",en:"milk",pron:"malakó"},
-{es:"café",ru:"кофе",en:"coffee",pron:"kófi"},
-{es:"té",ru:"чай",en:"tea",pron:"chay"},
-{es:"cerveza",ru:"пиво",en:"beer",pron:"píva"},
-{es:"vino",ru:"вино",en:"wine",pron:"vinó"},
-{es:"frutas",ru:"фрукты",en:"fruits",pron:"frúkty"},
-{es:"pollo",ru:"курица",en:"chicken",pron:"kúritsa"},
-{es:"carne",ru:"мясо",en:"meat",pron:"myása"},
-{es:"pescado",ru:"рыба",en:"fish",pron:"rýba"},
-{es:"arroz",ru:"рис",en:"rice",pron:"ris"},
-{es:"queso",ru:"сыр",en:"cheese",pron:"syr"},
-{es:"azúcar",ru:"сахар",en:"sugar",pron:"sákar"},
-{es:"sal",ru:"соль",en:"salt",pron:"sol'"},
-{es:"abierto",ru:"открыто",en:"open",pron:"atkrýta"},
-{es:"cerrado",ru:"закрыто",en:"closed",pron:"zakrýta"},
-{es:"gratis",ru:"бесплатно",en:"free (no cost)",pron:"bisplátna"},
-{es:"grande",ru:"большой",en:"big",pron:"bal'shóy"},
-{es:"pequeño",ru:"маленький",en:"small",pron:"málinkiy"},
-{es:"rápido",ru:"быстро",en:"fast",pron:"býstra"},
-{es:"lento",ru:"медленно",en:"slow",pron:"myédlinna"},
-{es:"caro",ru:"дорого",en:"expensive",pron:"dóraga"},
-{es:"barato",ru:"дешево",en:"cheap",pron:"dyésheva"},
-{es:"nuevo",ru:"новый",en:"new",pron:"nóvy"},
-{es:"viejo",ru:"старый",en:"old",pron:"stáryy"},
-{es:"bonito",ru:"красивый",en:"beautiful",pron:"rasíviyy"},
-{es:"importante",ru:"важно",en:"important",pron:"vázhlätta"},
-{es:"posible",ru:"возможно",en:"possible / maybe",pron:"vazmózhna"},
-{es:"imposible",ru:"невозможно",en:"impossible",pron:"nivazmózhna"},
-{es:"claro",ru:"конечно",en:"of course",pron:"kanéchna"},
-{es:"tal vez",ru:"может быть",en:"maybe",pron:"mózhit byt'"},
-{es:"nunca",ru:"никогда",en:"never",pron:"nikagdá"},
-{es:"siempre",ru:"всегда",en:"always",pron:"fsigdá"},
-{es:"mucho",ru:"много",en:"a lot",pron:"mnóga"},
-{es:"poco",ru:"мало",en:"a little",pron:"mála"},
-{es:"todo",ru:"всё",en:"everything",pron:"fsyó"},
-{es:"nada",ru:"ничего",en:"nothing",pron:"nichivó"},
-{es:"quién",ru:"кто",en:"who",pron:"kto"},
-{es:"qué",ru:"что",en:"what",pron:"shto"},
-{es:"cuándo",ru:"когда",en:"when",pron:"kagdá"},
-{es:"por qué",ru:"почему",en:"why",pron:"pachimú"},
-{es:"cómo",ru:"как",en:"how",pron:"kak"},
-{es:"gato",ru:"кот",en:"cat",pron:"kot"},
-{es:"perro",ru:"собака",en:"dog",pron:"sabáka"},
-{es:"casa",ru:"дом",en:"house / home",pron:"dom"},
-{es:"coche",ru:"машина",en:"car",pron:"mashína"},
-{es:"avión",ru:"самолёт",en:"airplane",pron:"samalyót"},
-{es:"barco",ru:"корабль",en:"ship",pron:"krábl'"},
-{es:"camino",ru:"дорога",en:"road",pron:"dóróga",meanings:["vía por donde se transita"]},
-{es:"puente",ru:"мост",en:"bridge",pron:"most",meanings:["estructura que une dos orillas"]},
-{es:"ciudad",ru:"город",en:"city",pron:"górad"},
-{es:"país",ru:"страна",en:"country",pron:"straná"},
-{es:"idioma",ru:"язык",en:"language",pron:"yazýk",meanings:["sistema de comunicación verbal"]},
-{es:"palabra",ru:"слово",en:"word",pron:"slóva"},
-{es:"libro",ru:"книга",en:"book",pron:"kníga"},
-{es:"música",ru:"музыка",en:"music",pron:"múzyka"},
-{es:"foto",ru:"фото",en:"photo",pron:"fóta"},
-{es:"regalo",ru:"подарок",en:"gift",pron:"padárák"},
-{es:"feliz navidad",ru:"с рождеством",en:"merry christmas",pron:"s razhdistvóm"},
-{es:"te deseo suerte",ru:"желаю тебе удачи",en:"I wish you luck",pron:"zhiláyu tibyé udáchi"},
-{es:"éxitos y bendiciones",ru:"успехов и благословений",en:"success and blessings",pron:"uspékhav i blaslavéniy"},
-{es:"buenos días, mi amor",ru:"доброе утро, любимый",en:"good morning, my love",pron:"dóbraye útra, lyubímyy"},
-{es:"buenas noches, mi amor",ru:"спокойной ночи, любимый",en:"good night, my love",pron:"spakóynay nóchi, lyubímyy"}
-];
+function saveCfg(){CFG={token:$("token").value.trim(),owner:$("owner").value.trim(),repo:$("repo").value.trim()};localStorage.setItem("ybh_studio",JSON.stringify(CFG))}
+function toast(m){const t=$("toast");t.textContent=m;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),3000)}
+function setStatus(id,msg,cls){const e=$(id);e.innerHTML=msg;if(cls)e.className="status "+cls}
+function log(m){const b=$("logBox");b.style.display="block";b.textContent+=m+"\n";b.scrollTop=b.scrollHeight}
 
-function buildIndex(){
- const idx={es:new Map(),ru:new Map(),en:new Map()};
- PACK_DATA.forEach((e,i)=>{
-  ["es","ru","en"].forEach(l=>{
-   const key=String(e[l]||"").toLowerCase().trim();
-   if(key)idx[l].set(key,i);
-  });
- });
- return idx;
+/* ============ API HELPER ============ */
+async function gh(method,path,body,raw){
+ const opt={method,headers:{"Authorization":"Bearer "+CFG.token,"Accept":"application/vnd.github+json","Content-Type":"application/json"}};
+ if(body)opt.body=JSON.stringify(body);
+ const r=await fetch(API+path,opt);
+ if(raw)return r;
+ if(!r.ok){const e=await r.json().catch(()=>({}));throw new Error((e.message||r.status)+(e.errors?": "+JSON.stringify(e.errors):""))}
+ return r.json();
 }
-const PACK_INDEX=buildIndex();
-const PACK_SIZE=PACK_DATA.length;
-
-/* ============ ESTADO ============ */
-let downloaded=new Set(JSON.parse(localStorage.getItem("ybh_packs")||'["es","ru","en"]'));
-let history=JSON.parse(localStorage.getItem("ybh_history")||"[]");
-let lastTranslation=null;
-let recog=null, micOn=false, micPaused=false;
-let typeTimer=null;
-let autoBusy=false;
-
-/* ============ UI BASE ============ */
-function showToast(m){const t=$("toast");t.textContent=m;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2600)}
-function toggleTheme(){
- const l=document.body.dataset.theme==="light"?"dark":"light";
- document.body.dataset.theme=l;localStorage.setItem("ybh_theme",l);
- $("themeBtn").innerHTML=l==="light"
-  ?'<svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M19.1 4.9l-1.8 1.8M6.7 17.3l-1.8 1.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'
-  :'<svg class="icon" viewBox="0 0 24 24"><path d="M20 14A8.5 8.5 0 0 1 10 4a8.5 8.5 0 1 0 10 10z" fill="currentColor"/></svg>';
-}
-(function initTheme(){
- const saved=localStorage.getItem("ybh_theme")||"dark";
- document.body.dataset.theme=saved;
- $("themeBtn").innerHTML=saved==="light"
-  ?'<svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M19.1 4.9l-1.8 1.8M6.7 17.3l-1.8 1.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'
-  :'<svg class="icon" viewBox="0 0 24 24"><path d="M20 14A8.5 8.5 0 0 1 10 4a8.5 8.5 0 1 0 10 10z" fill="currentColor"/></svg>';
-})();
-
-/* ============ AJUSTES GUARDADOS ============ */
-function saveSettings(){
- localStorage.setItem("ybh_autoType",$("autoType").checked?"1":"0");
- localStorage.setItem("ybh_autoVoice",$("autoVoice").checked?"1":"0");
-}
-function getAutoType(){return localStorage.getItem("ybh_autoType")!=="0"}
-function getAutoVoice(){return localStorage.getItem("ybh_autoVoice")!=="0"}
-$("autoType").checked=getAutoType();
-$("autoVoice").checked=getAutoVoice();
-
-/* ============ TRANSLITERACIÓN RUSA ============ */
-const RU_MAP={"а":"a","б":"b","в":"v","г":"g","д":"d","е":"ye","ё":"yo","ж":"zh","з":"z","и":"i","й":"y","к":"k","л":"l","м":"m","н":"n","о":"o","п":"p","р":"r","с":"s","т":"t","у":"u","ф":"f","х":"kh","ц":"ts","ч":"ch","ш":"sh","щ":"shch","ъ":"","ы":"y","ь":"","э":"e","ю":"yu","я":"ya"};
-function translitRu(t){return String(t).toLowerCase().split("").map(c=>RU_MAP[c]!==undefined?RU_MAP[c]:c).join("")}
-
-/* ============ TRADUCCIÓN ============ */
-function normalize(s){return String(s).toLowerCase().trim().replace(/[¿?¡!.,;:]/g,"").replace(/\s+/g," ")}
-
-/* Traducción en vivo: espera 700 ms después de la última tecla */
-function onType(){
- if(!getAutoType())return;
- clearTimeout(typeTimer);
- typeTimer=setTimeout(()=>{
-  const raw=$("inputText").value.trim();
-  if(raw.length>=2)translateText(true);
- },700);
+function b64(str){ /* UTF-8 seguro para contenido HTML con acentos */
+ return btoa(unescape(encodeURIComponent(str)));
 }
 
-/* Cuando termina de llegar texto del micrófono */
-function autoMaybe(force){
- if(force)return;
- const raw=$("inputText").value.trim();
- if(raw.length>=2)translateText(true);
-}
-
-async function translateText(silent){
- const src=$("srcLang").value, dst=$("dstLang").value;
- const raw=$("inputText").value.trim();
- if(!raw)return;
- if(src===dst){if(!silent)showToast("Elige idiomas distintos.");return}
- if(!silent)$("resultBox").classList.add("loading");
-
- const out=await doTranslate(raw,src,dst);
- /* Si mientras traducía el usuario cambió el texto, no pisamos el resultado */
- if($("inputText").value.trim()!==raw && silent)return;
- renderResult(out,src,dst);
- if(!silent||out.mode!=="error")saveHistory(raw,out.text,src,dst,out.mode);
-}
-
-async function doTranslate(raw,src,dst){
- const key=normalize(raw);
-
- /* 1. Frase exacta en el diccionario */
- const exact=PACK_INDEX[src].get(key);
- if(exact!==undefined && PACK_DATA[exact][dst]){
-  return {text:PACK_DATA[exact][dst],pron:dst==="ru"?PACK_DATA[exact].pron||translitRu(PACK_DATA[exact][dst]):null,mode:"offline",entry:PACK_DATA[exact]};
- }
-
- /* 2. Palabra a palabra con diccionarios descargados */
- if(downloaded.has(src)&&downloaded.has(dst)){
-  const words=raw.split(/\s+/).filter(w=>w.length>0);
-  const outWords=[];let found=0;
-  for(const w of words){
-   const k=normalize(w);
-   const e=PACK_INDEX[src].get(k);
-   if(e!==undefined && PACK_DATA[e][dst]){outWords.push(PACK_DATA[e][dst].split(" / ")[0]);found++}
-   else outWords.push(w);
-  }
-  const meaningful=words.filter(w=>w.length>1).length||words.length;
-  if(found>0&&found>=Math.max(1,meaningful-1)){
-   return {text:outWords.join(" "),pron:dst==="ru"?translitRu(outWords.join(" ")):null,mode:"offline",entry:null};
-  }
- }
-
- /* 3. Online */
- if(navigator.onLine){
-  try{
-   const r=await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(raw)}&langpair=${src}|${dst}`);
-   const j=await r.json();
-   const t=j?.responseData?.translatedText;
-   if(t){return {text:t,pron:dst==="ru"?translitRu(t):null,mode:"online",entry:null}}
-  }catch(e){}
-  if(!silent)return {text:"⚠ Sin conexión con el servicio de traducción. Prueba con una frase del diccionario offline o revisa tu internet.",mode:"error",entry:null};
-  return {text:"⚠ Sin conexión. Escribe una frase del diccionario para traducir offline.",mode:"error",entry:null};
- }
- if(!silent)return {text:"⚠ Sin internet y no encontré esta frase en el diccionario offline. Descarga los diccionarios y usa frases comunes, o conéctate para traducción libre.",mode:"error",entry:null};
- return {text:"⚠ Sin internet. Escribe una frase del diccionario para traducir offline.",mode:"error",entry:null};
-}
-
-function renderResult(out,src,dst){
- const tag=out.mode==="offline"?'<span class="tag offline">OFFLINE</span>':out.mode==="online"?'<span class="tag online">ONLINE</span>':"";
- let html=escapeHTML(out.text)+tag;
- if(out.mode!=="error"&&getAutoType())html=`<span class="live-dot"></span>`+html;
- if(out.pron)html+=`<div class="pron">🔊 Se pronuncia: ${escapeHTML(out.pron)}</div>`;
- $("resultBox").innerHTML=html;
- $("voiceTools").style.display=out.mode==="error"?"none":"flex";
- lastTranslation={text:out.text,lang:dst};
-
- if(out.entry&&out.entry.meanings&&out.entry.meanings.length){
-  $("meaningsBox").innerHTML=`<div class="meanings"><h4>Significados</h4><ul>${out.entry.meanings.map(m=>`<li>• ${escapeHTML(m)}</li>`).join("")}</ul></div>`;
- }else if(out.entry){
-  const other=["es","ru","en"].filter(l=>l!==src&&l!==dst)
-   .map(l=>out.entry[l]?`<li>• En ${LANG_NAMES[l]}: ${escapeHTML(out.entry[l])}</li>`:"").join("");
-  $("meaningsBox").innerHTML=other?`<div class="meanings"><h4>Significados</h4><ul>${other}</ul></div>`:"";
- }else{$("meaningsBox").innerHTML=""}
-}
-
-function escapeHTML(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]))}
-
-/* ============ VOZ (TTS) ============ */
-function pickVoice(lang){
- const vs=speechSynthesis.getVoices();
- return vs.find(v=>v.lang.toLowerCase().startsWith(lang))
-     || vs.find(v=>v.lang.toLowerCase().split("-")[0]===lang)
-     || null;
-}
-function speak(){
- if(!lastTranslation)return;
- speechSynthesis.cancel();
- const u=new SpeechSynthesisUtterance(lastTranslation.text);
- u.lang=LANG_CODES[lastTranslation.lang];
- const v=pickVoice(lastTranslation.lang);
- if(v)u.voice=v;
- u.rate=0.9;
- speechSynthesis.speak(u);
-}
-function voicePause(){speechSynthesis.pause();showToast("Voz en pausa.")}
-function voiceResume(){speechSynthesis.resume();showToast("Voz continuada.")}
-function voiceStop(){speechSynthesis.cancel()}
-
-/* ============ AJUSTES DEL TELÉFONO (botones directos) ============ */
-function openVoiceSettings(){
- /* Abre la pantalla de Síntesis de voz de Android: ahí se descargan las voces */
- const ok=window.open("intent://#Intent;action=com.android.settings.TTS_SETTINGS;end","","_blank");
- if(!ok)showToast("Si no abrió: Ajustes → Sistema → Idiomas → Salida de síntesis de voz.");
-}
-function openMicSettings(){
- /* Abre los ajustes de la app para conceder el permiso de micrófono */
+/* ============ 1. CONEXIÓN ============ */
+async function connect(){
+ saveCfg();
+ if(!CFG.token||!CFG.owner||!CFG.repo){setStatus("connStatus","Falta token, usuario o repositorio.","err");return}
+ setStatus("connStatus",'<span class="spin"></span> Verificando…');
  try{
-  window.open(`intent://#Intent;action=android.settings.APPLICATION_DETAILS_SETTINGS;package=web.tuapp.yourbridgehome;end`,"","_blank");
-  showToast("En «Permisos» activa el micrófono.");
- }catch(e){showToast("Ve a Ajustes → Aplicaciones → Your Bridge Home → Permisos.")}
+  const repo=await gh("GET",`/repos/${CFG.owner}/${CFG.repo}`);
+  let wf=[];
+  try{wf=await gh("GET",`/repos/${CFG.owner}/${CFG.repo}/actions/workflows`)}catch(e){}
+  setStatus("connStatus",`✅ Conectado a <b>${repo.full_name}</b> (${repo.private?"privado":"público"}) · workflows: ${wf.workflows?wf.workflows.length:0}`,"ok");
+ }catch(e){setStatus("connStatus","❌ Error: "+e.message,"err")}
 }
 
-/* ============ MICRÓFONO CON PAUSA Y AUTO-TRADUCCIÓN ============ */
-function toggleMic(){
- if(micOn&&micPaused){resumeMic();return}
- if(micOn){pauseMic();return}
- startMic();
-}
-function startMic(){
- const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
- if(!SR){showToast("Tu navegador no soporta reconocimiento de voz. Usa Chrome.");return}
- recog=new SR();
- recog.lang=LANG_CODES[$("srcLang").value];
- recog.continuous=true;recog.interimResults=true;
- recog.onresult=e=>{
-  let interim="";let final="";
-  for(let i=e.resultIndex;i<e.results.length;i++){
-   if(e.results[i].isFinal)final+=e.results[i][0].transcript+" ";
-   else interim+=e.results[i][0].transcript;
-  }
-  if(interim.trim())$("inputText").value=interim.trim(); /* texto provisional visible al instante */
-  if(final.trim()){
-   $("inputText").value=final.trim();
-   if(getAutoVoice())translateText(true); /* traduce solo al terminar la frase */
-  }
- };
- recog.onend=()=>{if(micOn&&!micPaused)try{recog.start()}catch(e){}};
- recog.onerror=ev=>{
-  if(ev.error==="not-allowed"){showToast("Concede permiso al micrófono (botón azul de abajo).");stopMic()}
-  else if(ev.error==="no-speech"||ev.error==="network"){} /* esperado al pausar o sin red */
- };
- try{recog.start();micOn=true;micPaused=false;updateMicUI();showToast("Escuchando… se traduce solo al terminar cada frase.")}catch(e){}
-}
-function pauseMic(){micPaused=true;try{recog.stop()}catch(e){}updateMicUI();showToast("Pausado. Pulsa Continuar para seguir.")}
-function resumeMic(){if(!recog)return;micPaused=false;try{recog.start()}catch(e){}updateMicUI()}
-function stopMic(){micOn=false;micPaused=false;try{recog&&recog.stop()}catch(e){}updateMicUI()}
-function updateMicUI(){
- $("micDot").className="mic-dot"+(micOn?(micPaused?" paused":" live"):"");
- $("micState").textContent=micOn?(micPaused?"Micrófono en pausa — puedes continuar":"Escuchando…"):"Micrófono inactivo";
- $("micLabel").textContent=micOn?(micPaused?"Continuar":"Pausar"):"Hablar";
- $("micBtn").classList.toggle("green",micOn&&!micPaused);
- $("micBtn").classList.toggle("red",micOn&&micPaused);
+/* ============ SUBIR ARCHIVO (crea o reemplaza) ============ */
+async function putFile(path,contentB64,message){
+ let sha=null;
+ try{const f=await gh("GET",`/repos/${CFG.owner}/${CFG.repo}/contents/${path}?ref=`);sha=f.sha}catch(e){}
+ return gh("PUT",`/repos/${CFG.owner}/${CFG.repo}/contents/${path}`,{message,content:contentB64,...(sha?{sha}:{})});
 }
 
-/* ============ DICCIONARIOS DESCARGABLES ============ */
-function renderPacks(){
- const info={es:{flag:"🇪🇸",name:"Español"},ru:{flag:"🇷🇺",name:"Русский"},en:{flag:"🇬🇧",name:"English"}};
- $("packList").innerHTML=Object.keys(info).map(l=>{
-  const dl=downloaded.has(l);
-  return `<div class="pack"><span class="flag">${info[l].flag}</span>
-   <div><strong>Diccionario ${info[l].name}</strong><small>${PACK_SIZE} frases y palabras · ${dl?"listo para uso sin internet":"no descargado"}</small></div>
-   ${dl?`<button class="btn red" onclick="removePack('${l}')">Quitar</button>`:`<button class="btn" onclick="downloadPack('${l}')">Descargar</button>`}</div>`;
+/* ============ 2. NOMBRE E ICONO ============ */
+async function saveAppName(){
+ saveCfg();
+ const name=$("appName").value.trim();
+ if(!name){setStatus("iconStatus","Escribe un nombre.","err");return}
+ localStorage.setItem("ybh_appname",name);
+ setStatus("iconStatus",'<span class="spin"></span> Actualizando manifest.json…');
+ try{
+  let manifest;
+  try{
+   const f=await gh("GET",`/repos/${CFG.owner}/${CFG.repo}/contents/manifest.json`);
+   manifest=JSON.parse(decodeURIComponent(escape(atob(f.content.replace(/\s/g,"")))));
+  }catch(e){manifest={}}
+  manifest.name=name;
+  manifest.short_name=name.length>12?name.split(" ")[0]:name;
+  if(!manifest.start_url)manifest.start_url="./index.html";
+  if(!manifest.display)manifest.display="standalone";
+  if(!manifest.background_color)manifest.background_color="#0f172a";
+  if(!manifest.theme_color)manifest.theme_color="#0f172a";
+  if(!manifest.icons)manifest.icons=[
+   {src:"./icons/icon-192.png",sizes:"192x192",type:"image/png",purpose:"any"},
+   {src:"./icons/icon-512.png",sizes:"512x512",type:"image/png",purpose:"any"},
+   {src:"./icons/icon-512.png",sizes:"512x512",type:"image/png",purpose:"maskable"}];
+  await putFile("manifest.json",b64(JSON.stringify(manifest,null,2)),`App name: ${name}`);
+  setStatus("iconStatus",`✅ Nombre guardado: «${name}»`,"ok");
+ }catch(e){setStatus("iconStatus","❌ "+e.message,"err")}
+}
+
+/* Redimensionar imagen con canvas */
+function resizeImage(file,size){
+ return new Promise((res,rej)=>{
+  const img=new Image();
+  const rd=new FileReader();
+  rd.onload=()=>{img.onload=()=>{
+   const c=document.createElement("canvas");c.width=size;c.height=size;
+   const x=c.getContext("2d");x.fillStyle="#0f172a";x.fillRect(0,0,size,size);
+   const s=Math.min(img.width,img.height);
+   x.drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,size,size);
+   c.toBlob(b=>{const r=new FileReader();r.onload=()=>res(r.result.split(",")[1]);r.onerror=rej;r.readAsDataURL(b)},"image/png");
+  };img.onerror=rej;img.src=rd.result};
+  rd.onerror=rej;rd.readAsDataURL(file);
+ });
+}
+async function uploadIcons(){
+ saveCfg();
+ const f=$("iconFile").files[0];
+ if(!f){setStatus("iconStatus","Elige una imagen primero.","err");return}
+ setStatus("iconStatus",'<span class="spin"></span> Redimensionando…');
+ try{
+  const b192=await resizeImage(f,192), b512=await resizeImage(f,512);
+  $("prev192").src="data:image/png;base64,"+b192;
+  $("prev512").src="data:image/png;base64,"+b512;
+  setStatus("iconStatus",'<span class="spin"></span> Subiendo iconos…');
+  await putFile("icons/icon-192.png",b192,"Icon 192x192");
+  await putFile("icons/icon-512.png",b512,"Icon 512x512");
+  setStatus("iconStatus","✅ Iconos subidos a /icons/","ok");
+ }catch(e){setStatus("iconStatus","❌ "+e.message,"err")}
+}
+
+/* ============ 3. INDEX.HTML ============ */
+async function uploadHtml(){
+ saveCfg();
+ const f=$("htmlFile").files[0];
+ if(!f){setStatus("htmlStatus","Elige el archivo index.html.","err");return}
+ setStatus("htmlStatus",'<span class="spin"></span> Leyendo archivo…');
+ try{
+  const txt=await f.text();
+  await putFile("index.html",b64(txt),"Actualizar index.html");
+  setStatus("htmlStatus",`✅ index.html reemplazado (${(txt.length/1024).toFixed(1)} KB)`,"ok");
+ }catch(e){setStatus("htmlStatus","❌ "+e.message,"err")}
+}
+
+/* ============ 4. COMPILAR ============ */
+let pollTimer=null;
+async function startBuild(){
+ saveCfg();
+ setStatus("buildStatus",'<span class="spin"></span> Buscando workflow…');
+ try{
+  const wfs=await gh("GET",`/repos/${CFG.owner}/${CFG.repo}/actions/workflows`);
+  const wf=wfs.workflows.find(w=>w.state==="active");
+  if(!wf){setStatus("buildStatus","❌ No hay ningún workflow (.yml) en .github/workflows","err");return}
+  await gh("POST",`/repos/${CFG.owner}/${CFG.repo}/actions/workflows/${wf.id}/dispatches`,{ref:"main"}).catch(async()=>{
+   await gh("POST",`/repos/${CFG.owner}/${CFG.repo}/actions/workflows/${wf.id}/dispatches`,{ref:"master"});
+  });
+  setStatus("buildStatus",`✅ Compilación lanzada (${wf.name}). Esperando resultado…`,"ok");
+  pollRuns();
+ }catch(e){setStatus("buildStatus","❌ "+e.message,"err")}
+}
+
+async function checkRuns(){
+ saveCfg();
+ try{
+  const runs=await gh("GET",`/repos/${CFG.owner}/${CFG.repo}/actions/runs?per_page=5`);
+  renderRuns(runs.workflow_runs);
+ }catch(e){setStatus("buildStatus","❌ "+e.message,"err")}
+}
+
+function renderRuns(runs){
+ if(!runs||!runs.length){$("runsList").innerHTML='<div class="hint">Sin compilaciones todavía.</div>';return}
+ $("runsList").innerHTML=runs.map(r=>{
+  const b=r.status==="completed"?`b-${r.conclusion||""}`:`b-${r.status}`;
+  const label=r.status==="completed"?(r.conclusion==="success"?"✅ Éxito":r.conclusion==="failure"?"❌ Falló":r.conclusion):"⏳ "+r.status;
+  return `<div class="run"><span class="badge ${b}">${label}</span>
+   <span>${r.display_title||r.name}</span>
+   <small style="color:var(--muted)">${new Date(r.created_at).toLocaleString()}</small>
+   ${r.status==="completed"?`<button class="btn sec" style="margin:0;padding:8px 12px" onclick="downloadApk(${r.id})">⬇ APK</button>`:""}
+  </div>`;
  }).join("");
 }
-function downloadPack(l){
- downloaded.add(l);
- localStorage.setItem("ybh_packs",JSON.stringify([...downloaded]));
- renderPacks();
- showToast(`Diccionario ${LANG_NAMES[l]} descargado (${PACK_SIZE} entradas).`);
-}
-function removePack(l){
- downloaded.delete(l);
- localStorage.setItem("ybh_packs",JSON.stringify([...downloaded]));
- renderPacks();
- showToast(`Diccionario ${LANG_NAMES[l]} quitado. La traducción online sigue funcionando.`);
+
+async function pollRuns(){
+ clearInterval(pollTimer);
+ pollTimer=setInterval(async()=>{
+  try{
+   const runs=await gh("GET",`/repos/${CFG.owner}/${CFG.repo}/actions/runs?per_page=3`);
+   renderRuns(runs.workflow_runs);
+   const active=runs.workflow_runs.find(r=>r.status!=="completed");
+   if(active)setStatus("buildStatus",`<span class="spin"></span> Compilando… (run ${active.run_number}, estado: ${active.status})`,"ok");
+   else{
+    clearInterval(pollTimer);
+    const done=runs.workflow_runs[0];
+    if(done&&done.conclusion==="success")setStatus("buildStatus","✅ ¡Compilación lista! Descarga tu APK abajo.","ok");
+    else if(done)setStatus("buildStatus","❌ La compilación falló. Revisa Actions en GitHub para el detalle.","err");
+   }
+  }catch(e){}
+ },10000);
 }
 
-/* ============ HISTORIAL ============ */
-function saveHistory(raw,out,src,dst,mode){
- history.unshift({q:raw,a:out,src,dst,at:new Date().toLocaleString(),mode});
- history=history.slice(0,40);
- localStorage.setItem("ybh_history",JSON.stringify(history));
- renderHistory();
+async function downloadApk(runId){
+ try{
+  setStatus("buildStatus",'<span class="spin"></span> Buscando APK…');
+  const arts=await gh("GET",`/repos/${CFG.owner}/${CFG.repo}/actions/runs/${runId}/artifacts`);
+  const apk=arts.artifacts.find(a=>a.name.toLowerCase().includes("apk")||a.name.toLowerCase().includes("app"));
+  if(!apk){toast("No se encontró artefacto APK en esa compilación.");return}
+  const r=await gh("GET",`/repos/${CFG.owner}/${CFG.repo}/actions/artifacts/${apk.id}/zip`,null,true);
+  const blob=await r.blob();
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url;a.download=(apk.name||"app")+".zip";a.click();
+  URL.revokeObjectURL(url);
+  setStatus("buildStatus",`✅ Descargado ${apk.name}.zip — dentro está el .apk. Descomprime, copia al móvil e instala (permite «orígenes desconocidos» si lo pide).`,"ok");
+ }catch(e){setStatus("buildStatus","❌ "+e.message,"err")}
 }
-function renderHistory(){
- if(!history.length){$("historyList").innerHTML='<div class="empty">Sin traducciones todavía.</div>';return}
- $("historyList").innerHTML=history.map((h,i)=>
-  `<div class="history-item" onclick="restore(${i})"><strong>${escapeHTML(h.q)}</strong> → ${escapeHTML(h.a)}<small>${h.src.toUpperCase()} → ${h.dst.toUpperCase()} · ${escapeHTML(h.at)}</small></div>`).join("");
-}
-function restore(i){
- const h=history[i];
- $("srcLang").value=h.src;$("dstLang").value=h.dst;$("inputText").value=h.q;
- $("resultBox").textContent=h.a;$("voiceTools").style.display="flex";
- lastTranslation={text:h.a,lang:h.dst};
-}
-function clearHistory(){history=[];localStorage.removeItem("ybh_history");renderHistory();showToast("Historial vaciado.")}
-
-/* ============ UTILIDADES ============ */
-function swapLangs(){const s=$("srcLang").value;$("srcLang").value=$("dstLang").value;$("dstLang").value=s}
-function copyResult(){
- if(!lastTranslation){showToast("Nada que copiar.");return}
- navigator.clipboard?.writeText(lastTranslation.text).then(()=>showToast("Copiado.")).catch(()=>showToast("No se pudo copiar."));
-}
-function clearAll(){$("inputText").value="";$("resultBox").innerHTML='<span class="empty">La traducción aparecerá aquí.</span>';$("meaningsBox").innerHTML="";$("voiceTools").style.display="none";lastTranslation=null;stopMic()}
-
-/* Arranque */
-renderPacks();renderHistory();
 </script>
 </body>
 </html>
