@@ -7,7 +7,7 @@
 <link rel="manifest" href="./manifest.json">
 <title>Traductor | Your Bridge Home</title>
 <style>
-:root{--bg:#061222;--panel:#0d1d32;--gold:#d8b45a;--gold2:#f0d58b;--text:#f4f6fb;--muted:#a9b6c8;--line:#263b55;--good:#65d6a2;--danger:#ff8c8c}
+:root{--bg:#061222;--gold:#d8b45a;--gold2:#f0d58b;--blue:#43a6d9;--text:#f4f6fb;--muted:#a9b6c8;--line:#263b55;--good:#65d6a2;--danger:#ff8c8c}
 *{box-sizing:border-box}
 body{margin:0;background:linear-gradient(145deg,#050d19,#09182b 55%,#071426);color:var(--text);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
 header{position:sticky;top:0;z-index:5;background:#071426ef;border-bottom:1px solid #b8944938;backdrop-filter:blur(16px);padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
@@ -19,7 +19,7 @@ main{max-width:1000px;margin:auto;padding:24px 16px 60px}
 .tabs{display:flex;gap:8px;overflow:auto;padding:4px 0 14px;scrollbar-width:none}
 .tab{border:1px solid var(--line);background:#0b1a2c;color:var(--muted);border-radius:999px;padding:10px 15px;white-space:nowrap;cursor:pointer;font-size:13px}
 .tab.active{border-color:var(--gold);color:var(--gold2);background:#d8b45a16}
-.card{background:linear-gradient(145deg,#10233aeb,#0a192beb);border:1px solid #b8944930;border-radius:20px;padding:18px;box-shadow:0 18px 50px #0004}
+.card{background:linear-gradient(145deg,#10233aeb,#0a192beb);border:1px solid #b8944930;border-radius:20px;padding:18px;box-shadow:0 18px 50px #0004;margin-bottom:14px}
 .langbar{display:grid;grid-template-columns:1fr 48px 1fr;gap:10px;align-items:center;margin-bottom:14px}
 .langbar select,.field,.search{width:100%;background:#071526;color:var(--text);border:1px solid var(--line);border-radius:12px;padding:12px;font:inherit;outline:none}
 .swap{height:44px;width:44px;border-radius:50%;border:1px solid #b8944966;color:var(--gold2);background:#d8b45a12;font-size:20px;cursor:pointer}
@@ -31,15 +31,17 @@ main{max-width:1000px;margin:auto;padding:24px 16px 60px}
 .panefoot{display:flex;gap:7px;flex-wrap:wrap;padding:0 12px 12px}
 .mini{background:#122943;border:1px solid #2b4562;color:#dce7f5;border-radius:9px;padding:8px 10px;cursor:pointer;font-size:12px}
 .mini:hover,.tab:hover{border-color:var(--gold);color:var(--gold2)}
-.actions{display:flex;gap:9px;flex-wrap:wrap;margin:14px 0}
+.mini.del{color:var(--danger);border-color:#5a2b38}
+.actions{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin:14px 0}
 .primary{background:linear-gradient(135deg,#f0d58b,#b88c3c);color:#111b29;border:0;border-radius:12px;padding:12px 19px;font-weight:800;cursor:pointer}
 .secondary{background:#132943;border:1px solid #34516e;color:var(--text);border-radius:12px;padding:11px 15px;cursor:pointer}
-.status{color:var(--muted);font-size:12px;min-height:18px}
-.offline-badge{display:inline-block;padding:2px 10px;border-radius:10px;font-size:11px;font-weight:700;margin-left:8px}
-.offline-badge.on{background:#65d6a222;color:var(--good)}
-.offline-badge.off{background:#ff8c8c22;color:var(--danger)}
+.status{color:var(--muted);font-size:12px}
 .hint{color:var(--muted);font-size:12px;line-height:1.55}
 .section{display:none}.section.active{display:block}
+.pron{margin-top:12px;padding:13px;border-radius:13px;background:#43a6d90f;border:1px solid #43a6d93a}
+.pron b{color:var(--blue);font-size:11px;letter-spacing:.08em}
+.pron .big{font-size:20px;color:var(--gold2);margin:7px 0 9px;letter-spacing:.03em}
+.pronline{color:var(--blue);font-size:12px;margin-top:4px}
 .list{display:grid;gap:9px;margin-top:12px}
 .item{padding:13px;background:#0a1a2d;border:1px solid var(--line);border-radius:12px;display:flex;justify-content:space-between;gap:12px;align-items:center}
 .item small{display:block;color:var(--muted);margin-top:4px}
@@ -47,6 +49,8 @@ main{max-width:1000px;margin:auto;padding:24px 16px 60px}
 .phrasegrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-top:12px}
 .phrase{background:#0a1a2d;border:1px solid var(--line);padding:14px;border-radius:13px;cursor:pointer}
 .phrase b{color:var(--gold2);font-size:13px}.phrase p{font-size:12px;color:var(--muted);margin:7px 0 0}
+.pack{background:#0a1a2d;border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:10px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.pack b{color:var(--gold2)}
 footer{text-align:center;color:#71839a;font-size:11px;margin-top:35px;line-height:1.7}
 @media(max-width:680px){.transgrid{grid-template-columns:1fr}.pane textarea{min-height:120px}}
 </style>
@@ -60,7 +64,7 @@ footer{text-align:center;color:#71839a;font-size:11px;margin-top:35px;line-heigh
  </div>
 </header>
 <main>
- <div class="hero"><div class="eyebrow">Tu puente entre los idiomas</div><h1>Traductor inteligente</h1><p>Traduce al instante, funciona con y sin conexión.</p></div>
+ <div class="hero"><div class="eyebrow">Tu puente entre los idiomas</div><h1>Traductor inteligente</h1><p>Traduce, escucha, ve la pronunciación y aprende con tus diccionarios.</p></div>
  <nav class="tabs">
   <button class="tab active" data-tab="translate">✦ Traductor</button>
   <button class="tab" data-tab="history">◷ Historial</button>
@@ -80,6 +84,7 @@ footer{text-align:center;color:#71839a;font-size:11px;margin-top:35px;line-heigh
     <div class="pane"><div class="panehead"><span>ESCRIBE O HABLA</span><span id="count">0 / 5000</span></div>
      <textarea id="source" maxlength="5000" placeholder="Escribe aquí lo que quieres traducir…"></textarea>
      <div class="panefoot"><button class="mini" id="mic">🎙 Dictar</button><button class="mini" id="speakSource">🔊 Escuchar</button><button class="mini" id="clear">✕ Borrar</button></div>
+     <div class="pronline" id="srcPron" style="padding:0 13px 12px"></div>
     </div>
     <div class="pane"><div class="panehead"><span>TRADUCCIÓN</span><span id="autoState">Automática</span></div>
      <textarea id="result" readonly placeholder="Aquí aparecerá la traducción…"></textarea>
@@ -89,22 +94,33 @@ footer{text-align:center;color:#71839a;font-size:11px;margin-top:35px;line-heigh
    <div class="actions">
     <button class="primary" id="translateBtn">Traducir ahora</button>
     <span class="status" id="status">Escribe y la traducción aparece sola.</span>
-    <span id="netBadge" class="offline-badge on">En línea</span>
    </div>
-   <p class="hint">Sin internet: la app usa tu caché de traducciones y tu diccionario personal, sin demora.</p>
+   <div class="pron" id="pronBlock" style="display:none">
+    <b>🗣 CÓMO SE PRONUNCIA</b>
+    <div class="big" id="pronText"></div>
+    <button class="mini" id="speakPron">▶ Escuchar la pronunciación</button>
+   </div>
+   <p class="hint">Sin internet: la app responde al instante con tu caché y tu diccionario. La pronunciación del ruso se escribe con letras latinas y funciona sin conexión.</p>
   </div>
  </section>
 
- <section id="history" class="section"><div class="card"><h3>Historial</h3><p class="hint">Guardado en el dispositivo. Funciona como caché offline.</p><div id="historyList" class="list"></div><button class="secondary" id="clearHistory">Borrar historial</button></div></section>
+ <section id="history" class="section"><div class="card"><h3>Historial</h3><p class="hint">Cada entrada se puede escuchar o borrar por separado.</p><div id="historyList" class="list"></div><button class="secondary" id="clearHistory">🗑 Borrar historial</button></div></section>
  <section id="saved" class="section"><div class="card"><h3>Favoritos</h3><div id="savedList" class="list"></div></div></section>
  <section id="phrases" class="section"><div class="card"><h3>Frases para cada ocasión</h3><p class="hint">Toca una frase para cargarla en el traductor.</p><div id="phraseList" class="phrasegrid"></div></div></section>
- <section id="dictionary" class="section"><div class="card"><h3>Mi diccionario personal</h3><p class="hint">Tu vocabulario offline: la app lo consulta primero cuando no hay internet.</p>
-  <input class="field" id="word" placeholder="Palabra o expresión">
-  <input class="field" id="definition" placeholder="Significado / traducción" style="margin-top:9px">
-  <div class="actions"><button class="primary" id="addWord">Guardar palabra</button><button class="secondary" id="exportDict">Descargar JSON</button><label class="secondary" for="importDict" style="cursor:pointer">Importar JSON</label><input id="importDict" type="file" accept=".json" hidden></div>
-  <input class="search" id="dictSearch" placeholder="Buscar en mi diccionario">
-  <div id="dictList" class="list"></div>
- </div></section>
+ <section id="dictionary" class="section">
+  <div class="card"><h3>Diccionarios originales para descargar</h3>
+   <p class="hint">Descárgalos como archivo o instálalos directamente en tu diccionario personal con un toque.</p>
+   <div id="packList"></div>
+  </div>
+  <div class="card"><h3>Mi diccionario personal</h3>
+   <input class="field" id="word" placeholder="Palabra o expresión">
+   <input class="field" id="definition" placeholder="Significado / traducción" style="margin-top:9px">
+   <div class="actions"><button class="primary" id="addWord">Guardar palabra</button><button class="secondary" id="exportDict">⤓ Descargar mi diccionario</button><label class="secondary" for="importDict" style="cursor:pointer">📥 Importar</label><input id="importDict" type="file" accept=".json" hidden></div>
+   <input class="search" id="dictSearch" placeholder="Buscar en mi diccionario">
+   <div id="dictList" class="list"></div>
+   <div class="actions" style="margin-top:16px"><button class="secondary" id="wipeDict" style="color:var(--danger);border-color:#5a2b38">🗑 Eliminar TODO el diccionario</button></div>
+  </div>
+ </section>
 
  <footer>YOUR BRIDGE HOME · TRADUCTOR<br>Daynel Caminero · Administrador</footer>
 </main>
@@ -121,41 +137,70 @@ function write(k,v){localStorage.setItem("ybh_"+k,JSON.stringify(v))}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function status(t){$("status").textContent=t}
 
-/* --- Conexión --- */
-function updateNet(){
- var on=navigator.onLine;
- var b=$("netBadge");
- b.textContent=on?"En línea":"Sin conexión";
- b.className="offline-badge "+(on?"on":"off");
+/* ================= PRONUNCIACIÓN ================= */
+var RU_MAP={"а":"a","б":"b","в":"v","г":"g","д":"d","е":"e","ё":"yo","ж":"zh","з":"z","и":"i","й":"y","к":"k","л":"l","м":"m","н":"n","о":"o","п":"p","р":"r","с":"s","т":"t","у":"u","ф":"f","х":"j","ц":"ts","ч":"ch","ш":"sh","щ":"shch","ъ":"","ы":"y","ь":"","э":"e","ю":"yu","я":"ya"};
+function translitRu(text){
+ var out="",lower=text.toLowerCase();
+ for(var i=0;i<lower.length;i++){
+  var ch=lower[i];
+  if(RU_MAP.hasOwnProperty(ch)){
+   var t=RU_MAP[ch];
+   if(ch==="е"&&(i===0||"аеёиоуэюя".indexOf(lower[i-1])>-1))t="ye";
+   out+=t;
+  }else out+=ch;
+ }
+ return out;
 }
-window.addEventListener("online",updateNet);
-window.addEventListener("offline",updateNet);
 
-/* --- Pestañas --- */
-function setTab(t){
- document.querySelectorAll(".tab").forEach(function(b){b.classList.toggle("active",b.dataset.tab===t)});
- document.querySelectorAll(".section").forEach(function(s){s.classList.toggle("active",s.id===t)});
- if(t==="history")renderHistory();
- if(t==="saved")renderSaved();
- if(t==="dictionary")renderDict();
+var PHON_EN={"hello":"jélou","goodbye":"gudbái","please":"pliz","thank you":"zank iu","thanks":"zanks","water":"uóter","yes":"yes","no":"nóu","good":"gud","morning":"mórnin","how":"jáu","are":"ar","you":"iu","my":"mái","name":"néim","is":"is","much":"mach","help":"jelp","need":"níd","taxi":"táksi","hotel":"joutél","where":"uéer","when":"cuén","what":"uat","why":"cuái","who":"ju","stop":"stop","left":"left","right":"ráit","open":"óupen","close":"clóus","today":"tudéi","tomorrow":"tumórou","now":"náu","here":"jíer","there":"zéer","food":"fud","bread":"bred","milk":"milk","money":"máni","doctor":"dóctor","police":"polís","airport":"érport","phone":"fóun","card":"card","cash":"cash","cheap":"chíip","expensive":"ekspénsiv","beautiful":"biútiful","big":"big","small":"smol","cold":"cóuld","hot":"jot","good night":"gud náit","good morning":"gud mornin","how much":"jáu mach","where is":"uéer is","i don't understand":"ái dont anderstánd","excuse me":"ekskiús mi","see you":"sí iu"};
+function enPhonetic(text){
+ var lower=text.toLowerCase().replace(/[.,!?;:]/g,"");
+ if(PHON_EN[lower])return PHON_EN[lower];
+ var words=lower.split(/\s+/),out=[];
+ for(var i=0;i<words.length;i++){
+  if(PHON_EN[words[i]]){out.push(PHON_EN[words[i]]);continue}
+  var w=words[i]
+   .replace(/ough\b/,"ou")
+   .replace(/tion/,"shon").replace(/sion/,"shon")
+   .replace(/ph/,"f").replace(/th/,"z")
+   .replace(/ck/,"k").replace(/qu/,"ku")
+   .replace(/ee/,"i").replace(/ea/,"i")
+   .replace(/oo/,"u").replace(/ou/,"au")
+   .replace(/ai/,"ei").replace(/ay\b/,"ei").replace(/ey\b/,"ei")
+   .replace(/^wh/,"u").replace(/ght/,"t")
+   .replace(/e\b/,"").replace(/y\b/,"i")
+   .replace(/c(?=[eiy])/,"s").replace(/g(?=[eiy])/,"y")
+   .replace(/j/,"y");
+  out.push(w);
+ }
+ return out.join(" ");
 }
-document.querySelectorAll(".tab").forEach(function(b){b.addEventListener("click",function(){setTab(b.dataset.tab)})});
+function pronOf(text,lang){return lang==="ru"?translitRu(text):lang==="en"?enPhonetic(text):""}
+function updatePron(){
+ var text=$("result").value.trim(),to=$("to").value;
+ var block=$("pronBlock");
+ if(!text||(to!=="ru"&&to!=="en")){block.style.display="none";return}
+ block.style.display="block";
+ $("pronText").textContent="«"+pronOf(text,to)+"»";
+}
+$("speakPron").onclick=function(){speak($("result").value,$("to").value)};
+function updateSrcPron(){
+ var from=$("from").value;
+ $("srcPron").textContent=(from==="ru")?("🗣 "+translitRu($("source").value)):"";
+}
 
-/* --- Caché: la clave garantiza que la MISMA frase + idiomas responda sin red --- */
+/* ================= TRADUCCIÓN EN 3 CAPAS ================= */
 function cacheKey(a,f,t){return (f+"|"+t+"|"+a).toLowerCase()}
 function cacheGet(a,f,t){var c=read("cache",{});return c[cacheKey(a,f,t)]||null}
 function cachePut(a,b,f,t){var c=read("cache",{});c[cacheKey(a,f,t)]=b;write("cache",c)}
 
-/* --- Traducción en 3 capas: red → caché → diccionario --- */
 async function translate(){
  var text=$("source").value.trim(),from=$("from").value,to=$("to").value;
  if(!text)return;
- if(from===to){$("result").value=text;$("autoState").textContent="Listo";return}
-
- /* Capa 1: caché local (respuesta instantánea, 0 retraso) */
+ updateSrcPron();
+ if(from===to){$("result").value=text;$("autoState").textContent="Listo";updatePron();return}
  var hit=cacheGet(text,from,to);
- if(hit){$("result").value=hit;$("autoState").textContent="Caché · instantáneo";return}
-
+ if(hit){$("result").value=hit;$("autoState").textContent="Caché · instantáneo";updatePron();return}
  if(navigator.onLine){
   $("autoState").textContent="Traduciendo…";
   try{
@@ -169,53 +214,37 @@ async function translate(){
    var h=read("history");h.unshift({a:text,b:out,from:from,to:to,date:new Date().toLocaleString()});
    write("history",h.slice(0,60));
    status("Traducción completada.");
-   return;
-  }catch(e){/* sigue a capa 2/3 */}
+   updatePron();return;
+  }catch(e){}
  }
-
- /* Capa 2: diccionario personal (coincidencia exacta o parcial) */
- var dict=read("dict");
- var low=text.toLowerCase();
- var m=null;
- for(var i=0;i<dict.length;i++){
-  if(dict[i].w.toLowerCase()===low){m=dict[i];break}
- }
- if(!m){for(var j=0;j<dict.length;j++){if(low.indexOf(dict[j].w.toLowerCase())>-1){m=dict[j];break}}}
- if(m){
-  $("result").value=m.d;$("autoState").textContent="Diccionario personal";
-  status("Traducido desde tu diccionario (sin internet).");
-  return;
- }
-
- /* Capa 3: aviso honesto */
- $("result").value="";
- $("autoState").textContent="Sin conexión";
+ var dict=read("dict"),low=text.toLowerCase(),m=null,i;
+ for(i=0;i<dict.length;i++){if(String(dict[i].w).toLowerCase()===low){m=dict[i];break}}
+ if(!m)for(i=0;i<dict.length;i++){if(low.indexOf(String(dict[i].w).toLowerCase())>-1){m=dict[i];break}}
+ if(m){$("result").value=m.d;$("autoState").textContent="Diccionario personal";updatePron();return}
+ $("result").value="";$("autoState").textContent="Sin conexión";
  status("Sin internet y sin coincidencia local. Añade la palabra al diccionario para usarla offline.");
 }
 $("translateBtn").onclick=translate;
 
-/* --- Traducción automática mientras escribes (con pausa: espera a que dejes de teclear) --- */
 function schedule(force){
  clearTimeout(timer);
- var text=$("source").value.trim();
  $("count").textContent=$("source").value.length+" / 5000";
- if(!text){$("result").value="";$("autoState").textContent="Automática";return}
+ if(!$("source").value.trim()){$("result").value="";$("autoState").textContent="Automática";$("pronBlock").style.display="none";$("srcPron").textContent="";return}
  $("autoState").textContent="…";
  timer=setTimeout(translate,force?120:650);
 }
 $("source").addEventListener("input",function(){schedule(false)});
 $("from").onchange=function(){schedule(true)};
 $("to").onchange=function(){schedule(true)};
-
 $("swap").onclick=function(){
  var a=$("from").value;$("from").value=$("to").value;$("to").value=a;
  $("source").value=$("result").value;$("result").value="";
  schedule(true);
 };
 
-/* --- Voz --- */
+/* ================= VOZ ================= */
 function speak(text,lang){
- if(!text||!text.trim())return status("No hay texto para reproducir.");
+ if(!text||!String(text).trim())return status("No hay texto para reproducir.");
  if(!("speechSynthesis"in window))return status("Este navegador no admite lectura en voz alta.");
  speechSynthesis.cancel();
  var u=new SpeechSynthesisUtterance(text);
@@ -224,7 +253,6 @@ function speak(text,lang){
 }
 $("speakSource").onclick=function(){speak($("source").value,$("from").value)};
 $("speakResult").onclick=function(){speak($("result").value,$("to").value)};
-
 $("mic").onclick=function(){
  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
  if(!SR)return status("El dictado no está disponible en este navegador. Usa el micrófono del teclado.");
@@ -241,8 +269,7 @@ $("mic").onclick=function(){
  recognition.onend=function(){$("mic").textContent="🎙 Dictar";recognition=null};
  recognition.start();
 };
-
-$("clear").onclick=function(){$("source").value="";$("result").value="";$("count").textContent="0 / 5000";schedule(true)};
+$("clear").onclick=function(){$("source").value="";$("result").value="";schedule(true)};
 $("copy").onclick=async function(){try{await navigator.clipboard.writeText($("result").value);status("Copiado.")}catch(e){status("No se pudo copiar.")}};
 $("favorite").onclick=function(){
  var a=$("source").value.trim(),b=$("result").value.trim();
@@ -251,49 +278,83 @@ $("favorite").onclick=function(){
  write("saved",f);status("Guardado en favoritos.");
 };
 
-/* --- Historial / Favoritos --- */
+/* ================= HISTORIAL Y FAVORITOS ================= */
 function renderHistory(){
  var h=read("history");
- $("historyList").innerHTML=h.length?h.map(function(x){
-  return '<div class="item"><div>'+esc(x.a)+'<small>'+esc(x.from)+' → '+esc(x.to)+' · '+esc(x.date||"")+'</small><div class="trans">'+esc(x.b)+'</div></div><button class="mini" data-use="'+esc(x.a)+'" data-from="'+esc(x.from)+'" data-to="'+esc(x.to)+'">Usar</button></div>';
+ $("historyList").innerHTML=h.length?h.map(function(x,i){
+  return '<div class="item"><div>'+esc(x.a)+'<small>'+esc(x.from)+' → '+esc(x.to)+' · '+esc(x.date||"")+'</small><div class="trans">'+esc(x.b)+'</div><div class="pronline">🗣 '+esc(pronOf(x.b,x.to))+'</div></div><div style="display:flex;gap:6px"><button class="mini" data-say="'+i+'">▶</button><button class="mini del" data-hdel="'+i+'">🗑</button></div></div>';
  }).join(""):'<p class="hint">Todavía no tienes traducciones.</p>';
 }
 function renderSaved(){
  var f=read("saved");
  $("savedList").innerHTML=f.length?f.map(function(x,i){
-  return '<div class="item"><div>'+esc(x.a)+'<small>'+esc(x.from)+' → '+esc(x.to)+'</small><div class="trans">'+esc(x.b)+'</div></div><button class="mini" data-del="'+i+'">Quitar</button></div>';
+  return '<div class="item"><div>'+esc(x.a)+'<small>'+esc(x.from)+' → '+esc(x.to)+'</small><div class="trans">'+esc(x.b)+'</div><div class="pronline">🗣 '+esc(pronOf(x.b,x.to))+'</div></div><div style="display:flex;gap:6px"><button class="mini" data-use="'+esc(x.a)+'" data-from="'+esc(x.from)+'" data-to="'+esc(x.to)+'">Usar</button><button class="mini del" data-sdel="'+i+'">🗑</button></div></div>';
  }).join(""):'<p class="hint">Aún no has guardado favoritos.</p>';
 }
 document.addEventListener("click",function(e){
- var u=e.target.closest("[data-use]");
- if(u){$("source").value=u.dataset.use;$("from").value=u.dataset.from;$("to").value=u.dataset.to;setTab("translate");schedule(true)}
- var d=e.target.closest("[data-del]");
- if(d){var f=read("saved");f.splice(Number(d.dataset.del),1);write("saved",f);renderSaved()}
+ var el;
+ if(el=e.target.closest("[data-say]")){var x=read("history")[Number(el.dataset.say)];if(x)speak(x.b,x.to)}
+ if(el=e.target.closest("[data-hdel]")){var h=read("history");h.splice(Number(el.dataset.hdel),1);write("history",h);renderHistory()}
+ if(el=e.target.closest("[data-use]")){$("source").value=el.dataset.use;$("from").value=el.dataset.from;$("to").value=el.dataset.to;setTab("translate");schedule(true)}
+ if(el=e.target.closest("[data-sdel]")){var f=read("saved");f.splice(Number(el.dataset.sdel),1);write("saved",f);renderSaved()}
 });
 $("clearHistory").onclick=function(){if(confirm("¿Borrar todo el historial?")){write("history",[]);renderHistory()}};
 
-/* --- Frases --- */
-var phrases=[
- ["Hola, ¿cómo estás?","Hello, how are you?","Привет, как дела?"],
- ["¿Cuánto cuesta?","How much does it cost?","Сколько это стоит?"],
- ["Necesito ayuda.","I need help.","Мне нужна помощь."],
- ["¿Dónde está el baño?","Where is the bathroom?","Где туалет?"],
- ["Muchas gracias.","Thank you very much.","Большое спасибо."],
- ["No entiendo. ¿Puede repetir?","I don't understand. Could you repeat?","Я не понимаю. Повторите, пожалуйста."],
- ["¿Aceptan tarjeta?","Do you accept cards?","Вы принимаете карты?"],
- ["Necesito un taxi.","I need a taxi.","Мне нужно такси."],
- ["¿Habla español o ruso?","Do you speak Spanish or Russian?","Вы говорите по-испански или по-русски?"]
-];
-$("phraseList").innerHTML=phrases.map(function(p){
- return '<div class="phrase" data-es="'+esc(p[0])+'"><b>'+esc(p[0])+'</b><p>🇬🇧 '+esc(p[1])+'</p><p>🇷🇺 '+esc(p[2])+'</p></div>';
-}).join("");
-$("phraseList").onclick=function(e){
- var p=e.target.closest(".phrase");if(!p)return;
- $("source").value=p.dataset.es;$("from").value="es";$("to").value="en";
- setTab("translate");schedule(true);
-};
+/* ================= PESTAÑAS ================= */
+function setTab(t){
+ document.querySelectorAll(".tab").forEach(function(b){b.classList.toggle("active",b.dataset.tab===t)});
+ document.querySelectorAll(".section").forEach(function(s){s.classList.toggle("active",s.id===t)});
+ if(t==="history")renderHistory();
+ if(t==="saved")renderSaved();
+ if(t==="dictionary"){renderPacks();renderDict()}
+}
+document.querySelectorAll(".tab").forEach(function(b){b.addEventListener("click",function(){setTab(b.dataset.tab)})});
 
-/* --- Diccionario personal (offline) --- */
+/* ================= PACKS ORIGINALES (integrados) ================= */
+var RU_PACK="hola|привет\nadiós|до свидания\nbuenos días|доброе утро\nbuenas tardes|добрый день\nbuenas noches|доброй ночи\ngracias|спасибо\nmuchas gracias|большое спасибо\npor favor|пожалуйста\nde nada|не за что\nsí|да\nno|нет\nperdón|извините\nlo siento|мне жаль\n¿cómo estás?|как дела?\nbien|хорошо\nmal|плохо\n¿cómo te llamas?|как тебя зовут?\nme llamo…|меня зовут…\nmucho gusto|очень приятно\nhasta luego|до встречи\nuno|один\ndos|два\ntres|три\ncuatro|четыре\ncinco|пять\nseis|шесть\nsiete|семь\nocho|восемь\nnueve|девять\ndiez|десять\ncero|ноль\nhombre|мужчина\nmujer|женщина\nniño|ребёнок\namigo|друг\npadre|отец\nmadre|мать\nhijo|сын\nhija|дочь\nhermano|брат\nhermana|сестра\nesposo|муж\nesposa|жена\nagua|вода\npan|хлеб\nleche|молоко\ncarne|мясо\npescado|рыба\nsal|соль\nazúcar|сахар\nté|чай\ncafé|кофе\nhuevo|яйцо\nsopa|суп\nmanzana|яблоко\npatata|картошка\narroz|рис\nqueso|сыр\ncerveza|пиво\nvino|вино\ncasa|дом\nhabitación|комната\ncocina|кухня\nbaño|туалет\ncalle|улица\ntienda|магазин\nmercado|рынок\nhospital|больница\nfarmacia|аптека\nbanco|банк\nescuela|школа\ntrabajo|работа\nhotel|отель\nrestaurante|ресторан\nestación|вокзал\naeropuerto|аэропорт\nciudad|город\npaís|страна\ncoche|машина\nautobús|автобус\ntren|поезд\navión|самолёт\ntaxi|такси\nbillete|билет\nllave|ключ\nteléfono|телефон\ndinero|деньги\ntarjeta|карта\ncomprar|покупать\nvender|продавать\nhablar|говорить\ndecir|сказать\nentender|понимать\nsaber|знать\nquerer|хотеть\npoder|мочь\nhacer|делать\nir|идти\nvenir|приходить\ncomer|есть\nbeber|пить\ndormir|спать\nvivir|жить\nver|видеть\nescuchar|слушать\nleer|читать\nescribir|писать\nayudar|помогать\nesperar|ждать\nnecesitar|нужно\nmédico|врач\nenfermera|медсестра\npolicía|полиция\ncliente|клиент\nproblema|проблема\npregunta|вопрос\nrespuesta|ответ\npalabra|слово\nfrase|фраза\nlibro|книга\ncarta|письмо\ndocumento|документ\npasaporte|паспорт\nseguro|страховка\nhoy|сегодня\nmañana|завтра\nayer|вчера\nahora|сейчас\ntemprano|рано\ntarde|поздно\nsemana|неделя\nmes|месяц\naño|год\nlunes|понедельник\ndomingo|воскресенье\ntiempo|время\nhora|час\nminuto|минута\ngrande|большой\npequeño|маленький\nbueno|хороший\nmalo|плохой\nnuevo|новый\nviejo|старый\nbarato|дешёвый\ncaro|дорогой\nrápido|быстрый\nlento|медленный\nfrío|холодный\ncaliente|горячий\nrico|вкусный\nbonito|красивый\nfeliz|счастливый\ncansado|усталый\nrojo|красный\nazul|синий\nverde|зелёный\nblanco|белый\nnegro|чёрный\namarillo|жёлтый\nizquierda|налево\nderecha|направо\nrecto|прямо\ncerca|близко\nlejos|далеко\n¿dónde?|где?\n¿cuándo?|когда?\n¿qué?|что?\n¿quién?|кто?\n¿por qué?|почему?\n¿cuánto?|сколько?\ntodo|всё\nnada|ничего\nalgo|что-то\ny|и\npero|но\nporque|потому что\nsi|если\nnombre|имя\ndirección|адрес\nnúmero|номер";
+
+var EN_PACK="hello|hello\nadiós|goodbye\nbuenos días|good morning\nbuenas tardes|good afternoon\nbuenas noches|good night\ngracias|thank you\nmuchas gracias|thank you very much\npor favor|please\nde nada|you're welcome\nsí|yes\nno|no\nperdón|excuse me\nlo siento|I'm sorry\n¿cómo estás?|how are you?\nbien|fine\nmal|bad\n¿cómo te llamas?|what's your name?\nme llamo…|my name is…\nmucho gusto|nice to meet you\nhasta luego|see you later\nuno|one\ndos|two\ntres|three\ncuatro|four\ncinco|five\nseis|six\nsiete|seven\nocho|eight\nnueve|nine\ndiez|ten\ncero|zero\nhombre|man\nmujer|woman\nniño|child\namigo|friend\npadre|father\nmadre|mother\nhijo|son\nhija|daughter\nhermano|brother\nhermana|sister\nesposo|husband\nesposa|wife\nagua|water\npan|bread\nleche|milk\ncarne|meat\npescado|fish\nsal|salt\nazúcar|sugar\nté|tea\ncafé|coffee\nhuevo|egg\nsopa|soup\nmanzana|apple\npatata|potato\narroz|rice\nqueso|cheese\ncerveza|beer\nvino|wine\ncasa|house\nhabitación|room\ncocina|kitchen\nbaño|bathroom\ncalle|street\ntienda|shop\nmercado|market\nhospital|hospital\nfarmacia|pharmacy\nbanco|bank\nescuela|school\ntrabajo|work\nhotel|hotel\nrestaurante|restaurant\nestación|station\naeropuerto|airport\nciudad|city\npaís|country\ncoche|car\nautobús|bus\ntren|train\navión|plane\ntaxi|taxi\nbillete|ticket\nllave|key\nteléfono|phone\ndinero|money\ntarjeta|card\ncomprar|to buy\nvender|to sell\nhablar|to speak\ndecir|to say\nentender|to understand\nsaber|to know\nquerer|to want\npoder|can\nhacer|to do\nir|to go\nvenir|to come\ncomer|to eat\nbeber|to drink\ndormir|to sleep\nvivir|to live\nver|to see\nescuchar|to listen\nleer|to read\nescribir|to write\nayudar|to help\nesperar|to wait\nnecesitar|to need\nmédico|doctor\nenfermera|nurse\npolicía|police\ncliente|client\nproblema|problem\npregunta|question\nrespuesta|answer\npalabra|word\nfrase|sentence\nlibro|book\ncarta|letter\ndocumento|document\npasaporte|passport\nseguro|insurance\nhoy|today\nmañana|tomorrow\nayer|yesterday\nahora|now\ntemprano|early\ntarde|late\nsemana|week\nmes|month\naño|year\nlunes|Monday\ndomingo|Sunday\ntiempo|time\nhora|hour\nminuto|minute\ngrande|big\npequeño|small\nbueno|good\nmalo|bad\nnuevo|new\nviejo|old\nbarato|cheap\ncaro|expensive\nrápido|fast\nlento|slow\nfrío|cold\ncaliente|hot\nrico|tasty\nbonito|beautiful\nfeliz|happy\ncansado|tired\nrojo|red\nazul|blue\nverde|green\nblanco|white\nnegro|black\namarillo|yellow\nizquierda|left\nderecha|right\nrecto|straight\ncerca|near\nlejos|far\n¿dónde?|where?\n¿cuándo?|when?\n¿qué?|what?\n¿quién?|who?\n¿por qué?|why?\n¿cuánto?|how much?\ntodo|everything\nnada|nothing\nalgo|something\ny|and\npero|but\nporque|because\nsi|if\nnombre|name\ndirección|address\nnúmero|number";
+
+var TRAVEL_PACK="¿Dónde está el baño?|Where is the bathroom?|Где туалет?\n¿Cuánto cuesta?|How much does it cost?|Сколько это стоит?\nNecesito ayuda.|I need help.|Мне нужна помощь.\nNo entiendo.|I don't understand.|Я не понимаю.\n¿Habla español o ruso?|Do you speak Spanish or Russian?|Вы говорите по-испански или по-русски?\nNecesito un taxi.|I need a taxi.|Мне нужно такси.\nQuiero reservar una habitación.|I would like to book a room.|Я хочу забронировать номер.\n¿Aceptan tarjeta?|Do you accept cards?|Вы принимаете карты?\nLa cuenta, por favor.|The bill, please.|Счёт, пожалуйста.\n¿Dónde está la estación?|Where is the station?|Где вокзал?\nEstoy perdido.|I am lost.|Я потерялся.\nLlama a una ambulancia.|Call an ambulance.|Вызовите скорую.\n¿Cuándo sale el tren?|When does the train leave?|Когда отходит поезд?\n¿Me puede repetir más despacio?|Can you repeat slowly?|Повторите, пожалуйста, медленнее.";
+
+function parsePack(str){
+ return str.trim().split("\n").map(function(l){
+  var i=l.indexOf("|");
+  return {w:l.slice(0,i).trim(),d:l.slice(i+1).trim()};
+ });
+}
+var PACKS=[
+ {id:"ru",name:"Diccionario original ES → RU",desc:"Vocabulario esencial ruso: saludos, familia, comida, ciudad, verbos y colores.",from:"es",to:"ru",words:parsePack(RU_PACK)},
+ {id:"en",name:"Diccionario original ES → EN",desc:"Vocabulario esencial inglés con los mismos temas.",from:"es",to:"en",words:parsePack(EN_PACK)},
+ {id:"travel",name:"Pack de frases de viaje",desc:"Las frases más necesarias para viajar, en inglés y ruso.",from:"es",to:"multi",words:parsePack(TRAVEL_PACK)}
+];
+
+function renderPacks(){
+ $("packList").innerHTML=PACKS.map(function(p,i){
+  return '<div class="pack"><div style="flex:1;min-width:180px"><b>⤓ '+esc(p.name)+'</b><small class="hint" style="display:block;margin-top:4px">'+esc(p.desc)+'</small><small class="hint">'+p.words.length+' entradas</small></div><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="mini" data-pdl="'+i+'">⤓ Descargar</button><button class="mini" data-pin="'+i+'">＋ Añadir a mi diccionario</button></div></div>';
+ }).join("");
+}
+document.addEventListener("click",function(e){
+ var el;
+ if(el=e.target.closest("[data-pdl]")){
+  var p=PACKS[Number(el.dataset.pdl)];
+  var blob=new Blob([JSON.stringify({name:p.name,from:p.from,to:p.to,words:p.words},null,2)],{type:"application/json"});
+  var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="bridge-"+p.id+".json";a.click();
+  status("Diccionario descargado.");
+ }
+ if(el=e.target.closest("[data-pin]")){
+  var pk=PACKS[Number(el.dataset.pin)];
+  var dict=read("dict"),added=0;
+  pk.words.forEach(function(wd){
+   var dup=dict.some(function(x){return String(x.w).toLowerCase()===wd.w.toLowerCase()&&x.d===wd.d});
+   if(!dup){dict.unshift({w:wd.w,d:wd.d});added++}
+  });
+  write("dict",dict);renderDict();
+  status("Añadidas "+added+" palabras a tu diccionario.");
+ }
+});
+
+/* ================= DICCIONARIO PERSONAL ================= */
 $("addWord").onclick=function(){
  var w=$("word").value.trim(),d=$("definition").value.trim();
  if(!w||!d)return status("Escribe la palabra y su significado.");
@@ -302,44 +363,72 @@ $("addWord").onclick=function(){
 };
 function renderDict(){
  var q=($("dictSearch").value||"").toLowerCase();
- var d=read("dict").filter(function(x){return (x.w+" "+x.d).toLowerCase().indexOf(q)>-1});
- $("dictList").innerHTML=d.length?d.map(function(x){
-  return '<div class="item"><div><b>'+esc(x.w)+'</b><small>'+esc(x.d)+'</small></div></div>';
+ var d=read("dict").filter(function(x){return (String(x.w)+" "+String(x.d)).toLowerCase().indexOf(q)>-1});
+ $("dictList").innerHTML=d.length?d.map(function(x,i){
+  return '<div class="item"><div><b>'+esc(x.w)+'</b><small>'+esc(x.d)+'</small></div><button class="mini del" data-ddel="'+i+'">🗑</button></div>';
  }).join(""):'<p class="hint">No hay palabras guardadas que coincidan.</p>';
 }
 $("dictSearch").oninput=renderDict;
+document.addEventListener("click",function(e){
+ var el=e.target.closest("[data-ddel]");
+ if(el){var dict=read("dict");dict.splice(Number(el.dataset.ddel),1);write("dict",dict);renderDict()}
+});
 $("exportDict").onclick=function(){
  var blob=new Blob([JSON.stringify(read("dict"),null,2)],{type:"application/json"});
- var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="bridge-diccionario.json";a.click();
+ var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="bridge-mi-diccionario.json";a.click();
 };
 $("importDict").onchange=async function(e){
  try{
   var data=JSON.parse(await e.target.files[0].text());
-  if(!Array.isArray(data))throw new Error();
-  write("dict",data.concat(read("dict")).slice(0,3000));
-  renderDict();status("Diccionario importado.");
- }catch(err){status("Archivo no válido.")}
+  var words=Array.isArray(data)?data:(data&&Array.isArray(data.words)?data.words:null);
+  if(!words)throw new Error();
+  var dict=read("dict"),added=0;
+  words.forEach(function(wd){
+   if(wd&&wd.w&&wd.d){
+    var dup=dict.some(function(x){return String(x.w).toLowerCase()===String(wd.w).toLowerCase()&&x.d===wd.d});
+    if(!dup){dict.unshift({w:wd.w,d:wd.d});added++}
+   }
+  });
+  write("dict",dict);renderDict();
+  status("Importadas "+added+" palabras nuevas.");
+ }catch(err){status("El archivo no tiene un formato de diccionario válido.")}
  e.target.value="";
 };
+$("wipeDict").onclick=function(){
+ if(confirm("¿Seguro que quieres eliminar TODO tu diccionario personal? Esta acción no se puede deshacer.")){
+  write("dict",[]);renderDict();status("Diccionario eliminado.");
+ }
+};
 
-/* --- Instalación como app --- */
+/* ================= FRASES ================= */
+$("phraseList").innerHTML=[
+ ["¿Cuánto cuesta?","How much does it cost?","Сколько это стоит?"],
+ ["Necesito ayuda.","I need help.","Мне нужна помощь."],
+ ["¿Dónde está el aeropuerto?","Where is the airport?","Где находится аэропорт?"],
+ ["Muchas gracias.","Thank you very much.","Большое спасибо."],
+ ["¿Aceptan tarjeta?","Do you accept cards?","Вы принимаете карты?"],
+ ["Necesito un taxi.","I need a taxi.","Мне нужно такси."]
+].map(function(p){
+ return '<div class="phrase" data-es="'+esc(p[0])+'"><b>'+esc(p[0])+'</b><p>🇬🇧 '+esc(p[1])+'</p><p>🇷🇺 '+esc(p[2])+'</p></div>';
+}).join("");
+$("phraseList").onclick=function(e){
+ var p=e.target.closest(".phrase");if(!p)return;
+ $("source").value=p.dataset.es;$("from").value="es";$("to").value="en";
+ setTab("translate");schedule(true);
+};
+
+/* ================= INSTALACIÓN ================= */
 var deferredPrompt=null;
-window.addEventListener("beforeinstallprompt",function(e){
- e.preventDefault();deferredPrompt=e;
- $("installBtn").style.display="block";
-});
+window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();deferredPrompt=e;$("installBtn").style.display="block"});
 $("installBtn").onclick=function(){
  if(deferredPrompt){deferredPrompt.prompt();deferredPrompt=null}
  else status("Usa el menú del navegador: «Añadir a pantalla de inicio».");
 };
 window.addEventListener("appinstalled",function(){$("installBtn").style.display="none";status("¡App instalada!")});
 
-/* --- Service worker --- */
-if("serviceWorker" in navigator){
- navigator.serviceWorker.register("./sw.js").catch(function(e){console.warn("SW:",e)});
-}
+if("serviceWorker" in navigator){navigator.serviceWorker.register("./sw.js").catch(function(e){console.warn("SW:",e)})}
 
-updateNet();renderDict();renderHistory();
+renderPacks();renderDict();renderHistory();
 })();
 </script>
 </body>
