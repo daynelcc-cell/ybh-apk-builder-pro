@@ -1,0 +1,81 @@
+name: Build Android APK
+on:
+  workflow_dispatch:
+    inputs:
+      app_url:
+        description: "URL pública HTTPS de la web que abrirá la aplicación"
+        required: true
+        type: string
+      app_name:
+        description: "Nombre visible de la aplicación"
+        required: true
+        default: "Your Bridge Home"
+        type: string
+      app_id:
+        description: "Identificador Android (ej. com.yourbridgehome.app)"
+        required: true
+        default: "com.yourbridgehome.app"
+        type: string
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validate inputs
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "${{ inputs.app_url }}" =~ ^https://[A-Za-z0-9.-]+(:[0-9]+)?(/.*)?$ ]] || { echo "La URL debe ser HTTPS."; exit 1; }
+          [[ "${{ inputs.app_id }}" =~ ^[a-zA-Z][a-zA-Z0-9_]*(\.[a-zA-Z][a-zA-Z0-9_]*)+$ ]] || { echo "Identificador Android inválido."; exit 1; }
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: android-actions/setup-android@v3
+      - name: Install Capacitor and create Android wrapper
+        shell: bash
+        env:
+          APP_URL: ${{ inputs.app_url }}
+          APP_NAME: ${{ inputs.app_name }}
+          APP_ID: ${{ inputs.app_id }}
+        run: |
+          set -euo pipefail
+          mkdir -p www
+          cat > package.json <<'EOF'
+          {"name":"ybh-webview-app","version":"1.0.0","private":true}
+          EOF
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+          cat > capacitor.config.json <<EOF
+          {
+            "appId": "${APP_ID}",
+            "appName": "${APP_NAME}",
+            "webDir": "www",
+            "server": {
+              "url": "${APP_URL}",
+              "cleartext": false,
+              "androidScheme": "https"
+            }
+          }
+          EOF
+          cat > www/index.html <<'EOF'
+          <!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Abriendo aplicación</title></head><body><p>Abriendo el sitio… Si no carga, comprueba tu conexión a Internet.</p></body></html>
+          EOF
+          npx cap add android
+          npx cap sync android
+      - name: Build debug APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+      - name: Publish APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
