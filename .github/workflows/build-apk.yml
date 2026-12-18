@@ -24,10 +24,13 @@ jobs:
     steps:
       - name: Validate inputs
         shell: bash
+        env:
+          APP_URL: ${{ inputs.app_url }}
+          APP_ID: ${{ inputs.app_id }}
         run: |
           set -euo pipefail
-          [[ "${{ inputs.app_url }}" =~ ^https://[A-Za-z0-9.-]+(:[0-9]+)?(/.*)?$ ]] || { echo "La URL debe ser HTTPS."; exit 1; }
-          [[ "${{ inputs.app_id }}" =~ ^[a-zA-Z][a-zA-Z0-9_]*(\.[a-zA-Z][a-zA-Z0-9_]*)+$ ]] || { echo "Identificador Android inválido."; exit 1; }
+          [[ "$APP_URL" =~ ^https://[A-Za-z0-9.-]+(:[0-9]+)?(/[^[:space:]]*)?$ ]] || { echo "La URL debe ser HTTPS."; exit 1; }
+          [[ "$APP_ID" =~ ^[a-zA-Z][a-zA-Z0-9_]*(\.[a-zA-Z][a-zA-Z0-9_]*)+$ ]] || { echo "Identificador Android inválido."; exit 1; }
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
@@ -50,18 +53,21 @@ jobs:
           {"name":"ybh-webview-app","version":"1.0.0","private":true}
           EOF
           npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
-          cat > capacitor.config.json <<EOF
-          {
-            "appId": "${APP_ID}",
-            "appName": "${APP_NAME}",
-            "webDir": "www",
-            "server": {
-              "url": "${APP_URL}",
-              "cleartext": false,
-              "androidScheme": "https"
-            }
+          python - <<'PY'
+          import json, os
+          config = {
+              "appId": os.environ["APP_ID"],
+              "appName": os.environ["APP_NAME"],
+              "webDir": "www",
+              "server": {
+                  "url": os.environ["APP_URL"],
+                  "cleartext": False,
+                  "androidScheme": "https"
+              }
           }
-          EOF
+          with open("capacitor.config.json", "w", encoding="utf-8") as f:
+              json.dump(config, f, ensure_ascii=False)
+          PY
           cat > www/index.html <<'EOF'
           <!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Abriendo aplicación</title></head><body><p>Abriendo el sitio… Si no carga, comprueba tu conexión a Internet.</p></body></html>
           EOF
