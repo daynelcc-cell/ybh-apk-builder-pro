@@ -271,9 +271,9 @@ footer{background:var(--bg-2);border-top:1px solid var(--line);padding:40px 20px
 <!-- HERO -->
 <section class="hero">
  <div class="hero-text">
-  <div class="hero-badge"><span class="dot"></span> 100% Gratis · Sin registro</div>
-  <h1>Convierte tu web en<br><span class="grad">app Android profesional</span><br>en 60 segundos</h1>
-  <p>Pega tu URL, personaliza ícono y colores, y descarga tu APK listo para instalar. Sin código, sin Play Store, sin complicaciones.</p>
+  <div class="hero-badge"><span class="dot"></span> Compilación Android mediante GitHub Actions</div>
+  <h1>Prepara tu web como<br><span class="grad">aplicación Android</span><br>con una compilación real</h1>
+  <p>Indica la URL HTTPS de tu sitio y los datos de la aplicación. GitHub Actions compilará un APK de prueba que podrás descargar cuando termine el proceso.</p>
   <div class="hero-actions">
    <a href="#builder" class="btn btn-primary"><span class="material-symbols-outlined">rocket_launch</span> Generar mi APK</a>
    <a href="#how" class="btn btn-secondary"><span class="material-symbols-outlined">play_circle</span> Ver demo</a>
@@ -307,7 +307,7 @@ footer{background:var(--bg-2);border-top:1px solid var(--line);padding:40px 20px
     </div>
    </div>
   </div>
-  <div class="phone-float f1"><div class="icon">✓</div> APK generado</div>
+  <div class="phone-float f1"><div class="icon">✓</div> APK en compilación</div>
   <div class="phone-float f2"><div class="icon">⚡</div> Listo en 60s</div>
  </div>
 </section>
@@ -422,9 +422,9 @@ footer{background:var(--bg-2);border-top:1px solid var(--line);padding:40px 20px
      </div>
     </div>
     <div class="preview-info">
-     <div><span>Tamaño est.</span><b>~2.5 MB</b></div>
+     <div><span>Tamaño</span><b>Variable</b></div>
      <div><span>Compatibilidad</span><b>Android 5.0+</b></div>
-     <div><span>Formato</span><b>APK</b></div>
+     <div><span>Formato</span><b>APK debug</b></div>
     </div>
    </aside>
   </div>
@@ -443,7 +443,7 @@ footer{background:var(--bg-2);border-top:1px solid var(--line);padding:40px 20px
    <div class="feature">
     <div class="feature-icon"><span class="material-symbols-outlined">bolt</span></div>
     <h3>Generación instantánea</h3>
-    <p>Tu APK listo en menos de 60 segundos. Sin esperas, sin colas, sin complicaciones.</p>
+    <p>La compilación se ejecuta en GitHub Actions. El tiempo depende de la cola y del proceso de Android.</p>
    </div>
    <div class="feature">
     <div class="feature-icon"><span class="material-symbols-outlined">palette</span></div>
@@ -526,7 +526,7 @@ footer{background:var(--bg-2);border-top:1px solid var(--line);padding:40px 20px
    </div>
    <div class="faq-item">
     <div class="faq-q" onclick="toggleFaq(this)"><span>¿Puedo subir mi app a Play Store?</span><span class="material-symbols-outlined">expand_more</span></div>
-    <div class="faq-a"><p>Sí, el APK generado es compatible con Play Store. Necesitarás una cuenta de desarrollador ($25 una vez) y firmar el APK con tu propia clave.</p></div>
+    <div class="faq-a"><p>Este flujo genera un APK debug para pruebas e instalación directa. No es un paquete listo para publicar en Google Play. Para publicar se necesita generar un Android App Bundle (AAB), firmarlo con una clave segura y completar los requisitos de Google Play.</p></div>
    </div>
    <div class="faq-item">
     <div class="faq-q" onclick="toggleFaq(this)"><span>¿Funciona con iOS?</span><span class="material-symbols-outlined">expand_more</span></div>
@@ -553,7 +553,7 @@ footer{background:var(--bg-2);border-top:1px solid var(--line);padding:40px 20px
  <div class="container">
   <div class="cta-final">
    <h2>¿Listo para lanzar tu app?</h2>
-   <p>Únete a más de 2,500 creadores que ya tienen su app Android profesional</p>
+   <p>Genera un APK de prueba para abrir tu sitio web desde una aplicación Android.</p>
    <a href="#builder" class="btn"><span class="material-symbols-outlined">rocket_launch</span> Generar mi APK gratis</a>
   </div>
  </div>
@@ -608,7 +608,7 @@ footer{background:var(--bg-2);border-top:1px solid var(--line);padding:40px 20px
   <p>La compilación real se realiza en GitHub Actions. Descarga el artefacto android-apk cuando el proceso termine correctamente.</p>
   <div class="modal-actions">
    <button class="btn btn-secondary" onclick="closeModal('successModal')">Cerrar</button>
-   <button class="btn btn-primary" onclick="downloadApk()"><span class="material-symbols-outlined">download</span> Descargar APK</button>
+   <button class="btn btn-primary" onclick="downloadApk()"><span class="material-symbols-outlined">open_in_new</span> Ver instrucciones de descarga</button>
   </div>
  </div>
 </div>
