@@ -1,5 +1,9 @@
 name: Build Android APK
 on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/build-apk.yml"
   workflow_dispatch:
     inputs:
       app_url:
@@ -43,9 +47,9 @@ jobs:
       - name: Install Capacitor and create Android wrapper
         shell: bash
         env:
-          APP_URL: ${{ inputs.app_url }}
-          APP_NAME: ${{ inputs.app_name }}
-          APP_ID: ${{ inputs.app_id }}
+          APP_URL: ${{ inputs.app_url || 'https://daynelcc-cell.github.io/Your-bridge-home/' }}
+          APP_NAME: ${{ inputs.app_name || 'Your Bridge Home' }}
+          APP_ID: ${{ inputs.app_id || 'com.yourbridgehome.app' }}
         run: |
           set -euo pipefail
           mkdir -p www
