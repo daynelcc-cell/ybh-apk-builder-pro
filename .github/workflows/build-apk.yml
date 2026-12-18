@@ -51,7 +51,8 @@ jobs:
           if [ ! -x "$SDKMANAGER" ]; then
             SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort | tail -n 1)"
           fi
-          yes | "$SDKMANAGER" --licenses >/dev/null
+          # Process substitution avoids pipefail treating yes' expected SIGPIPE as an error.
+          "$SDKMANAGER" --licenses < <(yes)
           "$SDKMANAGER" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
       - name: Install Capacitor and create Android wrapper
         shell: bash
