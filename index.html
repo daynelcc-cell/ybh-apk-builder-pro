@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#080d17">
-<meta name="description" content="Convierte tu web en app Android en 60 segundos. Sin código, sin registro, gratis.">
+<meta name="description" content="Prepara una aplicación Android real mediante una compilación segura de GitHub Actions.">
 <meta property="og:title" content="YBH APK Builder Pro">
-<meta property="og:description" content="Tu web como app Android profesional en 3 clics">
+<meta property="og:description" content="Compilación de APK Android mediante GitHub Actions">
 <meta property="og:type" content="website">
 <title>YBH APK Builder Pro — Tu web como app Android</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -263,7 +263,7 @@ footer{background:var(--bg-2);border-top:1px solid var(--line);padding:40px 20px
    <a href="#features" class="nav-link">Características</a>
    <a href="#how" class="nav-link">Cómo funciona</a>
    <a href="#faq" class="nav-link">FAQ</a>
-   <a href="#builder" class="nav-cta">⚡ Generar APK</a>
+   <a href="#builder" class="nav-cta">⚡ Compilar APK real</a>
   </div>
  </div>
 </nav>
@@ -604,8 +604,8 @@ footer{background:var(--bg-2);border-top:1px solid var(--line);padding:40px 20px
 <div class="modal" id="successModal">
  <div class="modal-box">
   <div class="modal-icon"><span class="material-symbols-outlined">check</span></div>
-  <h3>¡APK generado con éxito! 🎉</h3>
-  <p>Tu aplicación <b id="modalAppName">Your Bridge Home</b> está lista para descargar e instalar.</p>
+  <h3>Compilación de APK</h3>
+  <p>La compilación real se realiza en GitHub Actions. Descarga el artefacto android-apk cuando el proceso termine correctamente.</p>
   <div class="modal-actions">
    <button class="btn btn-secondary" onclick="closeModal('successModal')">Cerrar</button>
    <button class="btn btn-primary" onclick="downloadApk()"><span class="material-symbols-outlined">download</span> Descargar APK</button>
@@ -704,50 +704,18 @@ function updatePreview(){
 
 /* ============ GENERAR ============ */
 function generateApk(){
- const btn = document.getElementById('generateBtn');
- const fill = document.getElementById('progressFill');
- btn.disabled = true;
- btn.innerHTML = '<span class="material-symbols-outlined">hourglass_top</span> Generando...';
- let progress = 0;
- const interval = setInterval(()=>{
-  progress += Math.random() * 15;
-  if(progress >= 100){
-   progress = 100;
-   clearInterval(interval);
-   setTimeout(()=>{
-    btn.disabled = false;
-    btn.innerHTML = '<span class="material-symbols-outlined">download</span> Generar APK';
-    fill.style.width = '0%';
-    document.getElementById('modalAppName').textContent = document.getElementById('appName').value;
-    document.getElementById('successModal').classList.add('open');
-   }, 400);
-  }
-  fill.style.width = progress + '%';
- }, 300);
+ const url = document.getElementById('appUrl').value.trim();
+ const name = document.getElementById('appName').value.trim();
+ if(!validateStep1()) return;
+ if(!/^https:\/\//i.test(url)){showToast('La web debe utilizar HTTPS.');return;}
+ const workflow = 'https://github.com/daynelcc-cell/ybh-apk-builder-pro/actions/workflows/build-apk.yml';
+ showToast('Abriendo la compilación real. Completa URL, nombre e identificador en GitHub Actions.');
+ window.open(workflow,'_blank','noopener,noreferrer');
 }
-
 function downloadApk(){
- // Genera un archivo simulado (en producción conectarías con backend)
- const name = document.getElementById('appName').value.replace(/\s+/g,'_');
- const content = `YBH APK Builder Pro
-==================
-App: ${name}
-URL: ${document.getElementById('appUrl').value}
-Color: ${selectedColor}
-Generado: ${new Date().toLocaleString()}
-
-Este es un APK de demostración.
-Para generar un APK real, contacta soporte@your-bridge-home.com
-`;
- const blob = new Blob([content], {type:'application/octet-stream'});
- const a = document.createElement('a');
- a.href = URL.createObjectURL(blob);
- a.download = name + '.apk';
- a.click();
- showToast('✅ APK descargado');
- closeModal('successModal');
+ showToast('El APK se descarga desde el artefacto android-apk cuando termine GitHub Actions.');
 }
-
+ 
 /* ============ MODAL ============ */
 function closeModal(id){ document.getElementById(id).classList.remove('open'); }
 document.querySelectorAll('.modal').forEach(m => m.addEventListener('click', e => { if(e.target === m) m.classList.remove('open'); }));
