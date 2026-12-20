@@ -86,6 +86,19 @@ jobs:
           <!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Abriendo aplicación</title></head><body><p>Abriendo el sitio… Si no carga, comprueba tu conexión a Internet.</p></body></html>
           EOF
           npx cap add android
+          sudo apt-get update
+          sudo apt-get install -y librsvg2-bin
+          set -euo pipefail
+          for spec in "mipmap-mdpi:48" "mipmap-hdpi:72" "mipmap-xhdpi:96" "mipmap-xxhdpi:144" "mipmap-xxxhdpi:192"; do
+            density="${spec%%:*}"
+            size="${spec##*:}"
+            mkdir -p "android/app/src/main/res/${density}"
+            rsvg-convert -w "${size}" -h "${size}" icons/icon-winter.svg > "android/app/src/main/res/${density}/ic_launcher.png"
+            cp "android/app/src/main/res/${density}/ic_launcher.png" "android/app/src/main/res/${density}/ic_launcher_round.png"
+          done
+          if [ -d android/app/src/main/res/mipmap-anydpi-v26 ]; then
+            rsvg-convert -w 432 -h 432 icons/icon-winter.svg > android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_foreground.png
+          fi
           npx cap sync android
       - name: Build debug APK
         run: |
