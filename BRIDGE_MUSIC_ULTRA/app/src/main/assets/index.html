@@ -1,5 +1,4 @@
 <!DOCTYPE html>
-<!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -1481,6 +1480,7 @@ function play() {
     audio.play(); 
     isPlaying = true; 
     playBtn.textContent = '⏸'; 
+    if (fullPlayBtn) fullPlayBtn.textContent = '⏸';
     nowCover.classList.add('playing');
     initAudioContext();
 }
@@ -1488,6 +1488,7 @@ function pause() {
     audio.pause(); 
     isPlaying = false; 
     playBtn.textContent = '▶'; 
+    if (fullPlayBtn) fullPlayBtn.textContent = '▶';
     nowCover.classList.remove('playing');
 }
 
