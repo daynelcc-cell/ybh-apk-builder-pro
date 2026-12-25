@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import androidx.media3.common.MediaItem
+import androidx.media3.common.MediaMetadata
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.PlayerView
@@ -151,7 +152,11 @@ fun BridgeMusic(player: ExoPlayer) {
     fun playTrack(index: Int) {
         if (index !in tracks.indices) return
         val t = tracks[index]
-        player.setMediaItems(tracks.map { MediaItem.fromUri(it.uri) }, index, 0L)
+        player.setMediaItems(tracks.map { item ->
+            MediaItem.Builder().setUri(item.uri).setMediaMetadata(
+                MediaMetadata.Builder().setTitle(item.title).setArtist(item.artist).build()
+            ).build()
+        }, index, 0L)
         player.shuffleModeEnabled = shuffle
         player.repeatMode = if (repeatOne) Player.REPEAT_MODE_ONE else Player.REPEAT_MODE_OFF
         player.prepare(); player.play()
@@ -160,8 +165,12 @@ fun BridgeMusic(player: ExoPlayer) {
     fun enqueue(index: Int) {
         if (index !in tracks.indices) return
         val t = tracks[index]
-        if (player.mediaItemCount == 0) { player.setMediaItem(MediaItem.fromUri(t.uri)); player.prepare() }
-        else player.addMediaItem(MediaItem.fromUri(t.uri))
+        if (player.mediaItemCount == 0) { player.setMediaItem(MediaItem.Builder().setUri(t.uri).setMediaMetadata(
+            MediaMetadata.Builder().setTitle(t.title).setArtist(t.artist).build()
+        ).build()); player.prepare() }
+        else player.addMediaItem(MediaItem.Builder().setUri(t.uri).setMediaMetadata(
+            MediaMetadata.Builder().setTitle(t.title).setArtist(t.artist).build()
+        ).build())
         currentTitle = t.title; currentArtist = t.artist; status = "Añadida a la cola: " + t.title
     }
     fun scanLibrary() {
@@ -198,8 +207,11 @@ fun BridgeMusic(player: ExoPlayer) {
     val videoPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
             runCatching { context.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION) }
-            player.setMediaItem(MediaItem.fromUri(uri)); player.prepare(); player.play()
-            currentTitle = uri.lastPathSegment ?: "Vídeo local"; tab = "VÍDEO"
+            val videoTitle = uri.lastPathSegment ?: "Vídeo local"
+            player.setMediaItem(MediaItem.Builder().setUri(uri).setMediaMetadata(
+                MediaMetadata.Builder().setTitle(videoTitle).build()
+            ).build()); player.prepare(); player.play()
+            currentTitle = videoTitle; tab = "VÍDEO"
         }
     }
 
