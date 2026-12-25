@@ -83,6 +83,19 @@ fun BridgeMusic(player: ExoPlayer) {
             player.prepare(); player.play(); current = tracks[i].title; tab = "MÚSICA"
         }
     }
+    fun addToPlayer(index: Int) {
+        if (index !in tracks.indices) return
+        val track = tracks[index]
+        val item = MediaItem.fromUri(track.uri)
+        if (player.mediaItemCount == 0) {
+            player.setMediaItem(item)
+            player.prepare()
+        } else {
+            player.addMediaItem(item)
+        }
+        current = track.title
+        status = "${track.title} añadida a la cola del reproductor."
+    }
     fun scan() {
         if (!allowed) { status = "Autoriza el acceso a archivos de audio para escanear."; return }
         val collection = MediaStore.Audio.Media.EXTERNAL_CONTENT_URI
@@ -137,6 +150,7 @@ fun BridgeMusic(player: ExoPlayer) {
                                 Text("YOUR BRIDGE HOME", color = Gold, fontWeight = FontWeight.Bold, fontSize = 10.sp, letterSpacing = 1.5.sp)
                                 Text("BRIDGE MUSIC ULTRA", color = Color.White, fontWeight = FontWeight.Black, fontSize = 17.sp, letterSpacing = .5.sp)
                                 Text("TU PUENTE AL SONIDO · REPRODUCTOR LOCAL", color = Muted, fontSize = 8.sp, letterSpacing = .35.sp)
+                                Text("CREADO POR DAYNEL CAMINERO", color = Gold, fontSize = 8.sp, fontWeight = FontWeight.SemiBold, letterSpacing = .45.sp)
                             }
                         }
                     },
@@ -186,7 +200,12 @@ fun BridgeMusic(player: ExoPlayer) {
                                         Text(track.title, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.SemiBold)
                                         Text(track.artist, color = Muted, fontSize = 11.sp)
                                     }
-                                    IconButton(onClick = { play(index) }) { Icon(Icons.Default.PlayCircle, null, tint = Gold) }
+                                    Column(horizontalAlignment = Alignment.End) {
+                                        IconButton(onClick = { play(index) }) { Icon(Icons.Default.PlayCircle, null, tint = Gold) }
+                                        TextButton(onClick = { addToPlayer(index) }, contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp)) {
+                                            Text("Añadir al reproductor", color = Gold, fontSize = 9.sp, maxLines = 1)
+                                        }
+                                    }
                                 }
                             }
                         }
