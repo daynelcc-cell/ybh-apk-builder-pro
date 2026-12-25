@@ -1,0 +1,46 @@
+name: Build BRIDGE MUSIC ULTRA APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "BRIDGE_MUSIC_ULTRA/**"
+      - ".github/workflows/build-bridge-music-ultra.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      - name: Generate Gradle wrapper
+        working-directory: BRIDGE_MUSIC_ULTRA
+        run: gradle wrapper --gradle-version 8.9
+
+      - name: Build debug APK
+        working-directory: BRIDGE_MUSIC_ULTRA
+        run: ./gradlew assembleDebug --stacktrace
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: BRIDGE-MUSIC-ULTRA-APK
+          path: BRIDGE_MUSIC_ULTRA/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
