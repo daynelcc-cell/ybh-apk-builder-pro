@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101522"><meta name="description" content="BRIDGE MUSIC ULTRA · reproductor de música local">
+<link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg" type="image/svg+xml">
+<title>BRIDGE MUSIC ULTRA</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#151e30;--panel2:#202c42;--gold:#e4bd62;--text:#fff;--muted:#c0cada;--line:#344158}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#111a2b,#080c16 65%);color:var(--text);font:18px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+header{padding:24px 18px 18px;text-align:center;border-bottom:1px solid var(--line);background:#101827}header .brand{color:var(--gold);font-size:clamp(25px,6vw,34px);font-weight:900;letter-spacing:.04em}header p{margin:4px 0;color:var(--muted);font-size:16px}
+main{width:min(760px,100%);margin:auto;padding:18px 14px 40px}.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:18px;margin:14px 0;box-shadow:0 12px 30px #0003}
+.now{ text-align:center}.eyebrow{color:var(--gold);font-size:15px;font-weight:800;letter-spacing:.12em}.song{font-size:clamp(23px,6vw,30px);font-weight:800;overflow-wrap:anywhere;margin:8px 0 2px}.artist{font-size:18px;color:var(--muted);overflow-wrap:anywhere}
+audio{width:100%;margin:16px 0 4px;min-height:48px}
+.controls{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+button,.filebtn{border:1px solid #806b3e;background:var(--panel2);color:white;border-radius:14px;min-height:54px;padding:12px 14px;font:700 17px/1.2 inherit;cursor:pointer;text-align:center}
+button.primary,.filebtn{background:var(--gold);color:#171717;border-color:var(--gold)}button:disabled{opacity:.45;cursor:not-allowed}
+.filebtn{display:block;width:100%;font-size:18px;padding:16px}input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.sectiontitle{font-size:22px;font-weight:850;margin:0 0 12px}.hint{font-size:15px;color:var(--muted);margin:10px 0 0}
+.track{display:flex;align-items:center;gap:12px;padding:13px 10px;border-top:1px solid var(--line)}.trackname{flex:1;min-width:0;font-size:17px;font-weight:650;overflow-wrap:anywhere}.track small{display:block;color:var(--muted);font-size:14px;font-weight:400}.track button{min-width:76px;min-height:46px;padding:9px;font-size:15px}
+.empty{padding:20px 8px;text-align:center;color:var(--muted);font-size:17px}
+footer{text-align:center;color:var(--muted);font-size:14px;padding:12px}
+@media(min-width:600px){main{padding-top:26px}.card{padding:22px}}
+</style>
+</head>
+<body>
+<header><div class="brand">BRIDGE MUSIC ULTRA</div><p>YOUR BRIDGE HOME · Tu música, bajo tu control</p></header>
+<main>
+<section class="card now">
+<div class="eyebrow">REPRODUCIENDO AHORA</div><div class="song" id="currentTitle">Selecciona tu música</div><div class="artist" id="currentArtist">Biblioteca local del teléfono</div>
+<audio id="audio" controls preload="metadata"></audio>
+<div class="controls"><button id="prev" aria-label="Anterior">⏮ Anterior</button><button id="toggle" class="primary">▶ Reproducir</button><button id="next" aria-label="Siguiente">Siguiente ⏭</button></div>
+<div class="hint" id="status" aria-live="polite">Añade archivos de audio para comenzar.</div>
+</section>
+<section class="card">
+<div class="row"><h2 class="sectiontitle">Mi biblioteca</h2><span id="count" class="hint">0 canciones</span></div>
+<label class="filebtn" for="files">＋ Añadir música del teléfono</label><input id="files" type="file" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.flac,.opus" multiple>
+<p class="hint">Selecciona uno o varios archivos. La música se reproduce directamente en este dispositivo; no se sube a ningún servidor.</p>
+</section>
+<section class="card"><h2 class="sectiontitle">Lista de canciones</h2><div id="list" class="empty">Todavía no has añadido canciones.</div></section>
+<section class="card"><div class="row"><h2 class="sectiontitle">Instalar aplicación</h2><button id="install" hidden>Instalar</button></div><p class="hint" id="installHelp">En Android, abre el menú del navegador y selecciona «Instalar aplicación» o «Añadir a pantalla de inicio» cuando esté disponible.</p></section>
+<footer>CREADO POR DAYNEL CAMINERO · BRIDGE MUSIC ULTRA</footer>
+</main>
+<script>
+(()=>{'use strict';
+const audio=document.getElementById('audio'),files=document.getElementById('files'),list=document.getElementById('list'),status=document.getElementById('status'),title=document.getElementById('currentTitle'),artist=document.getElementById('currentArtist'),toggle=document.getElementById('toggle'),count=document.getElementById('count');
+let tracks=[],current=-1,installPrompt=null;
+function say(t){status.textContent=t}
+function update(){count.textContent=tracks.length+' canciones';toggle.textContent=audio.paused?'▶ Reproducir':'Ⅱ Pausar';}
+function activate(i,autoplay=true){if(i<0||i>=tracks.length)return;current=i;const t=tracks[i];audio.src=t.url;title.textContent=t.name;artist.textContent='Archivo local · '+(i+1)+' de '+tracks.length;audio.load();if(autoplay){audio.play().then(()=>say('Reproduciendo: '+t.name)).catch(()=>say('Pulsa Reproducir para iniciar el audio.'));}else say('Lista: '+t.name);render();update();}
+function render(){if(!tracks.length){list.className='empty';list.textContent='Todavía no has añadido canciones.';return;}list.className='';list.replaceChildren();tracks.forEach((t,i)=>{const row=document.createElement('div');row.className='track';const name=document.createElement('div');name.className='trackname';name.textContent=t.name;const sub=document.createElement('small');sub.textContent=i===current?'Seleccionada':'Audio local';name.append(sub);const b=document.createElement('button');b.textContent=i===current&&!audio.paused?'Sonando':'Reproducir';b.setAttribute('aria-label','Reproducir '+t.name);b.addEventListener('click',()=>activate(i,true));row.append(name,b);list.append(row);});}
+files.addEventListener('change',e=>{const incoming=Array.from(e.target.files||[]).filter(f=>f.type.startsWith('audio/')||/\.(mp3|m4a|aac|wav|ogg|flac|opus)$/i.test(f.name));incoming.forEach(f=>tracks.push({name:f.name.replace(/\.[^.]+$/,''),url:URL.createObjectURL(f)}));if(incoming.length){say(incoming.length+' archivo(s) añadidos. Pulsa Reproducir en una canción.');if(current<0)activate(0,false);}else say('No se seleccionaron archivos de audio compatibles.');render();update();files.value='';});
+toggle.addEventListener('click',()=>{if(current<0){say('Primero añade música a la biblioteca.');return;}if(audio.paused)audio.play().then(()=>say('Reproduciendo.')).catch(()=>say('El navegador no pudo iniciar el audio. Vuelve a pulsar Reproducir.'));else audio.pause();update();});
+document.getElementById('prev').addEventListener('click',()=>{if(tracks.length)activate((current-1+tracks.length)%tracks.length,true);});
+document.getElementById('next').addEventListener('click',()=>{if(tracks.length)activate((current+1)%tracks.length,true);});
+audio.addEventListener('play',update);audio.addEventListener('pause',update);audio.addEventListener('ended',()=>{if(current<tracks.length-1)activate(current+1,true);else update();});
+audio.addEventListener('error',()=>say('No se pudo leer este archivo. Prueba con otro formato de audio.'));
+if('mediaSession' in navigator){navigator.mediaSession.setActionHandler('play',()=>audio.play());navigator.mediaSession.setActionHandler('pause',()=>audio.pause());navigator.mediaSession.setActionHandler('previoustrack',()=>document.getElementById('prev').click());navigator.mediaSession.setActionHandler('nexttrack',()=>document.getElementById('next').click());}
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;const b=document.getElementById('install');b.hidden=false;b.addEventListener('click',async()=>{installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;b.hidden=true;},{once:true});});
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+})();
+</script>
+</body></html>
