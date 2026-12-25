@@ -444,20 +444,20 @@ fun BridgeMusic(player: ExoPlayer) {
                                 val created = Equalizer(0, player.audioSessionId)
                                 created.enabled = true
                                 equalizer = created
-                                eqBandValues = (0 until created.numberOfBands).map { created.getBandLevel(it.toShort()).toFloat() }
+                                eqBandValues = (0 until created.numberOfBands.toInt()).map { created.getBandLevel(it.toShort()).toFloat() }
                             }.onFailure { status = "Ecualizador no disponible en este dispositivo." }
                         }, colors = ButtonDefaults.buttonColors(containerColor = Aqua, contentColor = Navy)) { Text("Activar ecualizador") }
                     } else {
                         Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-                            (0 until eq.numberOfPresets).forEach { i ->
+                            (0 until eq.numberOfPresets.toInt()).forEach { i ->
                                 val name = runCatching { eq.getPresetName(i.toShort()).toString() }.getOrDefault("Preset " + i)
                                 FilterChip(selected = eq.currentPreset.toInt() == i, onClick = {
-                                    runCatching { eq.usePreset(i.toShort()); eqBandValues = (0 until eq.numberOfBands).map { eq.getBandLevel(it.toShort()).toFloat() } }
+                                    runCatching { eq.usePreset(i.toShort()); eqBandValues = (0 until eq.numberOfBands.toInt()).map { eq.getBandLevel(it.toShort()).toFloat() } }
                                 }, label = { Text(name.take(6), fontSize = 8.sp) })
                             }
                         }
                         Text("Bandas de frecuencia", color = Muted, fontSize = 9.sp)
-                        (0 until eq.numberOfBands).forEach { band ->
+                        (0 until eq.numberOfBands.toInt()).forEach { band ->
                             val range = eq.bandLevelRange
                             val low = range[0].toFloat(); val high = range[1].toFloat()
                             val v = eqBandValues.getOrNull(band) ?: 0f
