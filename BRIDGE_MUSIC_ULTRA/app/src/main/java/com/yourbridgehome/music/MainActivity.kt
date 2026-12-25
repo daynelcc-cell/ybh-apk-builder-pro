@@ -37,11 +37,13 @@ import androidx.media3.common.MediaItem
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.PlayerView
 
-private val Navy = Color(0xFF070B14)
-private val Panel = Color(0xFF111B2B)
-private val Panel2 = Color(0xFF1A2940)
-private val Gold = Color(0xFFD9B66F)
-private val Muted = Color(0xFF9AA8BC)
+private val Navy = Color(0xFF121212)
+private val Panel = Color(0xFF1E1E1E)
+private val Panel2 = Color(0xFF2A2A2A)
+private val Gold = Color(0xFF00D9C0)
+private val Muted = Color(0xFFB3B3B3)
+private val AccentPink = Color(0xFFFF6B9D)
+private val AccentPurple = Color(0xFF9D4EDD)
 private data class Track(val uri: Uri, val title: String, val artist: String)
 
 class MainActivity : ComponentActivity() {
@@ -148,17 +150,16 @@ fun BridgeMusic(player: ExoPlayer) {
                                 modifier = Modifier.size(48.dp)
                             )
                             Column {
-                                Text("YOUR BRIDGE HOME", color = Gold, fontWeight = FontWeight.Bold, fontSize = 10.sp, letterSpacing = 1.5.sp)
-                                Text("BRIDGE MUSIC ULTRA", color = Color.White, fontWeight = FontWeight.Black, fontSize = 17.sp, letterSpacing = .5.sp)
-                                Text("TU PUENTE AL SONIDO · REPRODUCTOR LOCAL", color = Muted, fontSize = 8.sp, letterSpacing = .35.sp)
-                                Text("CREADO POR DAYNEL CAMINERO", color = Gold, fontSize = 8.sp, fontWeight = FontWeight.SemiBold, letterSpacing = .45.sp)
+                                Text("YOUR BRIDGE HOME", color = Gold, fontWeight = FontWeight.Bold, fontSize = 11.sp, letterSpacing = 1.5.sp)
+                                Text("BRIDGE MUSIC ULTRA", color = Color.White, fontWeight = FontWeight.Black, fontSize = 17.sp, letterSpacing = .8.sp)
+                                Text("CREADO POR DAYNEL CAMINERO", color = AccentPink, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = .45.sp)
                             }
                         }
                     },
                     actions = { IconButton(onClick = { if (allowed) scan() else permissionRequest.launch(permission) }) {
                         Icon(Icons.Default.Refresh, "Escanear biblioteca", tint = Gold)
                     } },
-                    colors = TopAppBarDefaults.topAppBarColors(containerColor = Navy)
+                    colors = TopAppBarDefaults.topAppBarColors(containerColor = Color(0xFF1A1A1A))
                 )
             },
             bottomBar = {
