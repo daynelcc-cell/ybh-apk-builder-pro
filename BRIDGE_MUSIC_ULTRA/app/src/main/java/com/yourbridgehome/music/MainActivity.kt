@@ -194,7 +194,7 @@ fun BridgeMusic(player: ExoPlayer) {
                     else -> {
                         Text(if (tab == "VÍDEO") "VIDEO PLAYER" else "MUSIC PLAYER", color = Gold, fontWeight = FontWeight.Black, fontSize = 21.sp)
                         Spacer(Modifier.height(16.dp))
-                        if (tab == "VÍDEO") AndroidView(factory = { PlayerView(it).apply { player = player; useController = true } },
+                        if (tab == "VÍDEO") AndroidView(factory = { PlayerView(it).also { view -> view.setPlayer(player); view.useController = true } },
                             modifier = Modifier.fillMaxWidth().height(220.dp).background(Color.Black, RoundedCornerShape(18.dp)))
                         else Box(Modifier.fillMaxWidth().height(220.dp).background(Panel, RoundedCornerShape(20.dp)), contentAlignment = Alignment.Center) {
                             Box(Modifier.size(150.dp).background(Panel2, CircleShape), contentAlignment = Alignment.Center) {
