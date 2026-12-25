@@ -192,7 +192,8 @@ fun BridgeMusic(player: ExoPlayer) {
                         }
                     }
                     "PREMIUM" -> {
-                        Text("YOUR BRIDGE HOME", color = Gold, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)\n                        Text("BRIDGE PREMIUM", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Black)
+                        Text("YOUR BRIDGE HOME", color = Gold, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
+                        Text("BRIDGE PREMIUM", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Black)
                         Spacer(Modifier.height(10.dp))
                         Text("Funciones online opcionales. No hay pagos ni suscripciones activados.", color = Muted)
                         listOf("Carátulas y datos ampliados", "Letras y búsqueda online", "Radio y fuentes musicales legales", "Sincronización opcional").forEach {
