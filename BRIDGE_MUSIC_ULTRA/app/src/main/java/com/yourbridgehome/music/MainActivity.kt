@@ -2,9 +2,8 @@ package com.yourbridgehome.music
 
 import android.Manifest
 import android.content.Intent
-import android.content.ComponentName
-import android.content.ServiceConnection
-import android.os.IBinder
+import android.os.Handler
+import android.os.Looper
 import android.content.pm.PackageManager
 import android.media.audiofx.Equalizer
 import android.net.Uri
@@ -55,28 +54,26 @@ private val Pink = Color(0xFFFF6B9D)
 private data class Track(val uri: Uri, val title: String, val artist: String)
 
 class MainActivity : ComponentActivity() {
-    private var playbackService: BridgePlaybackService? = null
-    private var bound = false
-    private val connection = object : ServiceConnection {
-        override fun onServiceConnected(name: ComponentName?, binder: IBinder?) {
-            playbackService = (binder as BridgePlaybackService.LocalBinder).getService()
-            val sharedPlayer = playbackService!!.player
-            setContent { BridgeMusic(sharedPlayer) }
+    private val mainHandler = Handler(Looper.getMainLooper())
+    private val attachPlayer = object : Runnable {
+        override fun run() {
+            val sharedPlayer = BridgePlaybackService.instance?.player
+            if (sharedPlayer != null) setContent { BridgeMusic(sharedPlayer) }
+            else mainHandler.postDelayed(this, 100)
         }
-        override fun onServiceDisconnected(name: ComponentName?) { playbackService = null }
     }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         startService(Intent(this, BridgePlaybackService::class.java))
-        bound = bindService(Intent(this, BridgePlaybackService::class.java).setAction("com.yourbridgehome.music.LOCAL_BIND"), connection, BIND_AUTO_CREATE)
         setContent { MaterialTheme(colorScheme = darkColorScheme(primary = Aqua, background = Navy)) {
             Box(Modifier.fillMaxSize().background(Navy), contentAlignment = Alignment.Center) {
                 CircularProgressIndicator(color = Aqua)
             }
         } }
+        mainHandler.post(attachPlayer)
     }
     override fun onDestroy() {
-        if (bound) unbindService(connection)
+        mainHandler.removeCallbacks(attachPlayer)
         super.onDestroy()
     }
 }
