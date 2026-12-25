@@ -2843,35 +2843,46 @@
         }
 
         function nextSong() {
-            if (state.songs.length === 0) return;
-            
-            let nextIdx;
-            if (state.shuffle) {
-                nextIdx = Math.floor(Math.random() * state.songs.length);
-            } else {
-                const currentPos = state.songs.findIndex(s => s.id === state.currentIndex);
-                nextIdx = (currentPos + 1) % state.songs.length;
+            const playable = state.songs.filter(song => !!song.url);
+            if (!playable.length) {
+                showToast('No hay más archivos de audio importados.', 'warning');
+                return;
             }
-            playSong(state.songs[nextIdx].id);
+            const currentPos = playable.findIndex(song => song.id === state.currentIndex);
+            let nextPos;
+            if (state.shuffle && playable.length > 1) {
+                const choices = playable.map((song, index) => index).filter(index => index !== currentPos);
+                nextPos = choices[Math.floor(Math.random() * choices.length)];
+            } else {
+                nextPos = currentPos < 0 ? 0 : (currentPos + 1) % playable.length;
+            }
+            playSong(playable[nextPos].id);
         }
 
         function prevSong() {
-            if (state.songs.length === 0) return;
-            const currentPos = state.songs.findIndex(s => s.id === state.currentIndex);
-            const prevIdx = (currentPos - 1 + state.songs.length) % state.songs.length;
-            playSong(state.songs[prevIdx].id);
+            const playable = state.songs.filter(song => !!song.url);
+            if (!playable.length) {
+                showToast('No hay archivos de audio importados.', 'warning');
+                return;
+            }
+            if (audio.currentTime > 3) {
+                audio.currentTime = 0;
+                return;
+            }
+            const currentPos = playable.findIndex(song => song.id === state.currentIndex);
+            const prevPos = currentPos <= 0 ? playable.length - 1 : currentPos - 1;
+            playSong(playable[prevPos].id);
         }
 
         function handleEnded() {
             if (state.repeat === 'one') {
-                if (audio.src) {
-                    audio.currentTime = 0;
-                    audio.play();
-                } else {
-                    const song = state.songs.find(s => s.id === state.currentIndex);
-                    if (song) simulatePlayback(song);
-                }
-            } else if (state.repeat === 'all' || state.currentIndex < state.songs.length - 1) {
+                audio.currentTime = 0;
+                audio.play().catch(error => console.error('No se pudo repetir la pista:', error));
+                return;
+            }
+            const playable = state.songs.filter(song => !!song.url);
+            const currentPos = playable.findIndex(song => song.id === state.currentIndex);
+            if (state.repeat === 'all' || (currentPos >= 0 && currentPos < playable.length - 1)) {
                 nextSong();
             } else {
                 state.isPlaying = false;
@@ -3485,12 +3496,12 @@
         }
 
         function playAlbum(albumName) {
-            const songs = state.songs.filter(s => s.album === albumName);
+            const songs = state.songs.filter(s => s.album === albumName && !!s.url);
             if (songs.length > 0) playSong(songs[0].id);
         }
 
         function playRadio(genre) {
-            const songs = state.songs.filter(s => s.genre === genre);
+            const songs = state.songs.filter(s => s.genre === genre && !!s.url);
             if (songs.length > 0) {
                 const random = songs[Math.floor(Math.random() * songs.length)];
                 playSong(random.id);
