@@ -5,8 +5,13 @@ on:
   push:
     branches: [main]
     paths:
-      - "BRIDGE_MUSIC_ULTRA/**"
-      - ".github/workflows/build-bridge-music-ultra.yml"
+      - "BRIDGE_MUSIC_ULTRA/app/**"
+      - "BRIDGE_MUSIC_ULTRA/build.gradle.kts"
+      - "BRIDGE_MUSIC_ULTRA/settings.gradle.kts"
+      - "BRIDGE_MUSIC_ULTRA/gradle.properties"
+      - "BRIDGE_MUSIC_ULTRA/gradle/**"
+      - "BRIDGE_MUSIC_ULTRA/gradlew"
+      - "BRIDGE_MUSIC_ULTRA/gradlew.bat"
 
 permissions:
   contents: read
