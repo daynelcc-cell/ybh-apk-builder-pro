@@ -18,3 +18,13 @@ Escaneo automático de biblioteca, listas persistentes, ecualizador completo, su
 ## YOUR BRIDGE HOME identity
 
 BRIDGE MUSIC ULTRA remains a standalone Android application. Its interface and launcher icon use the YOUR BRIDGE HOME navy-and-gold identity. The local music and video library remains on the device; no website integration, Supabase backend, paid service, or subscription is required.
+
+## Herramientas locales añadidas
+
+- Biblioteca con búsqueda, escaneo del dispositivo e importación manual.
+- Favoritos, recientes y listas de reproducción persistentes.
+- Cola editable, reproducción aleatoria, repetición y mini reproductor con progreso.
+- Temporizador de apagado y ecualizador del sistema cuando el dispositivo lo admite.
+- Reproductor de vídeo local mediante Media3.
+
+La reproducción en segundo plano con servicio multimedia y controles de pantalla bloqueada sigue pendiente de implementación y pruebas. El temporizador funciona mientras la actividad permanece activa.
