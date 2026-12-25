@@ -1,0 +1,16 @@
+{
+  "id": "./",
+  "name": "BRIDGE MUSIC ULTRA",
+  "short_name": "BRIDGE MUSIC",
+  "description": "Reproductor de música local de YOUR BRIDGE HOME",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b1020",
+  "theme_color": "#101827",
+  "orientation": "portrait",
+  "icons": [
+    {"src":"./icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}
+  ]
+}
