@@ -25,6 +25,8 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import androidx.compose.foundation.Image
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -140,12 +142,11 @@ fun BridgeMusic(player: ExoPlayer) {
                 TopAppBar(
                     title = {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(11.dp)) {
-                            Box(
-                                Modifier.size(42.dp).background(Panel2, CircleShape),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(Icons.Default.MusicNote, contentDescription = "YOUR BRIDGE HOME", tint = Gold, modifier = Modifier.size(25.dp))
-                            }
+                            Image(
+                                painter = painterResource(id = R.drawable.bridge_music_icon),
+                                contentDescription = "BRIDGE MUSIC ULTRA",
+                                modifier = Modifier.size(48.dp)
+                            )
                             Column {
                                 Text("YOUR BRIDGE HOME", color = Gold, fontWeight = FontWeight.Bold, fontSize = 10.sp, letterSpacing = 1.5.sp)
                                 Text("BRIDGE MUSIC ULTRA", color = Color.White, fontWeight = FontWeight.Black, fontSize = 17.sp, letterSpacing = .5.sp)
