@@ -204,7 +204,7 @@ fun BridgeMusic(player: ExoPlayer) {
             player.pause(); timerDeadline = 0L; timerRemaining = 0L; status = "Temporizador: reproducción detenida."
         }
     }
-    val visibleTracks = tracks.filter { t ->
+    val filteredTracks = tracks.filter { t ->
         val key = t.uri.toString()
         val matchSearch = search.isBlank() || t.title.contains(search, true) || t.artist.contains(search, true)
         val matchSection = when (section) {
@@ -214,7 +214,12 @@ fun BridgeMusic(player: ExoPlayer) {
             else -> true
         }
         matchSearch && matchSection
-    }.sortedBy { if (section == "Recientes") recents.indexOf(it.uri.toString()).let { n -> if (n < 0) Int.MAX_VALUE else n } else it.title.lowercase() }
+    }
+    val visibleTracks = if (section == "Recientes") {
+        filteredTracks.sortedBy { recents.indexOf(it.uri.toString()).let { n -> if (n < 0) Int.MAX_VALUE else n } }
+    } else {
+        filteredTracks.sortedBy { it.title.lowercase() }
+    }
 
     MaterialTheme(colorScheme = darkColorScheme(primary = Aqua, background = Navy, surface = Panel, secondary = Pink)) {
         Scaffold(containerColor = Navy,
