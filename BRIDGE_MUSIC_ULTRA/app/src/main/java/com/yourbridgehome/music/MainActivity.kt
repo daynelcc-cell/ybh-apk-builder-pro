@@ -125,10 +125,21 @@ fun BridgeMusic(player: ExoPlayer) {
             containerColor = Navy,
             topBar = {
                 TopAppBar(
-                    title = { Column {
-                        Text("BRIDGE MUSIC", color = Gold, fontWeight = FontWeight.Black, letterSpacing = 2.sp)
-                        Text("ULTRA  •  PREMIUM AUDIO PLAYER", color = Muted, fontSize = 10.sp, letterSpacing = 1.sp)
-                    } },
+                    title = {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(11.dp)) {
+                            Box(
+                                Modifier.size(42.dp).background(Panel2, CircleShape),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(Icons.Default.MusicNote, contentDescription = "YOUR BRIDGE HOME", tint = Gold, modifier = Modifier.size(25.dp))
+                            }
+                            Column {
+                                Text("YOUR BRIDGE HOME", color = Gold, fontWeight = FontWeight.Bold, fontSize = 10.sp, letterSpacing = 1.5.sp)
+                                Text("BRIDGE MUSIC ULTRA", color = Color.White, fontWeight = FontWeight.Black, fontSize = 17.sp, letterSpacing = .5.sp)
+                                Text("TU PUENTE AL SONIDO · REPRODUCTOR LOCAL", color = Muted, fontSize = 8.sp, letterSpacing = .35.sp)
+                            }
+                        }
+                    },
                     actions = { IconButton(onClick = { if (allowed) scan() else permissionRequest.launch(permission) }) {
                         Icon(Icons.Default.Refresh, "Escanear biblioteca", tint = Gold)
                     } },
@@ -181,7 +192,7 @@ fun BridgeMusic(player: ExoPlayer) {
                         }
                     }
                     "PREMIUM" -> {
-                        Text("BRIDGE PREMIUM", color = Gold, fontSize = 22.sp, fontWeight = FontWeight.Black)
+                        Text("YOUR BRIDGE HOME", color = Gold, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)\n                        Text("BRIDGE PREMIUM", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Black)
                         Spacer(Modifier.height(10.dp))
                         Text("Funciones online opcionales. No hay pagos ni suscripciones activados.", color = Muted)
                         listOf("Carátulas y datos ampliados", "Letras y búsqueda online", "Radio y fuentes musicales legales", "Sincronización opcional").forEach {
