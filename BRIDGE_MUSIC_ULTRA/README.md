@@ -14,3 +14,7 @@ El workflow `.github/workflows/build-bridge-music-ultra.yml` compila el APK de d
 
 ## Pendiente
 Escaneo automático de biblioteca, listas persistentes, ecualizador completo, subtítulos seleccionables, reproducción en segundo plano/pantalla bloqueada, Picture-in-Picture, pruebas en dispositivos y firma de versión release. La compatibilidad de formatos depende de los decodificadores Android.
+
+## YOUR BRIDGE HOME identity
+
+BRIDGE MUSIC ULTRA remains a standalone Android application. Its interface and launcher icon use the YOUR BRIDGE HOME navy-and-gold identity. The local music and video library remains on the device; no website integration, Supabase backend, paid service, or subscription is required.
