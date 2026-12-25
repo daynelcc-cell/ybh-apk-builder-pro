@@ -13,6 +13,7 @@ import androidx.activity.ComponentActivity
 import androidx.webkit.WebViewAssetLoader
 import androidx.webkit.WebViewClientCompat
 
+// Build snapshot: final HTML player, IndexedDB persistence, and native multi-file audio picker.
 class MainActivity : ComponentActivity() {
     private var filePathCallback: ValueCallback<Array<Uri>>? = null
     private lateinit var webView: WebView
