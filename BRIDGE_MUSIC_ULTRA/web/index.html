@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>BRIDGE MUSIC ULTRA — Daynel Caminero</title>
+    <title>YOUR BRIDGE HOME MUSIC — Diseñado por Daynel Caminero</title>
     <meta name="theme-color" content="#0A0A0F">
     <link rel="manifest" href="./manifest.webmanifest">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -1777,6 +1777,29 @@
             .playlist-panel, .lyrics-panel { width: 100%; right: -100%; }
         }
 
+
+        /* Reproductor a pantalla completa */
+        .full-player{position:fixed;inset:0;z-index:10000;display:none;flex-direction:column;align-items:center;justify-content:space-between;gap:18px;padding:calc(18px + env(safe-area-inset-top)) 22px calc(22px + env(safe-area-inset-bottom));overflow-y:auto;background:radial-gradient(ellipse at 50% 20%,rgba(0,217,192,.18),transparent 42%),linear-gradient(145deg,#080b17,#111126 58%,#160d24);color:#fff}
+        .full-player.active{display:flex}
+        .full-player-top{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px}
+        .full-player-brand{font-size:12px;font-weight:800;letter-spacing:2px;color:#d7c18b}
+        .full-player-close{width:42px;height:42px;border:1px solid rgba(255,255,255,.18);border-radius:50%;background:rgba(255,255,255,.08);color:#fff;font-size:23px}
+        .full-player-cover{width:min(72vw,360px);aspect-ratio:1;border-radius:26px;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative;box-shadow:0 24px 70px rgba(0,0,0,.48);background:linear-gradient(135deg,#7C3AED,#00A896,#FF6B9D);font-size:100px;color:#fff}
+        .full-player-cover img{width:100%;height:100%;object-fit:cover;display:block}
+        .full-player-info{width:100%;max-width:560px;text-align:center}
+        .full-player-info h2{font-size:clamp(22px,6vw,32px);font-weight:800;line-height:1.2;overflow-wrap:anywhere}
+        .full-player-info p{margin-top:8px;color:#c5c6d3;font-size:15px}
+        .full-player-progress{width:100%;max-width:560px}
+        .full-player-times{display:flex;justify-content:space-between;color:#c2c3cf;font-size:12px;font-variant-numeric:tabular-nums;margin-bottom:8px}
+        .full-player-progress .progress-bar{width:100%;height:7px;border-radius:10px;background:rgba(255,255,255,.18);overflow:hidden;cursor:pointer}
+        .full-player-progress .progress{height:100%;width:0;background:linear-gradient(90deg,#00D9C0,#FFD35A,#FF6B9D);border-radius:10px}
+        .full-player-controls{display:flex;align-items:center;justify-content:center;gap:clamp(12px,4vw,26px);padding-bottom:8px}
+        .full-player-controls button{border:0;background:transparent;color:#fff;font-size:25px;min-width:42px;min-height:48px}
+        .full-player-controls .full-play{width:66px;height:66px;border-radius:50%;background:linear-gradient(135deg,#00D9C0,#7C3AED);color:#061018;font-size:27px;font-weight:900;box-shadow:0 8px 30px rgba(0,217,192,.3)}
+        .full-player-credit{font-size:11px;letter-spacing:1px;color:#9294a7;text-align:center}
+        .current-cover-img{width:100%;height:100%;object-fit:cover;display:block;border-radius:inherit}
+        @media(max-width:768px){.full-player{padding-left:18px;padding-right:18px}.full-player-cover{width:min(78vw,340px)}}
+
         /* Utility Classes */
         .hidden { display: none !important; }
         .text-primary { color: var(--primary); }
@@ -1808,9 +1831,9 @@
     <!-- Header -->
     <div class="header">
         <div class="logo">
-            <div class="logo-icon">🎵</div>
-            <div class="logo-text">BRIDGE MUSIC ULTRA</div>
-            <div class="logo-badge">PRO</div>
+            <div class="logo-icon" aria-label="Your Bridge Home Music"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="bhHead" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#00D9C0"/><stop offset=".55" stop-color="#7C3AED"/><stop offset="1" stop-color="#FF6B9D"/></linearGradient><linearGradient id="bhNote" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#FFD35A"/><stop offset="1" stop-color="#FF6B9D"/></linearGradient></defs><path d="M8 25a16 16 0 0 1 32 0" fill="none" stroke="url(#bhHead)" stroke-width="4" stroke-linecap="round"/><rect x="5" y="23" width="8" height="15" rx="4" fill="#00D9C0"/><rect x="35" y="23" width="8" height="15" rx="4" fill="#FF6B9D"/><path d="M24 10v19a5 5 0 1 1-4-4.9V15l12-3v16a5 5 0 1 1-4-4.9V13z" fill="url(#bhNote)"/><path d="M10 43h28" stroke="#FFD35A" stroke-width="2.5" stroke-linecap="round"/></svg></div>
+            <div class="logo-text">YOUR BRIDGE HOME</div>
+            <div class="logo-badge">MUSIC</div>
         </div>
         
         <div class="search-container">
@@ -2015,6 +2038,17 @@
         </div>
     </div>
 
+
+    <!-- Reproductor a pantalla completa -->
+    <section class="full-player" id="fullPlayer" aria-hidden="true">
+        <div class="full-player-top"><span class="full-player-brand">YOUR BRIDGE HOME · MUSIC</span><button class="full-player-close" type="button" onclick="closeFullPlayer()" aria-label="Cerrar reproductor">×</button></div>
+        <div class="full-player-cover" id="fullPlayerCover">♫</div>
+        <div class="full-player-info"><h2 id="fullPlayerTitle">Selecciona una canción</h2><p id="fullPlayerArtist">Artista desconocido</p></div>
+        <div class="full-player-progress"><div class="full-player-times"><span id="fullCurrentTime">0:00</span><span id="fullDuration">0:00</span></div><div class="progress-bar" id="fullProgressBar" onclick="seek(event)"><div class="progress" id="fullProgressFill"></div></div></div>
+        <div class="full-player-controls"><button type="button" onclick="prevSong()" aria-label="Anterior">⏮</button><button type="button" class="full-play" id="fullPlayBtn" onclick="togglePlay()" aria-label="Reproducir">▶</button><button type="button" onclick="nextSong()" aria-label="Siguiente">⏭</button></div>
+        <div class="full-player-credit">DISEÑADO POR DAYNEL CAMINERO</div>
+    </section>
+
     <!-- EQ Modal -->
     <div class="modal" id="eqModal">
         <div class="modal-content">
@@ -2162,7 +2196,7 @@
             <div style="text-align: center; padding: 20px;">
                 <div class="user-avatar" style="width: 80px; height: 80px; font-size: 28px; margin: 0 auto 16px;">DC</div>
                 <h3 style="font-size: 20px; margin-bottom: 4px;">Daynel Caminero</h3>
-                <p style="color: var(--text-secondary); font-size: 14px;">CREADO POR DAYNEL CAMINERO</p>
+                <p style="color: var(--text-secondary); font-size: 14px;">DISEÑADO POR DAYNEL CAMINERO</p>
                 <p style="color: var(--primary); font-size: 12px; margin-top: 8px;">CREADO POR DAYNEL CAMINERO</p><p style="font-size: 13px; margin-top: 10px;"><a href="https://t.me/Yourbridgehome" target="_blank" rel="noopener" style="color:var(--primary);">Telegram oficial</a> · <a href="https://daynelcc-cell.github.io/Your-bridge-home/" target="_blank" rel="noopener" style="color:var(--accent-pink);">YOUR BRIDGE HOME</a></p>
             </div>
 
@@ -2297,11 +2331,47 @@
             });
             return musicDbPromise;
         }
+
+        // Lee la portada APIC de etiquetas ID3 (MP3); la guarda localmente con la canción.
+        async function extractCoverArt(blob) {
+            try {
+                const bytes = new Uint8Array(await blob.slice(0, Math.min(blob.size, 4 * 1024 * 1024)).arrayBuffer());
+                if (bytes.length < 20 || bytes[0] !== 73 || bytes[1] !== 68 || bytes[2] !== 51) return null;
+                const version = bytes[3];
+                const syncSafe = (a,b,c,d) => ((a & 127) << 21) | ((b & 127) << 14) | ((c & 127) << 7) | (d & 127);
+                const tagEnd = Math.min(bytes.length, 10 + syncSafe(bytes[6],bytes[7],bytes[8],bytes[9]));
+                let offset = 10;
+                while (offset + 10 <= tagEnd) {
+                    const frameId = String.fromCharCode(bytes[offset],bytes[offset+1],bytes[offset+2],bytes[offset+3]);
+                    if (!frameId.trim()) break;
+                    const frameSize = version >= 4 ? syncSafe(bytes[offset+4],bytes[offset+5],bytes[offset+6],bytes[offset+7]) :
+                        ((bytes[offset+4] << 24) | (bytes[offset+5] << 16) | (bytes[offset+6] << 8) | bytes[offset+7]) >>> 0;
+                    const start = offset + 10, end = Math.min(tagEnd, start + frameSize);
+                    if (frameSize <= 0 || end <= start) break;
+                    if (frameId === 'APIC' && end - start > 10) {
+                        let p = start + 1, mimeStart = p;
+                        while (p < end && bytes[p] !== 0) p++;
+                        const mime = new TextDecoder().decode(bytes.slice(mimeStart,p)) || 'image/jpeg';
+                        p += 2;
+                        const encoding = bytes[start];
+                        if (encoding === 1 || encoding === 2) { while (p + 1 < end && !(bytes[p] === 0 && bytes[p+1] === 0)) p += 2; p += 2; }
+                        else { while (p < end && bytes[p] !== 0) p++; p++; }
+                        if (p < end && end - p <= 2 * 1024 * 1024) {
+                            const imageBlob = new Blob([bytes.slice(p,end)], {type:mime});
+                            return await new Promise(resolve => { const reader = new FileReader(); reader.onload = () => resolve(typeof reader.result === 'string' ? reader.result : null); reader.onerror = () => resolve(null); reader.readAsDataURL(imageBlob); });
+                        }
+                    }
+                    offset = end;
+                }
+            } catch (error) { console.warn('No se pudo leer la portada ID3:', error); }
+            return null;
+        }
+
         async function saveLocalTrack(song, file) {
             const db = await openMusicDB();
             return new Promise((resolve, reject) => {
                 const tx = db.transaction('tracks', 'readwrite');
-                tx.objectStore('tracks').put({ id: song.id, title: song.title, artist: song.artist, album: song.album, duration: song.duration, genre: song.genre, color: song.color, plays: song.plays || 0, year: song.year || new Date().getFullYear(), blob: file });
+                tx.objectStore('tracks').put({ id: song.id, title: song.title, artist: song.artist, album: song.album, duration: song.duration, genre: song.genre, color: song.color, plays: song.plays || 0, year: song.year || new Date().getFullYear(), coverDataUrl: song.coverDataUrl || null, blob: file });
                 tx.oncomplete = resolve;
                 tx.onerror = () => reject(tx.error || new Error('No se pudo guardar el audio'));
                 tx.onabort = () => reject(tx.error || new Error('Guardado cancelado'));
@@ -2316,11 +2386,12 @@
                     req.onsuccess = () => resolve(req.result || []);
                     req.onerror = () => reject(req.error);
                 });
-                records.forEach(record => {
-                    if (state.songs.some(song => song.id === record.id)) return;
+                for (const record of records) {
+                    if (state.songs.some(song => song.id === record.id)) continue;
                     const url = URL.createObjectURL(record.blob);
-                    state.songs.push({ id: record.id, title: record.title, artist: record.artist, album: record.album, duration: record.duration, genre: record.genre || 'local', color: record.color || getRandomColor(), plays: record.plays || 0, year: record.year, url, localFile: true });
-                });
+                    const coverDataUrl = record.coverDataUrl || await extractCoverArt(record.blob);
+                    state.songs.push({ id: record.id, title: record.title, artist: record.artist, album: record.album, duration: record.duration, genre: record.genre || 'local', color: record.color || getRandomColor(), plays: record.plays || 0, year: record.year, coverDataUrl, url, localFile: true });
+                }
             } catch (error) {
                 console.error('No se pudo restaurar la biblioteca local:', error);
                 showToast('No se pudo recuperar la biblioteca guardada en este dispositivo', 'warning');
@@ -2805,6 +2876,7 @@
             if (state.history.length > 50) state.history.pop();
             state.currentIndex = id;
             updateCurrentInfo(song);
+            openFullPlayer(song);
             audio.pause();
             audio.src = song.url;
             audio.load();
@@ -2895,6 +2967,7 @@
                 const percent = (audio.currentTime / audio.duration) * 100;
                 document.getElementById('progressFill').style.width = percent + '%';
                 document.getElementById('currentTime').textContent = formatTime(audio.currentTime);
+                syncFullPlayerProgress();
                 
                 // Update lyrics
                 const song = state.songs.find(s => s.id === state.currentIndex);
@@ -2906,6 +2979,7 @@
 
         function updateDuration() {
             document.getElementById('duration').textContent = formatTime(audio.duration);
+            syncFullPlayerProgress();
         }
 
         function seek(event) {
@@ -2919,23 +2993,48 @@
         function updateCurrentInfo(song) {
             document.getElementById('currentTitle').textContent = song.title;
             document.getElementById('currentArtist').textContent = song.artist;
-            document.getElementById('currentArt').innerHTML = `
-                ${song.title.charAt(0).toUpperCase()}
-                <div class="mini-visualizer">
-                    <div class="mini-viz-bar"></div>
-                    <div class="mini-viz-bar"></div>
-                    <div class="mini-viz-bar"></div>
-                    <div class="mini-viz-bar"></div>
-                </div>
-            `;
-            document.getElementById('currentArt').style.background = `linear-gradient(135deg, ${song.color}, ${adjustColor(song.color, -30)})`;
+            const art = document.getElementById('currentArt'); art.innerHTML = '';
+            art.style.background = 'linear-gradient(135deg, ' + song.color + ', ' + adjustColor(song.color, -30) + ')';
+            if (song.coverDataUrl) { const img = document.createElement('img'); img.className = 'current-cover-img'; img.src = song.coverDataUrl; img.alt = 'Portada'; art.appendChild(img); }
+            else art.textContent = song.title.charAt(0).toUpperCase();
+            const viz = document.createElement('div'); viz.className = 'mini-visualizer';
+            for (let i=0;i<4;i++){const bar=document.createElement('div');bar.className='mini-viz-bar';viz.appendChild(bar);}
+            art.appendChild(viz);
             document.getElementById('favBtn').textContent = state.favorites.includes(song.id) ? '❤️' : '🤍';
+            syncFullPlayer(song);
+        }
+        function openFullPlayer(song) {
+            syncFullPlayer(song);
+            const panel = document.getElementById('fullPlayer'); panel.classList.add('active'); panel.setAttribute('aria-hidden', 'false');
+        }
+        function closeFullPlayer() {
+            const panel = document.getElementById('fullPlayer'); panel.classList.remove('active'); panel.setAttribute('aria-hidden', 'true');
+        }
+        function syncFullPlayer(song) {
+            if (!song) song = state.songs.find(item => item.id === state.currentIndex);
+            if (!song) return;
+            document.getElementById('fullPlayerTitle').textContent = song.title;
+            document.getElementById('fullPlayerArtist').textContent = song.artist || 'Artista desconocido';
+            const cover = document.getElementById('fullPlayerCover');
+            cover.style.background = 'linear-gradient(135deg, ' + (song.color || '#7C3AED') + ', ' + adjustColor(song.color || '#7C3AED', -30) + ')';
+            cover.innerHTML = '';
+            if (song.coverDataUrl) { const img = document.createElement('img'); img.src = song.coverDataUrl; img.alt = 'Portada de la canción'; cover.appendChild(img); }
+            else cover.textContent = '♫';
+            syncFullPlayerProgress();
+        }
+        function syncFullPlayerProgress() {
+            const duration = Number.isFinite(audio.duration) ? audio.duration : 0, current = Number.isFinite(audio.currentTime) ? audio.currentTime : 0;
+            document.getElementById('fullCurrentTime').textContent = formatTime(current);
+            document.getElementById('fullDuration').textContent = formatTime(duration);
+            document.getElementById('fullProgressFill').style.width = duration ? (current / duration * 100) + '%' : '0%';
+            document.getElementById('fullPlayBtn').textContent = state.isPlaying ? '⏸' : '▶';
         }
 
         function updatePlayButton() {
             document.getElementById('playBtn').textContent = state.isPlaying ? '⏸' : '▶';
             document.getElementById('playerBar').classList.toggle('playing', state.isPlaying);
             document.getElementById('fullVisualizer').classList.toggle('active', state.isPlaying && state.visualizerEnabled);
+            document.getElementById('fullPlayBtn').textContent = state.isPlaying ? '⏸' : '▶';
         }
 
         // ===== VOLUME =====
@@ -3361,6 +3460,7 @@
                     duration: '--:--', genre: 'local', color: getRandomColor(), plays: 0, year: new Date().getFullYear(), localFile: true
                 };
                 try {
+                    song.coverDataUrl = await extractCoverArt(file);
                     await saveLocalTrack(song, file);
                     state.songs.push(song);
                     imported++;
