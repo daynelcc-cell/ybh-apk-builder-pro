@@ -1,0 +1,16 @@
+# BRIDGE MUSIC ULTRA — Android
+
+Aplicación Android nativa independiente para reproducir música y vídeo local mediante AndroidX Media3. No utiliza Supabase, Cloudflare ni servicios de pago.
+
+## Compilación
+El workflow `.github/workflows/build-bridge-music-ultra.yml` compila el APK de depuración desde esta carpeta y lo publica como artefacto de GitHub Actions.
+
+## Incluido
+- Interfaz oscura premium con detalles dorados e icono adaptativo.
+- Selector del sistema para archivos de audio y vídeo locales.
+- Reproducción con Media3/ExoPlayer.
+- Navegación Música, Vídeo, Biblioteca y Premium.
+- Pantalla Premium informativa sin pagos activados.
+
+## Pendiente
+Escaneo automático de biblioteca, listas persistentes, ecualizador completo, subtítulos seleccionables, reproducción en segundo plano/pantalla bloqueada, Picture-in-Picture, pruebas en dispositivos y firma de versión release. La compatibilidad de formatos depende de los decodificadores Android.
