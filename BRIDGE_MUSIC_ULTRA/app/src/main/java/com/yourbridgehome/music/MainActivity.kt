@@ -2,6 +2,9 @@ package com.yourbridgehome.music
 
 import android.Manifest
 import android.content.Intent
+import android.content.ComponentName
+import android.content.ServiceConnection
+import android.os.IBinder
 import android.content.pm.PackageManager
 import android.media.audiofx.Equalizer
 import android.net.Uri
@@ -52,13 +55,30 @@ private val Pink = Color(0xFFFF6B9D)
 private data class Track(val uri: Uri, val title: String, val artist: String)
 
 class MainActivity : ComponentActivity() {
-    private lateinit var player: ExoPlayer
+    private var playbackService: BridgePlaybackService? = null
+    private var bound = false
+    private val connection = object : ServiceConnection {
+        override fun onServiceConnected(name: ComponentName?, binder: IBinder?) {
+            playbackService = (binder as BridgePlaybackService.LocalBinder).getService()
+            val sharedPlayer = playbackService!!.player
+            setContent { BridgeMusic(sharedPlayer) }
+        }
+        override fun onServiceDisconnected(name: ComponentName?) { playbackService = null }
+    }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        player = ExoPlayer.Builder(this).build()
-        setContent { BridgeMusic(player) }
+        startService(Intent(this, BridgePlaybackService::class.java))
+        bound = bindService(Intent(this, BridgePlaybackService::class.java).setAction("com.yourbridgehome.music.LOCAL_BIND"), connection, BIND_AUTO_CREATE)
+        setContent { MaterialTheme(colorScheme = darkColorScheme(primary = Aqua, background = Navy)) {
+            Box(Modifier.fillMaxSize().background(Navy), contentAlignment = Alignment.Center) {
+                CircularProgressIndicator(color = Aqua)
+            }
+        } }
     }
-    override fun onDestroy() { player.release(); super.onDestroy() }
+    override fun onDestroy() {
+        if (bound) unbindService(connection)
+        super.onDestroy()
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -97,6 +117,7 @@ fun BridgeMusic(player: ExoPlayer) {
     var playing by remember { mutableStateOf(false) }
     var position by remember { mutableLongStateOf(0L) }
     var duration by remember { mutableLongStateOf(0L) }
+    var volume by remember { mutableFloatStateOf(player.volume.coerceIn(0f, 1f)) }
     var showQueue by remember { mutableStateOf(false) }
     var showEqualizer by remember { mutableStateOf(false) }
     var showTimer by remember { mutableStateOf(false) }
@@ -196,7 +217,7 @@ fun BridgeMusic(player: ExoPlayer) {
         onDispose { player.removeListener(listener); equalizer?.release(); equalizer = null }
     }
     LaunchedEffect(player) {
-        while (true) { playing = player.isPlaying; position = player.currentPosition.coerceAtLeast(0L); duration = player.duration.takeIf { it > 0L } ?: 0L; delay(400) }
+        while (true) { playing = player.isPlaying; position = player.currentPosition.coerceAtLeast(0L); duration = player.duration.takeIf { it > 0L } ?: 0L; volume = player.volume.coerceIn(0f, 1f); delay(400) }
     }
     LaunchedEffect(timerDeadline) {
         if (timerDeadline > 0L) {
@@ -298,7 +319,13 @@ fun BridgeMusic(player: ExoPlayer) {
                             ToolCard("Cola de reproducción", player.mediaItemCount.toString() + " elementos", Icons.Default.QueueMusic) { showQueue = true }
                             ToolCard("Reproducción aleatoria", if (shuffle) "Activada" else "Desactivada", Icons.Default.Shuffle) { shuffle = !shuffle; player.shuffleModeEnabled = shuffle }
                             ToolCard("Repetir canción", if (repeatOne) "Activado" else "Desactivado", Icons.Default.Repeat) { repeatOne = !repeatOne; player.repeatMode = if (repeatOne) Player.REPEAT_MODE_ONE else Player.REPEAT_MODE_OFF }
-                            Text("El temporizador cuenta mientras la aplicación está activa. La disponibilidad del ecualizador depende del dispositivo.", color = Muted, fontSize = 9.sp, modifier = Modifier.padding(top = 10.dp))
+                            Text("Volumen del reproductor", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 12.dp))
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icon(Icons.Default.VolumeDown, null, tint = Aqua)
+                                Slider(value = volume, onValueChange = { volume = it; player.volume = it }, valueRange = 0f..1f, modifier = Modifier.weight(1f))
+                                Icon(Icons.Default.VolumeUp, null, tint = Aqua)
+                            }
+                            Text("El temporizador cuenta mientras la aplicación permanece activa. La disponibilidad del ecualizador depende del dispositivo.", color = Muted, fontSize = 9.sp, modifier = Modifier.padding(top = 10.dp))
                         }
                         "VÍDEO" -> {
                             Text("VIDEO PLAYER", color = Aqua, fontWeight = FontWeight.Black, fontSize = 20.sp)
@@ -403,6 +430,8 @@ fun BridgeMusic(player: ExoPlayer) {
                             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                                 Text((i + 1).toString() + ". " + (track?.title ?: uri?.lastPathSegment ?: "Archivo"), color = Color.White,
                                     modifier = Modifier.weight(1f).clickable { player.seekTo(i, 0L); player.play() }, maxLines = 1, overflow = TextOverflow.Ellipsis, fontSize = 10.sp)
+                                IconButton(onClick = { if (i > 0) player.moveMediaItem(i, i - 1) }) { Icon(Icons.Default.KeyboardArrowUp, null, tint = Aqua) }
+                                IconButton(onClick = { if (i < player.mediaItemCount - 1) player.moveMediaItem(i, i + 1) }) { Icon(Icons.Default.KeyboardArrowDown, null, tint = Aqua) }
                                 IconButton(onClick = { player.removeMediaItem(i) }) { Icon(Icons.Default.Close, null, tint = Pink) }
                             }
                         }
