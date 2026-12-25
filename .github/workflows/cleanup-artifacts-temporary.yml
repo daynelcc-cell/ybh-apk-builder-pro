@@ -1,0 +1,31 @@
+name: Temporary cleanup of Actions artifacts
+
+on:
+  push:
+    paths:
+      - ".github/workflows/cleanup-artifacts-temporary.yml"
+  workflow_dispatch:
+
+permissions:
+  actions: write
+
+jobs:
+  delete-artifacts:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Delete every Actions artifact in this repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t artifact_ids < <(gh api --paginate "repos/${GH_REPO}/actions/artifacts?per_page=100" --jq '.artifacts[].id')
+          echo "Found ${#artifact_ids[@]} artifacts."
+          deleted=0
+          for artifact_id in "${artifact_ids[@]}"; do
+            gh api --method DELETE "repos/${GH_REPO}/actions/artifacts/${artifact_id}"
+            deleted=$((deleted + 1))
+            echo "Deleted artifact ${artifact_id}"
+          done
+          echo "Cleanup finished. Deleted: ${deleted}"
