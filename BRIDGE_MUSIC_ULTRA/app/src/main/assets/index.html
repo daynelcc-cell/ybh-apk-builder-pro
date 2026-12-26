@@ -2068,6 +2068,7 @@ window.onBridgeNativeTrackChanged = function(index) {
     if (currentIndex !== index && playlist[currentIndex]) history.push({ ...playlist[currentIndex], originalIndex: currentIndex });
     currentIndex = index;
     nativeStreamMode = false;
+    saveLibrary();
     const track = playlist[index];
     nowTitle.textContent = track.name;
     nowArtist.textContent = track.artist;
