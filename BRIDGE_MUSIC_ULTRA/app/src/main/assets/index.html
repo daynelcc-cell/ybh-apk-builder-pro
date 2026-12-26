@@ -709,6 +709,52 @@ body.light-mode .modal { background: linear-gradient(135deg, #fff, #f5f7fa); }
 .full-player-secondary button { border:0; background:none; color:var(--text-muted); font-size:20px; cursor:pointer; }
 @media (max-width:600px) { .full-player-shell { gap:15px; padding:18px 8px 26px; } .full-player-cover { width:min(72vw,300px); } .full-player-title { font-size:21px; } .full-player-controls { gap:18px; } }
 
+
+/* Ajustes de biblioteca, reproductor y menús para móvil */
+.library-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:4px 0 14px; }
+.library-heading button { border:1px solid var(--border); background:var(--glass); color:var(--text); border-radius:9px; padding:8px 12px; cursor:pointer; }
+.library-groups { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:12px; }
+.library-group-card { min-width:0; padding:16px; border:1px solid var(--border); border-radius:14px; background:var(--glass); cursor:pointer; text-align:left; color:var(--text); }
+.library-group-card:hover { background:var(--glass-hover); }
+.library-group-icon { font-size:30px; margin-bottom:8px; }
+.library-group-name { font-weight:700; overflow-wrap:anywhere; }
+.library-group-count { margin-top:4px; color:var(--text-muted); font-size:12px; }
+@media (max-width:600px) {
+  .app { padding-bottom:108px; }
+  .main { padding:14px 12px 24px; }
+  .player-bar {
+    padding:8px 10px calc(8px + env(safe-area-inset-bottom));
+    gap:4px 8px;
+    display:grid;
+    grid-template-columns:minmax(0, .9fr) minmax(0, 1.1fr);
+    align-items:center;
+  }
+  .now-playing { min-width:0; width:100%; gap:8px; }
+  .now-cover { width:38px; height:38px; font-size:18px; border-radius:7px; }
+  .now-info { display:block; min-width:0; }
+  .now-title { font-size:12px; max-width:100%; }
+  .now-artist { font-size:10px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .player-controls { min-width:0; width:100%; gap:5px; }
+  .control-buttons { gap:clamp(7px,2.4vw,14px); }
+  .control-buttons button { font-size:15px; padding:2px; }
+  .control-buttons .play-btn { width:34px; height:34px; font-size:15px; flex:0 0 34px; }
+  .progress-container { gap:5px; }
+  .time { min-width:31px; font-size:10px; }
+  .progress-bar { height:4px; }
+  .player-extra { display:none; }
+  .full-player-overlay { padding:calc(10px + env(safe-area-inset-top)) 12px calc(10px + env(safe-area-inset-bottom)); }
+  .full-player-shell { width:100%; max-height:100%; overflow-y:auto; justify-content:center; gap:12px; padding:12px 4px 16px; }
+  .full-player-close { top:calc(10px + env(safe-area-inset-top)); right:12px; width:38px; height:38px; }
+  .full-player-brand { font-size:9px; letter-spacing:1.5px; }
+  .full-player-cover { width:min(56vw,230px); max-width:230px; border-radius:16px; font-size:56px; }
+  .full-player-title { font-size:18px; }
+  .full-player-artist { font-size:12px; }
+  .full-player-controls { gap:24px; }
+  .full-player-controls button { font-size:22px; }
+  .full-player-controls .play-btn { width:54px; height:54px; font-size:22px; }
+  .full-player-secondary { gap:24px; }
+}
+
 </style>
 </head>
 <body>
@@ -788,6 +834,7 @@ body.light-mode .modal { background: linear-gradient(135deg, #fff, #f5f7fa); }
                 <span>🎵 Mis Canciones</span>
                 <span id="trackCount" style="color:var(--text-muted);font-size:14px;">0 canciones</span>
             </div>
+            <div class="library-heading" id="libraryHeading" style="display:none;"></div>
             <div class="track-list" id="trackList">
                 <div class="empty-state">
                     <div class="icon">🎵</div>
@@ -1282,6 +1329,7 @@ fileInput.addEventListener('change', (e) => {
         const track = {
             name: file.name.replace(/\.[^/.]+$/, ""),
             artist: "Artista desconocido",
+            album: "Álbum desconocido",
             url: URL.createObjectURL(file),
             duration: 0,
             plays: 0,
@@ -1304,54 +1352,112 @@ fileInput.addEventListener('change', (e) => {
 });
 
 function renderTrackList() {
+    const heading = document.getElementById('libraryHeading');
     document.getElementById('trackCount').textContent = `${playlist.length} canciones`;
     document.getElementById('statSongs').textContent = playlist.length;
     document.getElementById('statSongs2').textContent = playlist.length;
     document.getElementById('statFavs').textContent = favorites.size;
     document.getElementById('statFavs2').textContent = favorites.size;
-    
-    let filtered = [...playlist];
-    const searchTerm = searchBar.value.toLowerCase();
-    
+
+    const searchTerm = searchBar.value.trim().toLowerCase();
+    let filtered = playlist.map((track, index) => ({ track, index }));
+
+    if (currentFilter === 'favorites') {
+        filtered = filtered.filter(item => favorites.has(item.index));
+    } else if (currentFilter === 'recent') {
+        filtered = filtered.sort((a, b) => (b.track.addedAt || 0) - (a.track.addedAt || 0)).slice(0, 20);
+    } else if (currentFilter === 'group') {
+        filtered = filtered.filter(item => {
+            const value = libraryGroupType === 'artist'
+                ? (item.track.artist || 'Artista desconocido')
+                : (item.track.album || 'Álbum desconocido');
+            return value === selectedLibraryGroup;
+        });
+    }
+
     if (searchTerm) {
-        filtered = filtered.filter(t => 
-            t.name.toLowerCase().includes(searchTerm) || 
-            t.artist.toLowerCase().includes(searchTerm)
+        filtered = filtered.filter(item =>
+            (item.track.name || '').toLowerCase().includes(searchTerm) ||
+            (item.track.artist || '').toLowerCase().includes(searchTerm) ||
+            (item.track.album || '').toLowerCase().includes(searchTerm)
         );
     }
-    
-    if (currentFilter === 'favorites') {
-        filtered = playlist.filter((_, i) => favorites.has(i));
-    } else if (currentFilter === 'recent') {
-        filtered = [...playlist].sort((a, b) => (b.addedAt || 0) - (a.addedAt || 0)).slice(0, 20);
-    }
-    
-    if (filtered.length === 0) {
-        trackList.innerHTML = `<div class="empty-state"><div class="icon">🎵</div><h3>No hay canciones</h3><p>${searchTerm ? 'No se encontraron resultados' : 'Haz clic en "📁 Importar" para agregar música'}</p></div>`;
+
+    if (currentFilter === 'artists' || currentFilter === 'albums') {
+        const isArtist = currentFilter === 'artists';
+        const groups = new Map();
+        playlist.forEach((track) => {
+            const name = isArtist
+                ? (track.artist || 'Artista desconocido')
+                : (track.album || 'Álbum desconocido');
+            if (searchTerm && !name.toLowerCase().includes(searchTerm) &&
+                !(track.name || '').toLowerCase().includes(searchTerm)) return;
+            groups.set(name, (groups.get(name) || 0) + 1);
+        });
+        heading.style.display = 'flex';
+        heading.innerHTML = '<strong>' + (isArtist ? '🎤 Artistas' : '💿 Álbumes') + '</strong>';
+        trackList.innerHTML = groups.size ? '<div class="library-groups">' +
+            Array.from(groups.entries()).sort((a,b) => a[0].localeCompare(b[0])).map(([name,count]) =>
+                '<button class="library-group-card" onclick="showLibraryGroup(\'' +
+                (isArtist ? 'artist' : 'album') + '\', ' + JSON.stringify(name).replace(/</g,'\\u003c') + ')">' +
+                '<div class="library-group-icon">' + (isArtist ? '🎤' : '💿') + '</div>' +
+                '<div class="library-group-name">' + escapeLibraryText(name) + '</div>' +
+                '<div class="library-group-count">' + count + (count === 1 ? ' canción' : ' canciones') + '</div></button>'
+            ).join('') + '</div>' :
+            '<div class="empty-state"><div class="icon">' + (isArtist ? '🎤' : '💿') + '</div><h3>Sin resultados</h3><p>Importa música para llenar esta sección.</p></div>';
+        updatePlaylistCounts();
         return;
     }
-    
-    trackList.innerHTML = filtered.map((track) => {
-        const i = playlist.indexOf(track);
-        return `
-        <div class="track-item ${i === currentIndex ? 'playing' : ''}" onclick="loadTrack(${i}); play();">
-            <div class="track-num">${i + 1}</div>
+
+    if (currentFilter === 'group') {
+        heading.style.display = 'flex';
+        heading.innerHTML = '<strong>' + (libraryGroupType === 'artist' ? '🎤 ' : '💿 ') +
+            escapeLibraryText(selectedLibraryGroup) + '</strong><button type="button" onclick="filterTracks(\'' +
+            (libraryGroupType === 'artist' ? 'artists' : 'albums') + '\')">← Volver</button>';
+    } else {
+        heading.style.display = 'none';
+        heading.innerHTML = '';
+    }
+
+    if (filtered.length === 0) {
+        trackList.innerHTML = '<div class="empty-state"><div class="icon">🎵</div><h3>No hay canciones</h3><p>' +
+            (searchTerm ? 'No se encontraron resultados' : 'Haz clic en "📁 Importar" para agregar música') +
+            '</p></div>';
+        updatePlaylistCounts();
+        return;
+    }
+
+    trackList.innerHTML = filtered.map(({track, index}) => `
+        <div class="track-item ${index === currentIndex ? 'playing' : ''}" onclick="loadTrack(${index}); play();">
+            <div class="track-num">${index + 1}</div>
             <div class="track-cover">🎵</div>
             <div class="track-info">
-                <div class="track-name">${track.name}</div>
-                <div class="track-artist">${track.artist}</div>
+                <div class="track-name">${escapeLibraryText(track.name)}</div>
+                <div class="track-artist">${escapeLibraryText(track.artist || 'Artista desconocido')}</div>
             </div>
             <div class="track-duration">${formatTime(track.duration)}</div>
             <div class="track-actions">
-                <button onclick="event.stopPropagation(); toggleFavoriteTrack(${i})">${favorites.has(i) ? '❤️' : '🤍'}</button>
-                <button onclick="event.stopPropagation(); showContextMenu(event, ${i})">⋮</button>
+                <button onclick="event.stopPropagation(); toggleFavoriteTrack(${index})">${favorites.has(index) ? '❤️' : '🤍'}</button>
+                <button onclick="event.stopPropagation(); showContextMenu(event, ${index})">⋮</button>
             </div>
-        </div>
-    `;}).join('');
-    
+        </div>`).join('');
     updatePlaylistCounts();
 }
 
+function escapeLibraryText(value) {
+    return String(value == null ? '' : value).replace(/[&<>"']/g, ch =>
+        ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+}
+
+let libraryGroupType = '';
+let selectedLibraryGroup = '';
+
+function showLibraryGroup(type, name) {
+    libraryGroupType = type;
+    selectedLibraryGroup = name;
+    currentFilter = 'group';
+    renderTrackList();
+}
 function updatePlaylistCounts() {
     document.getElementById('pl1count').textContent = Math.min(playlist.length, 12);
     document.getElementById('pl2count').textContent = Math.min(playlist.length, 8);
@@ -1360,7 +1466,9 @@ function updatePlaylistCounts() {
 
 function filterTracks(filter) {
     currentFilter = filter;
+    selectedLibraryGroup = '';
     renderTrackList();
+    if (window.innerWidth <= 900) document.getElementById('sidebar').classList.remove('open');
     const titles = { 'all': '🎵 Todas', 'recent': '🕒 Recientes', 'favorites': '❤️ Favoritos', 'artists': '🎤 Artistas', 'albums': '💿 Álbumes' };
     showNotification(`Mostrando: ${titles[filter] || filter}`);
 }
@@ -1549,8 +1657,17 @@ function showContextMenu(e, index) {
     menu.style.top = Math.min(e.clientY, window.innerHeight - 350) + 'px';
     menu.classList.add('active');
 }
-document.addEventListener('click', () => {
-    document.getElementById('contextMenu').classList.remove('active');
+document.addEventListener('click', (event) => {
+    const contextMenu = document.getElementById('contextMenu');
+    if (contextMenu && !contextMenu.contains(event.target) && !event.target.closest('.track-actions button')) {
+        contextMenu.classList.remove('active');
+    }
+    const sidebar = document.getElementById('sidebar');
+    const menuButton = document.getElementById('menuBtn');
+    if (window.innerWidth <= 900 && sidebar.classList.contains('open') &&
+        !sidebar.contains(event.target) && !menuButton.contains(event.target)) {
+        sidebar.classList.remove('open');
+    }
 });
 function contextAction(action) {
     if (contextTrackIndex < 0) return;
@@ -1584,6 +1701,20 @@ function removeTrack(i) {
     showNotification('🗑 Canción eliminada');
     saveData();
 }
+
+
+audio.addEventListener('play', () => {
+    isPlaying = true;
+    playBtn.textContent = '⏸';
+    if (fullPlayBtn) fullPlayBtn.textContent = '⏸';
+    nowCover.classList.add('playing');
+});
+audio.addEventListener('pause', () => {
+    isPlaying = false;
+    playBtn.textContent = '▶';
+    if (fullPlayBtn) fullPlayBtn.textContent = '▶';
+    nowCover.classList.remove('playing');
+});
 
 audio.addEventListener('timeupdate', () => {
     if (audio.duration) {
@@ -1758,7 +1889,7 @@ function switchView(view, el) {
         document.getElementById(v).style.display = 'none';
     });
     document.getElementById(view + 'View').style.display = 'block';
-    if (window.innerWidth <= 900) toggleSidebar();
+    if (window.innerWidth <= 900) document.getElementById('sidebar').classList.remove('open');
 }
 
 searchBar.addEventListener('input', () => { renderTrackList(); });
