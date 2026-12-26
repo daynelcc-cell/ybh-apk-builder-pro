@@ -1399,7 +1399,7 @@ function renderTrackList() {
         trackList.innerHTML = groups.size ? '<div class="library-groups">' +
             Array.from(groups.entries()).sort((a,b) => a[0].localeCompare(b[0])).map(([name,count]) =>
                 '<button class="library-group-card" onclick="showLibraryGroup(\'' +
-                (isArtist ? 'artist' : 'album') + '\', ' + JSON.stringify(name).replace(/</g,'\\u003c') + ')">' +
+                (isArtist ? 'artist' : 'album') + '\', ' + JSON.stringify(name).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;') + ')">' +
                 '<div class="library-group-icon">' + (isArtist ? '🎤' : '💿') + '</div>' +
                 '<div class="library-group-name">' + escapeLibraryText(name) + '</div>' +
                 '<div class="library-group-count">' + count + (count === 1 ? ' canción' : ' canciones') + '</div></button>'
