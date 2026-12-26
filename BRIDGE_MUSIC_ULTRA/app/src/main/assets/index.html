@@ -1243,14 +1243,61 @@ function loadSavedData() {
         const saved = localStorage.getItem('yb_favorites');
         if (saved) favorites = new Set(JSON.parse(saved));
         const hours = localStorage.getItem('yb_hours');
-        if (hours) totalListened = parseInt(hours);
-    } catch(e) {}
+        if (hours) totalListened = parseInt(hours) || 0;
+        const library = JSON.parse(localStorage.getItem('ybh_music_library_v1') || '[]');
+        if (Array.isArray(library)) {
+            playlist = library.filter(item => item && item.fileName && item.nativeUri).map(item => ({
+                name: item.name || item.fileName.replace(/\\.[^/.]+$/, ''),
+                artist: item.artist || 'Artista desconocido',
+                album: item.album || 'Álbum desconocido',
+                url: '',
+                duration: Number(item.duration) || 0,
+                plays: Number(item.plays) || 0,
+                file: null,
+                fileName: item.fileName,
+                nativeUri: item.nativeUri,
+                artworkUrl: '',
+                addedAt: Number(item.addedAt) || Date.now()
+            }));
+        }
+        const savedIndex = Number(localStorage.getItem('ybh_music_current_index') || 0);
+        currentIndex = playlist.length ? Math.max(0, Math.min(savedIndex, playlist.length - 1)) : 0;
+    } catch(e) {
+        console.warn('No se pudo restaurar la biblioteca musical', e);
+        playlist = [];
+    }
+}
+
+function saveLibrary() {
+    if (!window.BridgeNative) return;
+    try {
+        const library = playlist.map(track => {
+            const fileName = track.fileName || (track.file && track.file.name) || '';
+            const nativeUri = track.nativeUri || (fileName ? window.BridgeNative.getUriForName(fileName) : '');
+            return nativeUri ? {
+                fileName,
+                nativeUri,
+                name: track.name || fileName,
+                artist: track.artist || 'Artista desconocido',
+                album: track.album || 'Álbum desconocido',
+                duration: Number(track.duration) || 0,
+                plays: Number(track.plays) || 0,
+                addedAt: Number(track.addedAt) || Date.now()
+            } : null;
+        }).filter(Boolean);
+        localStorage.setItem('ybh_music_library_v1', JSON.stringify(library));
+        localStorage.setItem('ybh_music_current_index', String(currentIndex));
+    } catch(e) {
+        showNotification('No se pudo guardar la biblioteca. Comprueba el espacio disponible.');
+        console.warn('Error guardando biblioteca musical', e);
+    }
 }
 
 function saveData() {
     try {
         localStorage.setItem('yb_favorites', JSON.stringify([...favorites]));
         localStorage.setItem('yb_hours', totalListened);
+        saveLibrary();
     } catch(e) {}
 }
 
@@ -1375,26 +1422,33 @@ function playRadio(index, el) {
     showNotification(`📻 Reproduciendo: ${station.name}`);
 }
 
-// Cargar archivos
-fileInput.addEventListener('change', (e) => {
-    const files = Array.from(e.target.files);
-    files.forEach(file => {
+// Importación persistente: Android conserva los permisos URI y la biblioteca guarda sus referencias.
+fileInput.addEventListener('change', async (e) => {
+    const files = Array.from(e.target.files || []);
+    let imported = 0;
+    for (const file of files) {
+        const nativeUri = window.BridgeNative ? window.BridgeNative.getUriForName(file.name) : '';
         const track = {
             name: file.name.replace(/\.[^/.]+$/, ""),
             artist: "Artista desconocido",
             album: "Álbum desconocido",
-            url: URL.createObjectURL(file),
+            url: nativeUri ? '' : URL.createObjectURL(file),
             duration: 0,
             plays: 0,
             file: file,
+            fileName: file.name,
+            nativeUri: nativeUri || '',
             artworkUrl: '',
             addedAt: Date.now()
         };
         playlist.push(track);
+        imported++;
+        saveLibrary();
         extractID3Metadata(file).then(metadata => {
             if (metadata.title) track.name = metadata.title;
             if (metadata.artist) track.artist = metadata.artist;
             if (metadata.album) track.album = metadata.album;
+            saveLibrary();
             if (playlist[currentIndex] === track) {
                 nowTitle.textContent = track.name;
                 nowArtist.textContent = track.artist;
@@ -1409,10 +1463,12 @@ fileInput.addEventListener('change', (e) => {
                 renderTrackList();
             }
         });
-    });
+    }
     renderTrackList();
     if (playlist.length > 0 && currentIndex === 0) loadTrack(0);
-    showNotification(`✅ ${files.length} canción(es) importada(s)`);
+    saveLibrary();
+    showNotification(`✅ ${imported} canción(es) importada(s) y guardada(s) en la biblioteca`);
+    e.target.value = '';
 });
 
 function renderTrackList() {
@@ -1726,21 +1782,22 @@ async function startNativeQueue(index) {
     if (!window.BridgeNative || !playlist.length) return false;
     const queue = [];
     for (const track of playlist) {
-        const fileName = track.file && track.file.name;
-        const uri = fileName ? window.BridgeNative.getUriForName(fileName) : '';
+        const fileName = track.fileName || (track.file && track.file.name) || '';
+        const uri = track.nativeUri || (fileName ? window.BridgeNative.getUriForName(fileName) : '');
         if (!uri) return false;
+        track.nativeUri = uri;
         queue.push({
             uri,
-            title: track.name || fileName,
-            artist: track.artist || 'Artista desconocido',
-            artworkData: queue.length === index ? await blobUrlToDataUrl(track.artworkUrl || '') : ''
+            title: track.name || fileName || 'YOUR BRIDGE HOME MUSIC',
+            artist: track.artist || 'Artista desconocido'
         });
     }
+    saveLibrary();
     nativePlaybackActive = true;
     nativeStreamMode = false;
     audio.pause();
     window.BridgeNative.setVolume(0.7);
-    window.BridgeNative.playQueue(JSON.stringify(queue), index);
+    window.BridgeNative.playQueue(JSON.stringify(queue), Math.max(0, Math.min(index, queue.length - 1)));
     return true;
 }
 
@@ -1764,8 +1821,16 @@ function loadTrack(index) {
     const track = playlist[currentIndex];
     if (nativePlaybackActive && nativeStreamMode && window.BridgeNative) window.BridgeNative.pause();
     nativeStreamMode = false;
-    audio.src = track.url;
+    if (track.nativeUri || (window.BridgeNative && track.fileName && window.BridgeNative.getUriForName(track.fileName))) {
+        track.nativeUri = track.nativeUri || window.BridgeNative.getUriForName(track.fileName);
+        audio.pause();
+        audio.removeAttribute('src');
+        audio.load();
+    } else if (track.url) {
+        audio.src = track.url;
+    }
     track.plays = (track.plays || 0) + 1;
+    saveLibrary();
     nowTitle.textContent = track.name;
     nowArtist.textContent = track.artist;
     setPlayerArtwork(track.artworkUrl || '');
@@ -1913,6 +1978,7 @@ function removeTrack(i) {
     if (playlist[i].artworkUrl) URL.revokeObjectURL(playlist[i].artworkUrl);
     playlist.splice(i, 1);
     if (favorites.has(i)) favorites.delete(i);
+    saveLibrary();
     const newFavs = new Set();
     favorites.forEach(idx => {
         if (idx < i) newFavs.add(idx);
@@ -2243,6 +2309,13 @@ loadSavedData();
 initVisualizer();
 initEQSliders();
 initRadio();
+renderTrackList();
+if (playlist.length) {
+    const restoredTrack = playlist[currentIndex];
+    nowTitle.textContent = restoredTrack.name;
+    nowArtist.textContent = restoredTrack.artist;
+    setPlayerArtwork('');
+}
 renderQueue();
 updateStats();
 showNotification('🎵 YOUR BRIDGE HOME MUSIC · Diseñado por Daynel Caminero');
