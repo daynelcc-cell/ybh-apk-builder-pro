@@ -1163,6 +1163,8 @@ let eqFilters = [];
 let vizBars = [];
 let vizEnabled = true;
 let currentFilter = 'all';
+let nativePlaybackActive = false;
+let nativeStreamMode = false;
 
 const radioStations = [
     { name: 'Lofi Hip Hop', genre: 'Chill', icon: '🎧', url: 'https://streams.ilovemusic.de/iloveradio17.mp3' },
@@ -1309,11 +1311,16 @@ function playRadio(index, el) {
     el.classList.add('playing');
     const station = radioStations[index];
     audio.src = station.url;
+    if (window.BridgeNative) {
+        nativePlaybackActive = true;
+        nativeStreamMode = true;
+        window.BridgeNative.playStream(station.url, station.name, 'Radio en vivo - ' + station.genre);
+    }
     nowTitle.textContent = station.name;
     nowArtist.textContent = 'Radio en vivo - ' + station.genre;
     setPlayerArtwork('', station.icon);
     syncFullPlayer();
-    audio.play().catch(e => showNotification('⚠️ Stream no disponible'));
+    if (!nativePlaybackActive) audio.play().catch(e => showNotification('⚠️ Stream no disponible'));
     isPlaying = true;
     playBtn.textContent = '⏸';
     if (fullPlayBtn) fullPlayBtn.textContent = '⏸';
@@ -1509,10 +1516,13 @@ function setPlayerArtwork(artworkUrl, fallbackIcon = '🎵') {
 function syncFullPlayer() {
     if (fullPlayerTitle) fullPlayerTitle.textContent = nowTitle.textContent;
     if (fullPlayerArtist) fullPlayerArtist.textContent = nowArtist.textContent;
-    if (fullPlayBtn) fullPlayBtn.textContent = audio.paused ? '▶' : '⏸';
-    if (fullCurrentTime) fullCurrentTime.textContent = formatTime(audio.currentTime);
-    if (fullDuration) fullDuration.textContent = formatTime(audio.duration);
-    if (fullProgressFill) fullProgressFill.style.width = audio.duration ? (audio.currentTime / audio.duration * 100) + '%' : '0%';
+    const currentTime = nativePlaybackPosition();
+    const duration = nativePlaybackDuration();
+    const playing = nativePlaybackActive && window.BridgeNative ? window.BridgeNative.isPlaying() : !audio.paused;
+    if (fullPlayBtn) fullPlayBtn.textContent = playing ? '⏸' : '▶';
+    if (fullCurrentTime) fullCurrentTime.textContent = formatTime(currentTime);
+    if (fullDuration) fullDuration.textContent = formatTime(duration);
+    if (fullProgressFill) fullProgressFill.style.width = duration ? (currentTime / duration * 100) + '%' : '0%';
 }
 function openFullPlayer() {
     if (!fullPlayer) return;
@@ -1619,6 +1629,49 @@ async function extractEmbeddedArtwork(file) {
     return '';
 }
 
+function blobUrlToDataUrl(url) {
+    if (!url) return Promise.resolve('');
+    return fetch(url).then(response => response.blob()).then(blob => new Promise(resolve => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ''));
+        reader.onerror = () => resolve('');
+        reader.readAsDataURL(blob);
+    })).catch(() => '');
+}
+
+async function startNativeQueue(index) {
+    if (!window.BridgeNative || !playlist.length) return false;
+    const queue = [];
+    for (const track of playlist) {
+        const fileName = track.file && track.file.name;
+        const uri = fileName ? window.BridgeNative.getUriForName(fileName) : '';
+        if (!uri) return false;
+        queue.push({
+            uri,
+            title: track.name || fileName,
+            artist: track.artist || 'Artista desconocido',
+            artworkData: await blobUrlToDataUrl(track.artworkUrl || '')
+        });
+    }
+    nativePlaybackActive = true;
+    nativeStreamMode = false;
+    audio.pause();
+    window.BridgeNative.setVolume(0.7);
+    window.BridgeNative.playQueue(JSON.stringify(queue), index);
+    return true;
+}
+
+function nativePlaybackPosition() {
+    return nativePlaybackActive && window.BridgeNative ? window.BridgeNative.getCurrentPosition() / 1000 : audio.currentTime;
+}
+function nativePlaybackDuration() {
+    return nativePlaybackActive && window.BridgeNative ? window.BridgeNative.getDuration() / 1000 : audio.duration;
+}
+function seekPlayback(seconds) {
+    if (nativePlaybackActive && window.BridgeNative) window.BridgeNative.seekTo(Math.max(0, seconds) * 1000);
+    else if (audio.duration) audio.currentTime = seconds;
+}
+
 function loadTrack(index) {
     if (index < 0 || index >= playlist.length) return;
     if (currentIndex !== index && playlist[currentIndex]) {
@@ -1641,21 +1694,42 @@ function loadTrack(index) {
 }
 
 function togglePlay() {
-    if (playlist.length === 0) { showNotification('⚠️ Importa canciones primero'); return; }
-    if (audio.paused) play(); else pause();
+    if (nativePlaybackActive && window.BridgeNative) {
+        if (window.BridgeNative.isPlaying()) pause(); else play();
+    } else if (audio.paused) play(); else pause();
 }
-function play() { 
-    audio.play(); 
-    isPlaying = true; 
-    playBtn.textContent = '⏸'; 
+function play() {
+    if (nativePlaybackActive && window.BridgeNative && nativeStreamMode) {
+        window.BridgeNative.resume();
+        return;
+    }
+    if (window.BridgeNative && playlist.length) {
+        startNativeQueue(currentIndex).then(started => {
+            if (started) {
+                isPlaying = true;
+                playBtn.textContent = '⏸';
+                if (fullPlayBtn) fullPlayBtn.textContent = '⏸';
+                nowCover.classList.add('playing');
+            } else {
+                nativePlaybackActive = false;
+                audio.play().catch(() => showNotification('No se pudo iniciar la reproducción'));
+            }
+        });
+        initAudioContext();
+        return;
+    }
+    audio.play().catch(() => showNotification('No se pudo iniciar la reproducción'));
+    isPlaying = true;
+    playBtn.textContent = '⏸';
     if (fullPlayBtn) fullPlayBtn.textContent = '⏸';
     nowCover.classList.add('playing');
     initAudioContext();
 }
-function pause() { 
-    audio.pause(); 
-    isPlaying = false; 
-    playBtn.textContent = '▶'; 
+function pause() {
+    if (nativePlaybackActive && window.BridgeNative) window.BridgeNative.pause();
+    else audio.pause();
+    isPlaying = false;
+    playBtn.textContent = '▶';
     if (fullPlayBtn) fullPlayBtn.textContent = '▶';
     nowCover.classList.remove('playing');
 }
@@ -1668,7 +1742,7 @@ function nextTrack() {
     if (isPlaying) play();
 }
 function prevTrack() {
-    if (audio.currentTime > 3) { audio.currentTime = 0; return; }
+    if (nativePlaybackPosition() > 3) { seekPlayback(0); return; }
     currentIndex = (currentIndex - 1 + playlist.length) % playlist.length;
     loadTrack(currentIndex);
     if (isPlaying) play();
@@ -1794,7 +1868,7 @@ audio.addEventListener('loadedmetadata', () => {
     }
 });
 audio.addEventListener('ended', () => {
-    if (repeatMode === 2) { audio.currentTime = 0; play(); }
+    if (repeatMode === 2) { seekPlayback(0); play(); }
     else if (repeatMode === 1 || currentIndex < playlist.length - 1) nextTrack();
     else pause();
 });
@@ -1802,7 +1876,8 @@ audio.addEventListener('ended', () => {
 fullProgressBar.addEventListener('click', (e) => {
     const rect = fullProgressBar.getBoundingClientRect();
     const pct = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-    if (audio.duration) audio.currentTime = pct * audio.duration;
+    const duration = nativePlaybackDuration();
+    if (duration) seekPlayback(pct * duration);
 });
 progressBar.addEventListener('click', (e) => {
     const rect = progressBar.getBoundingClientRect();
@@ -1814,12 +1889,54 @@ volumeSlider.addEventListener('click', (e) => {
     const rect = volumeSlider.getBoundingClientRect();
     const pct = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
     audio.volume = pct;
+    if (nativePlaybackActive && window.BridgeNative) window.BridgeNative.setVolume(pct);
     volumeFill.style.width = (pct * 100) + '%';
     if (pct === 0) volumeIcon.textContent = '🔇';
     else if (pct < 0.5) volumeIcon.textContent = '🔉';
     else volumeIcon.textContent = '🔊';
 });
 audio.volume = 0.7;
+
+window.onBridgeNativeState = function(playing) {
+    nativePlaybackActive = true;
+    isPlaying = !!playing;
+    playBtn.textContent = isPlaying ? '⏸' : '▶';
+    if (fullPlayBtn) fullPlayBtn.textContent = isPlaying ? '⏸' : '▶';
+    nowCover.classList.toggle('playing', isPlaying);
+};
+window.onBridgeNativeTrackChanged = function(index) {
+    if (!Number.isInteger(index) || index < 0 || index >= playlist.length) return;
+    if (currentIndex !== index && playlist[currentIndex]) history.push({ ...playlist[currentIndex], originalIndex: currentIndex });
+    currentIndex = index;
+    const track = playlist[index];
+    nowTitle.textContent = track.name;
+    nowArtist.textContent = track.artist;
+    setPlayerArtwork(track.artworkUrl || '');
+    syncFullPlayer();
+    updateFavBtn();
+    renderTrackList();
+    renderQueue();
+    updateStats();
+};
+window.onBridgeNativeBuffering = function(buffering) {
+    if (buffering) showNotification('Cargando audio…');
+};
+setInterval(() => {
+    if (!nativePlaybackActive || !window.BridgeNative) return;
+    const current = nativePlaybackPosition();
+    const duration = nativePlaybackDuration();
+    if (duration > 0) {
+        const pct = Math.max(0, Math.min(100, current / duration * 100));
+        progressFill.style.width = pct + '%';
+        currentTimeEl.textContent = formatTime(current);
+        durationEl.textContent = formatTime(duration);
+        if (fullProgressFill) fullProgressFill.style.width = pct + '%';
+        if (fullCurrentTime) fullCurrentTime.textContent = formatTime(current);
+        if (fullDuration) fullDuration.textContent = formatTime(duration);
+    }
+    const playing = window.BridgeNative.isPlaying();
+    if (playing !== isPlaying) window.onBridgeNativeState(playing);
+}, 500);
 
 function renderQueue() {
     const queueList = document.getElementById('queueList');
