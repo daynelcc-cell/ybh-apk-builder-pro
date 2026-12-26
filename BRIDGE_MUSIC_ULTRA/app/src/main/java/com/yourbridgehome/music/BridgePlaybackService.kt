@@ -8,11 +8,13 @@ import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.Player
+import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
 import org.json.JSONArray
 
+@OptIn(UnstableApi::class)
 class BridgePlaybackService : MediaSessionService() {
     lateinit var player: ExoPlayer
         private set
@@ -48,6 +50,7 @@ class BridgePlaybackService : MediaSessionService() {
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? = mediaSession
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        val result = super.onStartCommand(intent, flags, startId)
         when (intent?.action) {
             ACTION_SET_QUEUE -> setQueue(intent.getStringExtra(EXTRA_QUEUE).orEmpty(), intent.getIntExtra(EXTRA_INDEX, 0))
             ACTION_PAUSE -> if (::player.isInitialized) player.pause()
@@ -55,7 +58,7 @@ class BridgePlaybackService : MediaSessionService() {
             ACTION_SEEK -> if (::player.isInitialized) player.seekTo(intent.getLongExtra(EXTRA_POSITION, 0L).coerceAtLeast(0L))
             ACTION_VOLUME -> if (::player.isInitialized) player.volume = intent.getFloatExtra(EXTRA_VOLUME, 1f).coerceIn(0f, 1f)
         }
-        return super.onStartCommand(intent, flags, startId)
+        return result
     }
 
     private fun setQueue(queueJson: String, requestedIndex: Int) {
@@ -88,7 +91,7 @@ class BridgePlaybackService : MediaSessionService() {
     }
 
     override fun onTaskRemoved(rootIntent: Intent?) {
-        if (!::player.isInitialized || !player.isPlaying) super.onTaskRemoved(rootIntent)
+        super.onTaskRemoved(rootIntent)
     }
 
     override fun onDestroy() {
