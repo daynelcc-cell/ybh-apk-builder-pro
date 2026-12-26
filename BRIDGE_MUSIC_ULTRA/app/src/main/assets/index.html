@@ -1881,8 +1881,9 @@ fullProgressBar.addEventListener('click', (e) => {
 });
 progressBar.addEventListener('click', (e) => {
     const rect = progressBar.getBoundingClientRect();
-    const pct = (e.clientX - rect.left) / rect.width;
-    if (audio.duration) audio.currentTime = pct * audio.duration;
+    const pct = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+    const duration = nativePlaybackDuration();
+    if (duration) seekPlayback(pct * duration);
 });
 
 volumeSlider.addEventListener('click', (e) => {
