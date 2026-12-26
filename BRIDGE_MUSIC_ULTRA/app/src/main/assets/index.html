@@ -358,6 +358,26 @@ body.light-mode .player-bar { background: rgba(255,255,255,0.95); }
     transition: 0.2s;
 }
 .player-extra button:hover { opacity: 1; transform: scale(1.1); }
+
+/* Controles premium unificados: mini reproductor y pantalla completa. */
+.control-buttons button:not(.play-btn),
+.full-player-controls button:not(.play-btn),
+.full-player-secondary button,
+.player-extra button,
+.player-icon-btn {
+ width:40px;height:40px;min-width:40px;padding:0;display:inline-flex;align-items:center;justify-content:center;
+ border:1px solid var(--border);border-radius:50%;background:var(--glass);color:var(--text);line-height:1;cursor:pointer;
+ transition:background .18s ease,border-color .18s ease,color .18s ease,transform .18s ease,box-shadow .18s ease;-webkit-tap-highlight-color:transparent;
+}
+.control-buttons button:not(.play-btn):hover,.full-player-controls button:not(.play-btn):hover,.full-player-secondary button:hover,.player-extra button:hover,.player-icon-btn:hover {
+ background:rgba(232,184,77,.14);border-color:var(--primary);color:var(--secondary);transform:translateY(-1px);box-shadow:0 4px 14px rgba(232,184,77,.12);
+}
+.control-buttons button:not(.play-btn):focus-visible,.full-player-controls button:not(.play-btn):focus-visible,.full-player-secondary button:focus-visible,.player-extra button:focus-visible,.player-icon-btn:focus-visible,.play-btn:focus-visible {outline:2px solid var(--secondary);outline-offset:3px;}
+.control-buttons .bridge-svg-icon,.full-player-controls .bridge-svg-icon,.full-player-secondary .bridge-svg-icon,.player-extra .bridge-svg-icon,.player-icon-btn .bridge-svg-icon,#volumeIcon .bridge-svg-icon {width:20px;height:20px;vertical-align:middle;}
+.play-btn .bridge-svg-icon {width:23px;height:23px;stroke-width:2.1;}
+#volumeIcon {width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;color:var(--text-muted);}
+.player-extra .volume-control {gap:8px;}
+.full-player-secondary button {color:var(--text-muted);}
 .volume-control { display: flex; align-items: center; gap: 8px; }
 .volume-slider {
     width: 100px;
@@ -929,15 +949,15 @@ body.light-mode .modal { background: linear-gradient(135deg, #fff, #f5f7fa); }
             <div class="now-title" id="nowTitle">Selecciona una canción</div>
             <div class="now-artist" id="nowArtist">Artista desconocido</div>
         </div>
-        <button onclick="event.stopPropagation();toggleFavorite()" id="favBtn" style="background:none;border:none;color:var(--text);font-size:20px;cursor:pointer;">🤍</button>
+        <button onclick="event.stopPropagation();toggleFavorite()" id="favBtn" class="player-icon-btn favorite-toggle" title="Añadir a favoritos" aria-label="Añadir a favoritos" aria-pressed="false">🤍</button>
     </div>
     <div class="player-controls">
         <div class="control-buttons">
-            <button onclick="toggleShuffle()" id="shuffleBtn" title="Aleatorio">🔀</button>
+            <button onclick="toggleShuffle()" id="shuffleBtn" title="Aleatorio" aria-label="Reproducción aleatoria" aria-pressed="false">🔀</button>
             <button onclick="prevTrack()" title="Anterior">⏮</button>
             <button class="play-btn" onclick="togglePlay()" id="playBtn" title="Play/Pause">▶</button>
             <button onclick="nextTrack()" title="Siguiente">⏭</button>
-            <button onclick="toggleRepeat()" id="repeatBtn" title="Repetir">🔁</button>
+            <button onclick="toggleRepeat()" id="repeatBtn" title="Modo de repetición" aria-label="Modo de repetición" aria-pressed="false">🔁</button>
         </div>
         <div class="progress-container">
             <span class="time" id="currentTime">0:00</span>
@@ -1907,15 +1927,17 @@ function prevTrack() {
 
 function toggleShuffle() {
     isShuffle = !isShuffle;
-    document.getElementById('shuffleBtn').style.color = isShuffle ? '#ffd978' : 'var(--text)';
+    const shuffleButton = document.getElementById('shuffleBtn');
+    shuffleButton.style.color = isShuffle ? 'var(--secondary)' : 'var(--text)';
+    shuffleButton.setAttribute('aria-pressed', String(isShuffle));
     showNotification(isShuffle ? '🔀 Aleatorio activado' : '🔀 Aleatorio desactivado');
 }
 function toggleRepeat() {
     repeatMode = (repeatMode + 1) % 3;
     const btn = document.getElementById('repeatBtn');
-    if (repeatMode === 0) { btn.textContent = '🔁'; btn.style.color = 'var(--text)'; showNotification('🔁 Repetir desactivado'); }
-    else if (repeatMode === 1) { btn.textContent = '🔁'; btn.style.color = '#ffd978'; showNotification('🔁 Repetir todo'); }
-    else { btn.textContent = '🔂'; btn.style.color = '#ffd978'; showNotification('🔂 Repetir una'); }
+    if (repeatMode === 0) { btn.textContent = '🔁'; btn.style.color = 'var(--text)'; btn.setAttribute('aria-pressed','false'); showNotification('🔁 Repetir desactivado'); }
+    else if (repeatMode === 1) { btn.textContent = '🔁'; btn.style.color = 'var(--secondary)'; btn.setAttribute('aria-pressed','true'); showNotification('🔁 Repetir todo'); }
+    else { btn.textContent = '🔂'; btn.style.color = 'var(--secondary)'; btn.setAttribute('aria-pressed','true'); showNotification('🔂 Repetir una'); }
 }
 
 function toggleFavorite() {
@@ -2291,11 +2313,11 @@ checkResponsive();
 
 
 /* Iconografía SVG local: sin fuentes externas y disponible sin conexión. */
-const BRIDGE_SVG_PATHS={"music":"<path d=\"M9 18V5l12-2v13\"/><circle cx=\"6\" cy=\"18\" r=\"3\"/><circle cx=\"18\" cy=\"16\" r=\"3\"/>","folder":"<path d=\"M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/>","upload":"<path d=\"M12 16V4m-5 5 5-5 5 5M4 20h16\"/>","home":"<path d=\"m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-6v-7h-4v7H4a1 1 0 0 1-1-1z\"/>","compass":"<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"m15.5 8.5-2.2 5-4.8 2 2-4.8z\"/>","radio":"<rect x=\"3\" y=\"6\" width=\"18\" height=\"14\" rx=\"2\"/><path d=\"m5 6 14-3M7 11h4m-4 4h4\"/><circle cx=\"17\" cy=\"14\" r=\"2\"/>","mic":"<rect x=\"9\" y=\"2\" width=\"6\" height=\"12\" rx=\"3\"/><path d=\"M5 10v2a7 7 0 0 0 14 0v-2m-7 9v3m-4 0h8\"/>","clock":"<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5l3 2\"/>","heart":"<path d=\"M20.8 8.8c0 5.2-8.8 10-8.8 10s-8.8-4.8-8.8-10A4.8 4.8 0 0 1 12 6.2a4.8 4.8 0 0 1 8.8 2.6Z\"/>","disc":"<circle cx=\"12\" cy=\"12\" r=\"9\"/><circle cx=\"12\" cy=\"12\" r=\"2\"/>","chart":"<path d=\"M4 19V5m0 14h17m-14-4 4-4 3 2 6-7\"/>","bolt":"<path d=\"m13 2-9 12h7l-1 8 10-13h-7z\"/>","settings":"<circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M19 13.5a7 7 0 0 0 0-3l2-1.5-2-3.5-2.4 1a7 7 0 0 0-2.6-1.5L13.5 2h-4L9 5a7 7 0 0 0-2.6 1.5L4 5.5 2 9l2 1.5a7 7 0 0 0 0 3L2 15l2 3.5 2.4-1A7 7 0 0 0 9 19l.5 3h4l.5-3a7 7 0 0 0 2.6-1.5l2.4 1 2-3.5z\"/>","menu":"<path d=\"M4 6h16M4 12h16M4 18h16\"/>","search":"<circle cx=\"10.8\" cy=\"10.8\" r=\"6.8\"/><path d=\"m16 16 5 5\"/>","headphones":"<path d=\"M3 13v-2a9 9 0 0 1 18 0v2\"/><rect x=\"3\" y=\"12\" width=\"4\" height=\"8\" rx=\"2\"/><rect x=\"17\" y=\"12\" width=\"4\" height=\"8\" rx=\"2\"/>","shuffle":"<path d=\"m18 14 3 3-3 3m0-16 3 3-3 3M3 7h2c5 0 7 10 12 10h4M3 17h2c2 0 3-1 4-3M14 7h3c1 0 2 0 4 0\"/>","repeat":"<path d=\"m17 2 4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4m14-1v2a3 3 0 0 1-3 3H3\"/>","list":"<path d=\"M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01\"/>","volume":"<path d=\"M3 10v4h4l5 4V6l-5 4z\"/><path d=\"M16 9a5 5 0 0 1 0 6m3-9a9 9 0 0 1 0 12\"/>","close":"<path d=\"m6 6 12 12M18 6 6 18\"/>","message":"<path d=\"M21 11.5a8.5 8.5 0 0 1-9 8.5 9 9 0 0 1-4-.9L3 21l1.9-4A8.5 8.5 0 1 1 21 11.5Z\"/>","link":"<path d=\"M10 13a5 5 0 0 0 7.1 0l3-3A5 5 0 0 0 13 2.9l-1.7 1.7M14 11a5 5 0 0 0-7.1 0l-3 3A5 5 0 0 0 11 21.1l1.7-1.7\"/>","user":"<circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21a8 8 0 0 1 16 0\"/>","trash":"<path d=\"M3 6h18m-2 0-1 15H6L5 6m4 0V3h6v3m-5 4v7m4-7v7\"/>","check":"<path d=\"m5 12 4 4L19 6\"/>","warning":"<path d=\"M12 3 2.8 20h18.4L12 3Z\"/><path d=\"M12 9v5m0 3h.01\"/>","play":"<path d=\"M7 4v16l13-8z\"/>","pause":"<path d=\"M7 4h4v16H7zM15 4h4v16h-4z\"/>","previous":"<path d=\"M6 5v14m13-14L8 12l11 7z\"/>","next":"<path d=\"M18 5v14M5 5l11 7-11 7z\"/>"};
-const BRIDGE_SVG_MAP={"🎵":"music","📁":"folder","📤":"upload","🏠":"home","🧭":"compass","📻":"radio","🎙":"mic","🎙️":"mic","🕒":"clock","❤️":"heart","❤":"heart","🎤":"mic","💿":"disc","📊":"chart","⚡":"bolt","⚙":"settings","⚙️":"settings","☰":"menu","🔍":"search","🎧":"headphones","🎚":"settings","🎚️":"settings","🎸":"music","🎹":"music","🎷":"music","🎻":"music","🎺":"music","🥁":"music","🤍":"heart","🔀":"shuffle","🔁":"repeat","🔂":"repeat","📋":"list","🔊":"volume","🔉":"volume","🔇":"volume","✕":"close","💬":"message","🔗":"link","👤":"user","🗑":"trash","⚠":"warning","⚠️":"warning","✅":"check","💔":"heart","📝":"list","📚":"list","🧠":"settings","💡":"bolt","🔥":"bolt","🌙":"settings","☀":"settings","☀️":"settings","🌓":"settings","🐦":"message","📘":"message","▶":"play","⏸":"pause","⏮":"previous","⏭":"next"};
+const BRIDGE_SVG_PATHS={"music":"<path d=\"M9 18V5l12-2v13\"/><circle cx=\"6\" cy=\"18\" r=\"3\"/><circle cx=\"18\" cy=\"16\" r=\"3\"/>","folder":"<path d=\"M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/>","upload":"<path d=\"M12 16V4m-5 5 5-5 5 5M4 20h16\"/>","home":"<path d=\"m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-6v-7h-4v7H4a1 1 0 0 1-1-1z\"/>","compass":"<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"m15.5 8.5-2.2 5-4.8 2 2-4.8z\"/>","radio":"<rect x=\"3\" y=\"6\" width=\"18\" height=\"14\" rx=\"2\"/><path d=\"m5 6 14-3M7 11h4m-4 4h4\"/><circle cx=\"17\" cy=\"14\" r=\"2\"/>","mic":"<rect x=\"9\" y=\"2\" width=\"6\" height=\"12\" rx=\"3\"/><path d=\"M5 10v2a7 7 0 0 0 14 0v-2m-7 9v3m-4 0h8\"/>","clock":"<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5l3 2\"/>","heart":"<path d=\"M20.8 8.8c0 5.2-8.8 10-8.8 10s-8.8-4.8-8.8-10A4.8 4.8 0 0 1 12 6.2a4.8 4.8 0 0 1 8.8 2.6Z\"/>","disc":"<circle cx=\"12\" cy=\"12\" r=\"9\"/><circle cx=\"12\" cy=\"12\" r=\"2\"/>","chart":"<path d=\"M4 19V5m0 14h17m-14-4 4-4 3 2 6-7\"/>","bolt":"<path d=\"m13 2-9 12h7l-1 8 10-13h-7z\"/>","settings":"<circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M19 13.5a7 7 0 0 0 0-3l2-1.5-2-3.5-2.4 1a7 7 0 0 0-2.6-1.5L13.5 2h-4L9 5a7 7 0 0 0-2.6 1.5L4 5.5 2 9l2 1.5a7 7 0 0 0 0 3L2 15l2 3.5 2.4-1A7 7 0 0 0 9 19l.5 3h4l.5-3a7 7 0 0 0 2.6-1.5l2.4 1 2-3.5z\"/>","menu":"<path d=\"M4 6h16M4 12h16M4 18h16\"/>","search":"<circle cx=\"10.8\" cy=\"10.8\" r=\"6.8\"/><path d=\"m16 16 5 5\"/>","headphones":"<path d=\"M3 13v-2a9 9 0 0 1 18 0v2\"/><rect x=\"3\" y=\"12\" width=\"4\" height=\"8\" rx=\"2\"/><rect x=\"17\" y=\"12\" width=\"4\" height=\"8\" rx=\"2\"/>","shuffle":"<path d=\"m18 14 3 3-3 3m0-16 3 3-3 3M3 7h2c5 0 7 10 12 10h4M3 17h2c2 0 3-1 4-3M14 7h3c1 0 2 0 4 0\"/>","repeat":"<path d=\"m17 2 4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4m14-1v2a3 3 0 0 1-3 3H3\"/>","list":"<path d=\"M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01\"/>","volume":"<path d=\"M3 10v4h4l5 4V6l-5 4z\"/><path d=\"M16 9a5 5 0 0 1 0 6m3-9a9 9 0 0 1 0 12\"/>", "volumeLow":"<path d=\"M3 10v4h4l5 4V6l-5 4z\"/><path d=\"M16 9a5 5 0 0 1 0 6\"/>", "volumeMute":"<path d=\"M3 10v4h4l5 4V6l-5 4z\"/><path d=\"m16 9 5 6m0-6-5 6\"/>","close":"<path d=\"m6 6 12 12M18 6 6 18\"/>","message":"<path d=\"M21 11.5a8.5 8.5 0 0 1-9 8.5 9 9 0 0 1-4-.9L3 21l1.9-4A8.5 8.5 0 1 1 21 11.5Z\"/>","link":"<path d=\"M10 13a5 5 0 0 0 7.1 0l3-3A5 5 0 0 0 13 2.9l-1.7 1.7M14 11a5 5 0 0 0-7.1 0l-3 3A5 5 0 0 0 11 21.1l1.7-1.7\"/>","user":"<circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21a8 8 0 0 1 16 0\"/>","trash":"<path d=\"M3 6h18m-2 0-1 15H6L5 6m4 0V3h6v3m-5 4v7m4-7v7\"/>","check":"<path d=\"m5 12 4 4L19 6\"/>","warning":"<path d=\"M12 3 2.8 20h18.4L12 3Z\"/><path d=\"M12 9v5m0 3h.01\"/>","play":"<path d=\"M7 4v16l13-8z\"/>","pause":"<path d=\"M7 4h4v16H7zM15 4h4v16h-4z\"/>","previous":"<path d=\"M6 5v14m13-14L8 12l11 7z\"/>","next":"<path d=\"M18 5v14M5 5l11 7-11 7z\"/>"};
+const BRIDGE_SVG_MAP={"🎵":"music","📁":"folder","📤":"upload","🏠":"home","🧭":"compass","📻":"radio","🎙":"mic","🎙️":"mic","🕒":"clock","❤️":"heart","❤":"heart","🎤":"mic","💿":"disc","📊":"chart","⚡":"bolt","⚙":"settings","⚙️":"settings","☰":"menu","🔍":"search","🎧":"headphones","🎚":"settings","🎚️":"settings","🎸":"music","🎹":"music","🎷":"music","🎻":"music","🎺":"music","🥁":"music","🤍":"heart","🔀":"shuffle","🔁":"repeat","🔂":"repeat","📋":"list","🔊":"volume","🔉":"volumeLow","🔇":"volumeMute","✕":"close","💬":"message","🔗":"link","👤":"user","🗑":"trash","⚠":"warning","⚠️":"warning","✅":"check","💔":"heart","📝":"list","📚":"list","🧠":"settings","💡":"bolt","🔥":"bolt","🌙":"settings","☀":"settings","☀️":"settings","🌓":"settings","🐦":"message","📘":"message","▶":"play","⏸":"pause","⏮":"previous","⏭":"next"};
 function bridgeSvgIcon(name){return '<svg class="bridge-svg-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+(BRIDGE_SVG_PATHS[name]||BRIDGE_SVG_PATHS.music)+'</svg>';}
 function applyBridgeSvgIcons(root=document){
- const selector='.nav-item .icon,.icon-btn,.control-buttons button,.player-extra button,.track-actions button,.play-btn,.close-btn,.playlist-cover,.track-cover,.now-cover,.full-player-cover,.full-player-controls button,.full-player-secondary button,.share-icon,.radio-icon,.library-group-icon,.empty-state .icon,#menuBtn';
+ const selector='.nav-item .icon,.icon-btn,.control-buttons button,.player-extra button,.track-actions button,.play-btn,.close-btn,.playlist-cover,.track-cover,.now-cover,.full-player-cover,.full-player-controls button,.full-player-secondary button,#favBtn,#volumeIcon,.volume-control > span,.share-icon,.radio-icon,.library-group-icon,.empty-state .icon,#menuBtn';
  const nodes=[]; if(root.nodeType===1&&root.matches&&root.matches(selector))nodes.push(root); if(root.querySelectorAll)nodes.push(...root.querySelectorAll(selector));
  for(const el of nodes){const value=(el.textContent||'').trim();if(BRIDGE_SVG_MAP[value])el.innerHTML=bridgeSvgIcon(BRIDGE_SVG_MAP[value]);}
  if(root.querySelectorAll)root.querySelectorAll('.playlist-item').forEach(el=>{let h=el.innerHTML;for(const e of Object.keys(BRIDGE_SVG_MAP)){if(h.includes(e)){el.innerHTML=h.replace(e,bridgeSvgIcon(BRIDGE_SVG_MAP[e]));break;}}});
