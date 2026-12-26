@@ -20,11 +20,13 @@ import androidx.core.content.ContextCompat
 import androidx.webkit.WebViewAssetLoader
 import androidx.webkit.WebViewClientCompat
 import org.json.JSONArray
+import org.json.JSONObject
 
 class MainActivity : ComponentActivity() {
     private var filePathCallback: ValueCallback<Array<Uri>>? = null
     private lateinit var webView: WebView
     private val uriByName = mutableMapOf<String, String>()
+    private val audioUriPreferences by lazy { getSharedPreferences("bridge_music_library", MODE_PRIVATE) }
     private val assetLoader by lazy {
         WebViewAssetLoader.Builder()
             .addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(this))
@@ -47,7 +49,10 @@ class MainActivity : ComponentActivity() {
                 contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
             } catch (_: SecurityException) { }
             val name = queryDisplayName(uri)
-            if (name.isNotBlank()) uriByName[name] = uri.toString()
+            if (name.isNotBlank()) {
+                uriByName[name] = uri.toString()
+                audioUriPreferences.edit().putString(name, uri.toString()).apply()
+            }
         }
         callback.onReceiveValue(uris)
     }
@@ -56,6 +61,9 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        audioUriPreferences.all.forEach { (name, value) ->
+            if (value is String && value.isNotBlank()) uriByName[name] = value
+        }
         activeWebView = null
         webView = WebView(this)
         activeWebView = webView
@@ -135,7 +143,8 @@ class MainActivity : ComponentActivity() {
 
     inner class NativePlaybackBridge {
         @JavascriptInterface
-        fun getUriForName(name: String): String = uriByName[name].orEmpty()
+        fun getUriForName(name: String): String =
+            uriByName[name] ?: audioUriPreferences.getString(name, "").orEmpty()
 
         @JavascriptInterface
         fun playQueue(queueJson: String, startIndex: Int) {
