@@ -2236,7 +2236,7 @@ function applyBridgeSvgIcons(root=document){
 
 /* Aplicar iconos SVG al cargar y a los componentes creados dinámicamente. */
 applyBridgeSvgIcons();
-const bridgeIconObserver=new MutationObserver(records=>records.forEach(record=>record.addedNodes.forEach(node=>{if(node.nodeType===1)applyBridgeSvgIcons(node);})));
+const bridgeIconObserver=new MutationObserver(records=>records.forEach(record=>{if(record.target&&record.target.nodeType===1)applyBridgeSvgIcons(record.target);record.addedNodes.forEach(node=>{if(node.nodeType===1)applyBridgeSvgIcons(node);});}));
 bridgeIconObserver.observe(document.body,{childList:true,subtree:true});
 // Inicializar todo
 loadSavedData();
