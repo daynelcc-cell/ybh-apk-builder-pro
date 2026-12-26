@@ -2,6 +2,7 @@ package com.yourbridgehome.music
 
 import android.app.PendingIntent
 import android.content.Intent
+import android.media.MediaMetadataRetriever
 import android.net.Uri
 import android.util.Base64
 import androidx.media3.common.AudioAttributes
@@ -80,11 +81,26 @@ class BridgePlaybackService : MediaSessionService() {
                 .setTitle(item.optString("title", "YOUR BRIDGE HOME MUSIC"))
                 .setArtist(item.optString("artist", "Artista desconocido"))
             val artwork = item.optString("artworkData", "")
+            var artworkBytes: ByteArray? = null
             if (artwork.isNotBlank()) {
                 try {
                     val clean = artwork.substringAfter(',', artwork)
-                    metadataBuilder.setArtworkData(Base64.decode(clean, Base64.DEFAULT), MediaMetadata.PICTURE_TYPE_FRONT_COVER)
+                    artworkBytes = Base64.decode(clean, Base64.DEFAULT)
                 } catch (_: IllegalArgumentException) { }
+            }
+            if (artworkBytes == null) {
+                val retriever = MediaMetadataRetriever()
+                try {
+                    retriever.setDataSource(this, Uri.parse(item.getString("uri")))
+                    artworkBytes = retriever.embeddedPicture
+                } catch (_: Exception) {
+                    artworkBytes = null
+                } finally {
+                    try { retriever.release() } catch (_: Exception) { }
+                }
+            }
+            if (artworkBytes != null) {
+                metadataBuilder.setArtworkData(artworkBytes, MediaMetadata.PICTURE_TYPE_FRONT_COVER)
             }
             items.add(
                 MediaItem.Builder()
