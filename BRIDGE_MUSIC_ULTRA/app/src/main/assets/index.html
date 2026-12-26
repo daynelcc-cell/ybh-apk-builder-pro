@@ -7,11 +7,11 @@
 <style>
 * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
 :root {
-    --primary: #ff6b6b;
-    --secondary: #feca57;
-    --bg-dark: #0f0c29;
-    --bg-mid: #302b63;
-    --bg-light: #24243e;
+    --primary: #d4af37;
+    --secondary: #f3d77a;
+    --bg-dark: #070b14;
+    --bg-mid: #101a2d;
+    --bg-light: #17243a;
     --text: #fff;
     --text-muted: #888;
     --glass: rgba(255,255,255,0.05);
@@ -825,10 +825,10 @@ body.light-mode .modal { background: linear-gradient(135deg, #fff, #f5f7fa); }
         <div id="homeView">
             <div class="section-title"><span>🔥 Playlists Destacadas</span></div>
             <div class="playlist-grid">
-                <div class="playlist-card"><div class="playlist-cover">🔥</div><div class="playlist-name">Top Hits 2024</div><div class="playlist-count">12 canciones</div></div>
-                <div class="playlist-card"><div class="playlist-cover" style="background:linear-gradient(135deg,#667eea,#764ba2)">🌙</div><div class="playlist-name">Chill Vibes</div><div class="playlist-count">8 canciones</div></div>
-                <div class="playlist-card"><div class="playlist-cover" style="background:linear-gradient(135deg,#f093fb,#f5576c)">⚡</div><div class="playlist-name">Workout Mix</div><div class="playlist-count">15 canciones</div></div>
-                <div class="playlist-card"><div class="playlist-cover" style="background:linear-gradient(135deg,#4facfe,#00f2fe)">🎧</div><div class="playlist-name">Focus Mode</div><div class="playlist-count">20 canciones</div></div>
+                <div class="playlist-card" role="button" tabindex="0" onclick="playFeaturedPlaylist(0)" onkeydown="if(event.key==='Enter'||event.key===' ')playFeaturedPlaylist(0)"><div class="playlist-cover">🔥</div><div class="playlist-name">Top Hits</div><div class="playlist-count" id="featuredCount0">Tus canciones más reproducidas</div></div>
+                <div class="playlist-card" role="button" tabindex="0" onclick="playFeaturedPlaylist(1)" onkeydown="if(event.key==='Enter'||event.key===' ')playFeaturedPlaylist(1)"><div class="playlist-cover">🌙</div><div class="playlist-name">Chill Vibes</div><div class="playlist-count" id="featuredCount1">Ambiente y relajación</div></div>
+                <div class="playlist-card" role="button" tabindex="0" onclick="playFeaturedPlaylist(2)" onkeydown="if(event.key==='Enter'||event.key===' ')playFeaturedPlaylist(2)"><div class="playlist-cover">⚡</div><div class="playlist-name">Workout Mix</div><div class="playlist-count" id="featuredCount2">Ritmo y energía</div></div>
+                <div class="playlist-card" role="button" tabindex="0" onclick="playFeaturedPlaylist(3)" onkeydown="if(event.key==='Enter'||event.key===' ')playFeaturedPlaylist(3)"><div class="playlist-cover">🎧</div><div class="playlist-name">Focus Mode</div><div class="playlist-count" id="featuredCount3">Concentración</div></div>
             </div>
             <div class="section-title">
                 <span>🎵 Mis Canciones</span>
@@ -1163,6 +1163,7 @@ let eqFilters = [];
 let vizBars = [];
 let vizEnabled = true;
 let currentFilter = 'all';
+let activeQueueIndices = null;
 let nativePlaybackActive = false;
 let nativeStreamMode = false;
 
@@ -1380,6 +1381,10 @@ function renderTrackList() {
     const searchTerm = searchBar.value.trim().toLowerCase();
     let filtered = playlist.map((track, index) => ({ track, index }));
 
+    if (activeQueueIndices && currentFilter === 'all') {
+        const allowed = new Set(activeQueueIndices);
+        filtered = filtered.filter(item => allowed.has(item.index));
+    }
     if (currentFilter === 'favorites') {
         filtered = filtered.filter(item => favorites.has(item.index));
     } else if (currentFilter === 'recent') {
@@ -1477,28 +1482,60 @@ function showLibraryGroup(type, name) {
     renderTrackList();
 }
 function updatePlaylistCounts() {
-    document.getElementById('pl1count').textContent = Math.min(playlist.length, 12);
-    document.getElementById('pl2count').textContent = Math.min(playlist.length, 8);
-    document.getElementById('pl3count').textContent = Math.min(playlist.length, 15);
+    document.getElementById('pl1count').textContent = buildFeaturedQueue(0).length;
+    document.getElementById('pl2count').textContent = buildFeaturedQueue(1).length;
+    document.getElementById('pl3count').textContent = buildFeaturedQueue(2).length;
+    for (let i=0;i<4;i++) {
+        const count = document.getElementById('featuredCount'+i);
+        if (count) count.textContent = buildFeaturedQueue(i).length + ' canciones disponibles';
+    }
 }
 
 function filterTracks(filter) {
     currentFilter = filter;
+    activeQueueIndices = null;
     selectedLibraryGroup = '';
+    ['homeView', 'radioView', 'podcastsView', 'exploreView'].forEach(id => {
+        const panel = document.getElementById(id);
+        if (panel) panel.style.display = id === 'homeView' ? 'block' : 'none';
+    });
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    const nav = Array.from(document.querySelectorAll('.nav-item')).find(n => (n.getAttribute('onclick') || '').includes(`filterTracks('${filter}')`));
+    if (nav) nav.classList.add('active');
     renderTrackList();
     if (window.innerWidth <= 900) document.getElementById('sidebar').classList.remove('open');
     const titles = { 'all': '🎵 Todas', 'recent': '🕒 Recientes', 'favorites': '❤️ Favoritos', 'artists': '🎤 Artistas', 'albums': '💿 Álbumes' };
     showNotification(`Mostrando: ${titles[filter] || filter}`);
 }
 
-function loadPlaylist(index) {
-    if (playlist.length === 0) {
-        showNotification('⚠️ Importa canciones primero');
-        return;
-    }
-    loadTrack(0);
+function buildFeaturedQueue(index) {
+    const rules = [
+        track => true,
+        track => /chill|lofi|ambient|acoustic|jazz|relax|soft|calm|piano|classical|clásic/i.test([track.name,track.artist,track.album].join(' ')),
+        track => /workout|gym|rock|hip.?hop|dance|edm|electro|pop|energy|rap|reggaeton/i.test([track.name,track.artist,track.album].join(' ')),
+        track => /focus|instrumental|ambient|piano|classical|clásic|soundtrack|study|lofi/i.test([track.name,track.artist,track.album].join(' '))
+    ];
+    const indices = playlist.map((track,i)=>i).filter(i=>rules[index](playlist[i]));
+    if (index === 0) indices.sort((a,b)=>(playlist[b].plays||0)-(playlist[a].plays||0));
+    return indices;
+}
+
+function playFeaturedPlaylist(index) {
+    if (!playlist.length) { showNotification('Importa canciones para crear tus playlists.'); return; }
+    const indices = buildFeaturedQueue(index);
+    const names = ['Top Hits','Chill Vibes','Workout Mix','Focus Mode'];
+    if (!indices.length) { showNotification('No hay canciones que coincidan con esta playlist. Importa música relacionada.'); return; }
+    activeQueueIndices = indices;
+    currentFilter = 'all';
+    currentIndex = indices[0];
+    filterTracks('all');
+    loadTrack(currentIndex);
     play();
-    showNotification('▶ Reproduciendo playlist');
+    showNotification(`Reproduciendo ${names[index]} · ${indices.length} canciones`);
+}
+
+function loadPlaylist(index) {
+    playFeaturedPlaylist(index);
 }
 
 function setPlayerArtwork(artworkUrl, fallbackIcon = '🎵') {
@@ -1737,15 +1774,22 @@ function pause() {
 }
 
 function nextTrack() {
-    if (playlist.length === 0) return;
-    if (isShuffle) currentIndex = Math.floor(Math.random() * playlist.length);
-    else currentIndex = (currentIndex + 1) % playlist.length;
+    const queue = activeQueueIndices && activeQueueIndices.length ? activeQueueIndices : playlist.map((_,i)=>i);
+    if (!queue.length) return;
+    let pos = queue.indexOf(currentIndex);
+    if (isShuffle) pos = Math.floor(Math.random() * queue.length);
+    else pos = (pos + 1 + queue.length) % queue.length;
+    currentIndex = queue[pos];
     loadTrack(currentIndex);
     if (isPlaying) play();
 }
 function prevTrack() {
     if (nativePlaybackPosition() > 3) { seekPlayback(0); return; }
-    currentIndex = (currentIndex - 1 + playlist.length) % playlist.length;
+    const queue = activeQueueIndices && activeQueueIndices.length ? activeQueueIndices : playlist.map((_,i)=>i);
+    if (!queue.length) return;
+    let pos = queue.indexOf(currentIndex);
+    pos = (pos - 1 + queue.length) % queue.length;
+    currentIndex = queue[pos];
     loadTrack(currentIndex);
     if (isPlaying) play();
 }
@@ -2072,12 +2116,15 @@ function toggleSidebar() {
 }
 
 function switchView(view, el) {
+    const target = document.getElementById(view + 'View');
+    if (!target) { showNotification('Esta sección no está disponible.'); return; }
     document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-    el.classList.add('active');
+    if (el) el.classList.add('active');
     ['homeView', 'radioView', 'podcastsView', 'exploreView'].forEach(v => {
-        document.getElementById(v).style.display = 'none';
+        const panel = document.getElementById(v);
+        if (panel) panel.style.display = 'none';
     });
-    document.getElementById(view + 'View').style.display = 'block';
+    target.style.display = 'block';
     if (window.innerWidth <= 900) document.getElementById('sidebar').classList.remove('open');
 }
 
