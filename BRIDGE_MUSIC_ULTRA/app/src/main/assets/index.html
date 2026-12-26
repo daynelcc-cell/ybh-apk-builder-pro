@@ -1525,10 +1525,11 @@ function playFeaturedPlaylist(index) {
     const indices = buildFeaturedQueue(index);
     const names = ['Top Hits','Chill Vibes','Workout Mix','Focus Mode'];
     if (!indices.length) { showNotification('No hay canciones que coincidan con esta playlist. Importa música relacionada.'); return; }
-    activeQueueIndices = indices;
     currentFilter = 'all';
-    currentIndex = indices[0];
     filterTracks('all');
+    activeQueueIndices = indices;
+    currentIndex = indices[0];
+    renderTrackList();
     loadTrack(currentIndex);
     play();
     showNotification(`Reproduciendo ${names[index]} · ${indices.length} canciones`);
