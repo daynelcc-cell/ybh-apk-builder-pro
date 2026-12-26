@@ -1650,7 +1650,7 @@ async function startNativeQueue(index) {
             uri,
             title: track.name || fileName,
             artist: track.artist || 'Artista desconocido',
-            artworkData: await blobUrlToDataUrl(track.artworkUrl || '')
+            artworkData: queue.length === index ? await blobUrlToDataUrl(track.artworkUrl || '') : ''
         });
     }
     nativePlaybackActive = true;
