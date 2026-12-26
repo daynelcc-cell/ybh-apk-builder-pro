@@ -1531,7 +1531,7 @@ function closeFullPlayer() {
 async function extractID3Metadata(file) {
     const metadata = {};
     try {
-        if (!file || !/\\.mp3$/i.test(file.name || '')) return metadata;
+        if (!file || !/\.mp3$/i.test(file.name || '')) return metadata;
         const bytes = new Uint8Array(await file.slice(0, 12 * 1024 * 1024).arrayBuffer());
         if (bytes.length < 20 || bytes[0] !== 0x49 || bytes[1] !== 0x44 || bytes[2] !== 0x33) return metadata;
         const version = bytes[3];
@@ -1567,7 +1567,7 @@ async function extractID3Metadata(file) {
                 } catch (_) {
                     value = new TextDecoder('utf-8').decode(data);
                 }
-                metadata[key] = value.replace(/\\0/g, '').trim();
+                metadata[key] = value.replace(/\0/g, '').trim();
             }
             offset += 10 + frameSize;
         }
