@@ -177,6 +177,9 @@ class MainActivity : ComponentActivity() {
             return if (duration < 0L) 0L else duration
         }
         @JavascriptInterface fun isPlaying(): Boolean = BridgePlaybackService.instance?.player?.isPlaying == true
+        @JavascriptInterface fun isActive(): Boolean = BridgePlaybackService.instance?.player?.currentMediaItem != null
+        @JavascriptInterface fun getCurrentTitle(): String = BridgePlaybackService.instance?.player?.currentMediaItem?.mediaMetadata?.title?.toString().orEmpty()
+        @JavascriptInterface fun getCurrentArtist(): String = BridgePlaybackService.instance?.player?.currentMediaItem?.mediaMetadata?.artist?.toString().orEmpty()
     }
 
     override fun onDestroy() {
