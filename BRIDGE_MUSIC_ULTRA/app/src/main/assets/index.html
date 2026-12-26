@@ -1277,7 +1277,8 @@ function loadSavedData() {
                 fileName: item.fileName,
                 nativeUri: item.nativeUri,
                 artworkUrl: '',
-                addedAt: Number(item.addedAt) || Date.now()
+                addedAt: Number(item.addedAt) || Date.now(),
+                playedAt: Number(item.playedAt) || 0
             }));
         }
         const savedIndex = Number(localStorage.getItem('ybh_music_current_index') || 0);
@@ -1302,7 +1303,8 @@ function saveLibrary() {
                 album: track.album || 'Álbum desconocido',
                 duration: Number(track.duration) || 0,
                 plays: Number(track.plays) || 0,
-                addedAt: Number(track.addedAt) || Date.now()
+                addedAt: Number(track.addedAt) || Date.now(),
+                playedAt: Number(track.playedAt) || 0
             } : null;
         }).filter(Boolean);
         localStorage.setItem('ybh_music_library_v1', JSON.stringify(library));
@@ -1509,7 +1511,10 @@ function renderTrackList() {
     if (currentFilter === 'favorites') {
         filtered = filtered.filter(item => favorites.has(item.index));
     } else if (currentFilter === 'recent') {
-        filtered = filtered.sort((a, b) => (b.track.addedAt || 0) - (a.track.addedAt || 0)).slice(0, 20);
+        filtered = filtered
+            .filter(item => Number(item.track.playedAt) > 0)
+            .sort((a, b) => (b.track.playedAt || 0) - (a.track.playedAt || 0))
+            .slice(0, 20);
     } else if (currentFilter === 'group') {
         filtered = filtered.filter(item => {
             const value = libraryGroupType === 'artist'
@@ -1839,6 +1844,7 @@ function loadTrack(index) {
     }
     currentIndex = index;
     const track = playlist[currentIndex];
+    track.playedAt = Date.now();
     if (nativePlaybackActive && nativeStreamMode && window.BridgeNative) window.BridgeNative.pause();
     nativeStreamMode = false;
     if (track.nativeUri || (window.BridgeNative && track.fileName && window.BridgeNative.getUriForName(track.fileName))) {
