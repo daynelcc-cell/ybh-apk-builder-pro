@@ -1922,6 +1922,14 @@ window.onBridgeNativeTrackChanged = function(index) {
 window.onBridgeNativeBuffering = function(buffering) {
     if (buffering) showNotification('Cargando audio…');
 };
+if (window.BridgeNative && window.BridgeNative.isActive()) {
+    nativePlaybackActive = true;
+    nativeStreamMode = true;
+    nowTitle.textContent = window.BridgeNative.getCurrentTitle() || 'Reproduciendo';
+    nowArtist.textContent = window.BridgeNative.getCurrentArtist() || 'YOUR BRIDGE HOME MUSIC';
+    window.onBridgeNativeState(window.BridgeNative.isPlaying());
+}
+
 setInterval(() => {
     if (!nativePlaybackActive || !window.BridgeNative) return;
     const current = nativePlaybackPosition();
