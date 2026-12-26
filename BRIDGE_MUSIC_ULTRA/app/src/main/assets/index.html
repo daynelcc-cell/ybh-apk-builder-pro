@@ -1679,6 +1679,8 @@ function loadTrack(index) {
     }
     currentIndex = index;
     const track = playlist[currentIndex];
+    if (nativePlaybackActive && nativeStreamMode && window.BridgeNative) window.BridgeNative.pause();
+    nativeStreamMode = false;
     audio.src = track.url;
     track.plays = (track.plays || 0) + 1;
     nowTitle.textContent = track.name;
@@ -1909,6 +1911,7 @@ window.onBridgeNativeTrackChanged = function(index) {
     if (!Number.isInteger(index) || index < 0 || index >= playlist.length) return;
     if (currentIndex !== index && playlist[currentIndex]) history.push({ ...playlist[currentIndex], originalIndex: currentIndex });
     currentIndex = index;
+    nativeStreamMode = false;
     const track = playlist[index];
     nowTitle.textContent = track.name;
     nowArtist.textContent = track.artist;
