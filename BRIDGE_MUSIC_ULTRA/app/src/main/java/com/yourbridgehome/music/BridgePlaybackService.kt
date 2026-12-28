@@ -26,6 +26,7 @@ class BridgePlaybackService : MediaSessionService() {
         super.onCreate()
         player = ExoPlayer.Builder(this).build().apply {
             setAudioAttributes(AudioAttributes.DEFAULT, true)
+            setHandleAudioBecomingNoisy(true)
             setWakeMode(C.WAKE_MODE_LOCAL)
         }
         val openAppIntent = PendingIntent.getActivity(
@@ -116,6 +117,12 @@ class BridgePlaybackService : MediaSessionService() {
     }
 
     override fun onTaskRemoved(rootIntent: Intent?) {
+        // Keep the media foreground service alive when the user swipes the UI away
+        // while audio is playing. If playback is stopped, release the service.
+        if (::player.isInitialized && player.isPlaying) {
+            return
+        }
+        stopSelf()
         super.onTaskRemoved(rootIntent)
     }
 
