@@ -16,6 +16,30 @@ body.menu-open .drawer-backdrop{opacity:1;visibility:visible}body.menu-open .dra
 .drawer-close{border:0;background:transparent;color:var(--white);font-size:25px;padding:5px 9px;cursor:pointer}
 .drawer-nav{display:grid;gap:5px}.drawer-nav button{width:100%;text-align:left;border:0;border-radius:11px;background:transparent;color:var(--white);padding:13px 12px;font:600 14px system-ui;cursor:pointer}
 .drawer-nav button:active,.drawer-nav button:focus-visible{background:#1c2b43;color:var(--gold);outline:none}
+.menu-toggle,.drawer-close,.drawer-nav button,.btn,.controls button,.track button,.playlist-item button{transition:transform .18s ease,background-color .22s ease,color .22s ease,border-color .22s ease,box-shadow .22s ease,opacity .22s ease}
+.menu-toggle{position:relative;overflow:hidden}
+.menu-toggle:hover{transform:translateY(-2px) rotate(-4deg);border-color:var(--gold);box-shadow:0 6px 18px #e5bd6330}
+.menu-toggle:active,.drawer-close:active{transform:scale(.9)}
+body.menu-open .drawer-nav button{animation:menuItemIn .34s both}
+body.menu-open .drawer-nav button:nth-of-type(2){animation-delay:.035s}
+body.menu-open .drawer-nav button:nth-of-type(3){animation-delay:.07s}
+body.menu-open .drawer-nav button:nth-of-type(4){animation-delay:.105s}
+body.menu-open .drawer-nav button:nth-of-type(5){animation-delay:.14s}
+body.menu-open .drawer-nav button:nth-of-type(6){animation-delay:.175s}
+body.menu-open .drawer-nav button:nth-of-type(7){animation-delay:.21s}
+body.menu-open .drawer-nav button:nth-of-type(8){animation-delay:.245s}
+body.menu-open .drawer-nav button:nth-of-type(9){animation-delay:.28s}
+body.menu-open .drawer-nav button:nth-of-type(10){animation-delay:.315s}
+body.menu-open .drawer-nav button:nth-of-type(11){animation-delay:.35s}
+body.menu-open .drawer-nav button:nth-of-type(12){animation-delay:.385s}
+@keyframes menuItemIn{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:translateX(0)}}
+.drawer-nav button:hover{background:#1c2b43;color:var(--gold);transform:translateX(5px);box-shadow:inset 3px 0 var(--gold)}
+.btn:hover{transform:translateY(-2px);border-color:var(--gold);box-shadow:0 7px 18px #0004}
+.btn.primary:hover{background:#f0cf80;box-shadow:0 7px 20px #e5bd6338}
+.btn:active,.controls button:active,.track button:active,.playlist-item button:active{transform:scale(.94)}
+.controls .big{transition:transform .2s ease,box-shadow .2s ease,background-color .2s ease}
+.controls .big:hover{transform:scale(1.08);box-shadow:0 0 22px #e5bd6370}
+@media(prefers-reduced-motion:reduce){.menu-toggle,.drawer-close,.drawer-nav button,.btn,.controls button,.track button,.playlist-item button,body.menu-open .drawer-nav button{animation:none!important;transition:none!important}}
 .view-hidden{display:none!important}
 .lyrics-panel{padding:18px;min-height:180px}
 .lyrics-text{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.85;font-size:15px;color:var(--white);margin-top:16px}
