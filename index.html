@@ -670,17 +670,42 @@ function selectColor(c, el){
 }
 
 /* ============ ÍCONO ============ */
-function handleIcon(input){
+async function handleIcon(input){
  const file = input.files[0];
  if(!file) return;
- if(file.size > 2*1024*1024) { showToast('⚠️ Máximo 2MB'); return; }
- const reader = new FileReader();
- reader.onload = e => {
-  selectedIcon = e.target.result;
-  showToast('✅ Ícono cargado');
-  updatePreview();
- };
- reader.readAsDataURL(file);
+ if(!file.type?.startsWith('image/')) { showToast('Selecciona una imagen válida.'); input.value=''; return; }
+ if(file.size > 20*1024*1024) { showToast('⚠️ La imagen original no puede superar 20 MB.'); input.value=''; return; }
+ try {
+  const bitmap = await createImageBitmap(file);
+  const scale = Math.min(1, 512 / Math.max(bitmap.width, bitmap.height));
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+  canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+  const ctx = canvas.getContext('2d', { alpha: true });
+  if (!ctx) throw new Error('No se pudo preparar el ícono');
+  ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  bitmap.close?.();
+  const encode = (type, quality) => new Promise(resolve => canvas.toBlob(resolve, type, quality));
+  let blob = await encode('image/webp', 0.9);
+  if (!blob || blob.type !== 'image/webp') blob = await encode('image/png');
+  if (!blob) throw new Error('No se pudo comprimir el ícono');
+  if (blob.size > 2*1024*1024) {
+   blob = await encode('image/jpeg', 0.88);
+  }
+  if (!blob || blob.size > 2*1024*1024) { showToast('⚠️ El ícono optimizado supera 2 MB. Prueba otra imagen.'); input.value=''; return; }
+  const reader = new FileReader();
+  reader.onload = e => {
+   selectedIcon = e.target.result;
+   showToast('Ícono optimizado y cargado.');
+   updatePreview();
+  };
+  reader.readAsDataURL(blob);
+ } catch (e) {
+  showToast('No se pudo optimizar el ícono. Prueba otra imagen.');
+  console.error(e);
+ } finally {
+  input.value = '';
+ }
 }
 
 /* ============ PREVIEW ============ */
