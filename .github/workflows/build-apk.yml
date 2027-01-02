@@ -20,11 +20,22 @@ on:
         required: true
         default: "com.yourbridgehome.app"
         type: string
+      publish_release:
+        description: "Publicar el APK en una versión descargable de GitHub Releases"
+        required: true
+        default: false
+        type: boolean
+      release_tag:
+        description: "Etiqueta nueva para la versión (ej. v1.0.1); obligatoria si publicas"
+        required: false
+        type: string
 permissions:
   contents: read
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - name: Validate inputs
         shell: bash
@@ -105,10 +116,22 @@ jobs:
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
+      - name: Prepare installable APK
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk Your-Bridge-Home.apk
       - name: Publish APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: android-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: Your-Bridge-Home.apk
           if-no-files-found: error
           retention-days: 14
+      - name: Publish APK as a downloadable GitHub Release
+        if: ${{ inputs.publish_release }}
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.release_tag }}
+          name: YOUR BRIDGE HOME ${{ inputs.release_tag }}
+          files: Your-Bridge-Home.apk
+          fail_on_unmatched_files: true
+          generate_release_notes: true
+          make_latest: true
